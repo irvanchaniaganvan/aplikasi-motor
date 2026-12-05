@@ -1122,13 +1122,13 @@ void main() {
       expect(find.text('Minyak rem'), findsOneWidget);
       expect(find.text('Rantai & gear set'), findsNothing);
       expect(find.text('Pemeriksaan'), findsOneWidget);
-      expect(find.textContaining('Belum ada catatan'), findsWidgets);
+      expect(find.textContaining('Lengkapi jadwal'), findsWidgets);
       expect(find.textContaining('Perlu dicek'), findsNothing);
       // Hanya komponen yang punya riwayat yang menampilkan gauge interval.
       expect(find.text('Interval terpakai'), findsNWidgets(2));
       expect(find.text('Semua · 6'), findsOneWidget);
       expect(find.text('Perlu perhatian · 1'), findsOneWidget);
-      expect(find.text('Belum ada data · 4'), findsOneWidget);
+      expect(find.text('Lengkapi jadwal · 4'), findsOneWidget);
       expect(find.text('Aman · 1'), findsOneWidget);
     },
   );
@@ -1444,12 +1444,12 @@ void main() {
 
       expect(find.text('Semua · 2'), findsOneWidget);
       expect(find.text('Perlu perhatian · 0'), findsOneWidget);
-      expect(find.text('Belum ada data · 1'), findsOneWidget);
+      expect(find.text('Lengkapi jadwal · 1'), findsOneWidget);
       expect(find.text('Aman · 1'), findsOneWidget);
       expect(find.text('Ban'), findsOneWidget);
       expect(find.text('Busi'), findsOneWidget);
 
-      await tester.tap(find.text('Belum ada data · 1'));
+      await tester.tap(find.text('Lengkapi jadwal · 1'));
       await tester.pumpAndSettle();
       expect(find.text('Ban'), findsNothing);
       expect(find.text('Busi'), findsOneWidget);
@@ -1551,6 +1551,64 @@ void main() {
       repository.data!.componentStates.single.intervalMonthsOverride,
       isNull,
     );
+  });
+
+  testWidgets('Beranda menggabungkan jadwal belum lengkap dengan aksi khusus', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = _MemoryMotorDataRepository()
+      ..data = const MotorData(
+        currentOdometer: 12000,
+        lastOilOdometer: 10000,
+        oilInterval: 3000,
+      );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: OilReminderPage(
+          loadMotorData: LoadMotorData(repository),
+          saveMotorData: SaveMotorData(repository),
+          catalog: const MaintenanceCatalog(
+            source: 'uji',
+            components: [
+              MaintenanceComponent(
+                id: 'v-belt',
+                name: 'V-belt',
+                action: 'ganti',
+                intervalKm: 0,
+                appliesTo: ['matic'],
+                userIntervalKmOnly: true,
+              ),
+              MaintenanceComponent(
+                id: 'busi',
+                name: 'Busi',
+                action: 'ganti',
+                intervalKm: 8000,
+              ),
+            ],
+          ),
+          profile: const DriverMotorProfile(
+            driverName: 'Irvan',
+            brand: 'Honda',
+            model: 'Scoopy',
+            year: 2024,
+            motorType: 'matic',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lengkapi jadwal (2)'), findsOneWidget);
+    await tester.ensureVisible(find.text('Lengkapi jadwal (2)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lengkapi jadwal (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Atur interval km'), findsOneWidget);
+    expect(find.byTooltip('Catat servis pertama'), findsOneWidget);
+    expect(find.text('Atur interval kilometer'), findsNothing);
   });
 
   testWidgets(

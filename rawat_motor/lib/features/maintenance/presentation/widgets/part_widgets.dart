@@ -351,6 +351,10 @@ class CollapsiblePartGroup extends StatelessWidget {
     required this.onOpen,
     required this.onRecord,
     this.onConfigureInterval,
+    this.statusFor,
+    this.configureLabelFor,
+    this.configureIntervalFor,
+    this.recordLabelFor,
     super.key,
   });
 
@@ -369,6 +373,10 @@ class CollapsiblePartGroup extends StatelessWidget {
   final ValueChanged<MaintenanceComponent> onOpen;
   final ValueChanged<MaintenanceComponent> onRecord;
   final ValueChanged<MaintenanceComponent>? onConfigureInterval;
+  final String Function(MaintenanceComponent)? statusFor;
+  final String Function(MaintenanceComponent)? configureLabelFor;
+  final bool Function(MaintenanceComponent)? configureIntervalFor;
+  final String Function(MaintenanceComponent)? recordLabelFor;
 
   @override
   Widget build(BuildContext context) {
@@ -406,15 +414,19 @@ class CollapsiblePartGroup extends StatelessWidget {
               CompactPartRow(
                 part: parts[index],
                 icon: iconFor(parts[index]),
-                statusLabel: statusLabel,
+                statusLabel: statusFor?.call(parts[index]) ?? statusLabel,
                 statusColor: statusColor,
                 statusSoft: statusSoft,
                 statusIcon: statusIcon,
                 onOpen: () => onOpen(parts[index]),
                 onRecord: () => onRecord(parts[index]),
-                onConfigureInterval: onConfigureInterval == null
+                onConfigureInterval:
+                    onConfigureInterval == null ||
+                        configureIntervalFor?.call(parts[index]) == false
                     ? null
                     : () => onConfigureInterval!(parts[index]),
+                configureLabel: configureLabelFor?.call(parts[index]),
+                recordLabel: recordLabelFor?.call(parts[index]),
               ),
               if (index != parts.length - 1) Divider(color: colors.line),
             ],
@@ -436,6 +448,8 @@ class CompactPartRow extends StatelessWidget {
     required this.onOpen,
     required this.onRecord,
     this.onConfigureInterval,
+    this.configureLabel,
+    this.recordLabel,
     super.key,
   });
 
@@ -448,6 +462,8 @@ class CompactPartRow extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onRecord;
   final VoidCallback? onConfigureInterval;
+  final String? configureLabel;
+  final String? recordLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -484,7 +500,7 @@ class CompactPartRow extends StatelessWidget {
               ),
               if (onConfigureInterval != null)
                 IconButton(
-                  tooltip: 'Atur interval km',
+                  tooltip: configureLabel ?? 'Atur interval km',
                   onPressed: onConfigureInterval,
                   constraints: const BoxConstraints(
                     minWidth: 48,
@@ -499,7 +515,9 @@ class CompactPartRow extends StatelessWidget {
                 )
               else
                 IconButton(
-                  tooltip: part.isInspection ? 'Catat cek' : 'Catat ganti',
+                  tooltip:
+                      recordLabel ??
+                      (part.isInspection ? 'Catat cek' : 'Catat ganti'),
                   onPressed: onRecord,
                   constraints: const BoxConstraints(
                     minWidth: 48,
