@@ -285,7 +285,7 @@ Widget _buildDashboard({
       final toDelete = await showDialog<DriverMotorProfile>(
         context: context,
         builder: (dialogContext) => SimpleDialog(
-          title: const Text('Kelola kendaraan'),
+          title: const Text('Kelola kendaraanmu'),
           children: [
             for (final vehicle in vehicles)
               ListTile(
