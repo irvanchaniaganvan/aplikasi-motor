@@ -314,8 +314,15 @@ class _OilReminderPageState extends State<OilReminderPage> {
     String componentName,
   ) {
     if (data == null) return null;
+    final componentId = _components
+        .where((component) => component.name == componentName)
+        .firstOrNull
+        ?.id;
     for (final state in data.componentStates) {
-      if (state.componentName == componentName) return state;
+      if (state.componentName == componentName ||
+          (componentId != null && state.componentId == componentId)) {
+        return state;
+      }
     }
     return null;
   }
@@ -532,14 +539,18 @@ class _OilReminderPageState extends State<OilReminderPage> {
     final soon = count(ComponentScheduleStatus.soon);
     final safe = count(ComponentScheduleStatus.safe);
     final noData = count(ComponentScheduleStatus.noData);
+    final notConfigured = count(ComponentScheduleStatus.notConfigured);
     final attention = due + soon;
-    final allClear = km != null && attention == 0 && noData == 0;
+    final allClear =
+        km != null && attention == 0 && noData == 0 && notConfigured == 0;
     final statusText = km == null
         ? 'Mulai dengan mencatat kilometer motor'
         : attention > 0
         ? '$attention hal perlu perhatian'
         : noData > 0
         ? '$noData komponen belum ada catatan'
+        : notConfigured > 0
+        ? '$notConfigured interval kilometer perlu diatur'
         : 'Semua jadwal terkendali';
 
     return Container(
@@ -670,7 +681,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
                           ? AppIcons.checkCircle
                           : attention > 0
                           ? AppIcons.info
-                          : AppIcons.noData,
+                          : (noData > 0 ? AppIcons.noData : AppIcons.tune),
                       color: allClear
                           ? colors.safeSoft
                           : attention > 0
@@ -898,6 +909,13 @@ class _OilReminderPageState extends State<OilReminderPage> {
       return status == ComponentScheduleStatus.due ||
           status == ComponentScheduleStatus.soon;
     }).length;
+    final unconfiguredCount = allVisibleComponents
+        .where(
+          (component) =>
+              _componentStatus(component, data) ==
+              ComponentScheduleStatus.notConfigured,
+        )
+        .length;
     final noDataCount = allVisibleComponents
         .where(
           (component) =>
@@ -906,7 +924,10 @@ class _OilReminderPageState extends State<OilReminderPage> {
         )
         .length;
     final safeCount =
-        allVisibleComponents.length - attentionCount - noDataCount;
+        allVisibleComponents.length -
+        attentionCount -
+        noDataCount -
+        unconfiguredCount;
     final visibleComponents =
         allVisibleComponents.where((component) {
           final status = _componentStatus(component, data);
@@ -916,7 +937,12 @@ class _OilReminderPageState extends State<OilReminderPage> {
             return false;
           }
           if (_partsFilter == 'Belum ada data' &&
-              status != ComponentScheduleStatus.noData) {
+              status != ComponentScheduleStatus.noData &&
+              status != ComponentScheduleStatus.notConfigured) {
+            return false;
+          }
+          if (_partsFilter == 'Atur interval' &&
+              status != ComponentScheduleStatus.notConfigured) {
             return false;
           }
           if (_partsFilter == 'Aman' &&
@@ -1005,6 +1031,8 @@ class _OilReminderPageState extends State<OilReminderPage> {
                     children: [
                       _partsFilterChip('Semua', allVisibleComponents.length),
                       _partsFilterChip('Perlu perhatian', attentionCount),
+                      if (unconfiguredCount > 0)
+                        _partsFilterChip('Atur interval', unconfiguredCount),
                       if (noDataCount > 0)
                         _partsFilterChip('Belum ada data', noDataCount),
                       _partsFilterChip('Aman', safeCount),
@@ -1141,6 +1169,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
     ComponentScheduleStatus.soon => 'Segera',
     ComponentScheduleStatus.safe => 'Aman',
     ComponentScheduleStatus.noData => 'Belum ada data',
+    ComponentScheduleStatus.notConfigured => 'Interval belum diatur',
   };
 
   MaintenanceMotor? get _selectedMaintenanceMotor {
@@ -1186,14 +1215,27 @@ class _OilReminderPageState extends State<OilReminderPage> {
             : null);
     final interval =
         state?.intervalKmOverride ??
-        (component.name == 'Oli mesin'
+        (component.userIntervalKmOnly
+            ? 0
+            : component.name == 'Oli mesin'
             ? data.oilInterval
             : component.intervalKm);
+    if (component.userIntervalKmOnly && interval <= 0) {
+      return const ComponentSchedule(
+        targetKm: 0,
+        remainingKm: 0,
+        status: ComponentScheduleStatus.notConfigured,
+      );
+    }
     final isOil = component.id == 'oli-mesin' || component.name == 'Oli mesin';
     final months = state?.intervalMonthsOverride == 0
         ? null
         : state?.intervalMonthsOverride ??
-              (isOil ? data.oilIntervalMonths : component.intervalMonths);
+              (component.userIntervalKmOnly
+                  ? null
+                  : isOil
+                  ? data.oilIntervalMonths
+                  : component.intervalMonths);
     return const ComponentScheduleCalculator().calculate(
       currentOdometer: data.currentOdometer,
       intervalKm: isOil && data.reminderBasis == ReminderBasis.time
@@ -1218,6 +1260,11 @@ class _OilReminderPageState extends State<OilReminderPage> {
     MotorData? data,
   ) {
     if (data == null) return ComponentScheduleStatus.noData;
+    if (component.userIntervalKmOnly &&
+        (_findComponentState(data, component.name)?.intervalKmOverride ?? 0) <=
+            0) {
+      return ComponentScheduleStatus.notConfigured;
+    }
     return _componentSchedule(component, data)?.status ??
         ComponentScheduleStatus.noData;
   }
@@ -1226,11 +1273,17 @@ class _OilReminderPageState extends State<OilReminderPage> {
     if (data == null) return 3;
     final schedule = _componentSchedule(component, data);
     if (schedule == null) return 3;
+    if (component.userIntervalKmOnly &&
+        (_findComponentState(data, component.name)?.intervalKmOverride ?? 0) <=
+            0) {
+      return 2;
+    }
     return switch (schedule.status) {
       ComponentScheduleStatus.due => 0,
       ComponentScheduleStatus.soon => 1,
-      ComponentScheduleStatus.noData => 2,
-      ComponentScheduleStatus.safe => 3,
+      ComponentScheduleStatus.notConfigured => 2,
+      ComponentScheduleStatus.noData => 3,
+      ComponentScheduleStatus.safe => 4,
     };
   }
 
@@ -1239,14 +1292,18 @@ class _OilReminderPageState extends State<OilReminderPage> {
     final state = _findComponentState(data, component.name);
     final interval =
         state?.intervalKmOverride ??
-        (component.name == 'Oli mesin'
+        (component.userIntervalKmOnly
+            ? 0
+            : component.name == 'Oli mesin'
             ? data.oilInterval
             : component.intervalKm);
     final isOil = component.id == 'oli-mesin' || component.name == 'Oli mesin';
     final months = state?.intervalMonthsOverride == 0
         ? null
         : state?.intervalMonthsOverride ??
-              (component.name == 'Oli mesin'
+              (component.userIntervalKmOnly
+                  ? null
+                  : component.name == 'Oli mesin'
                   ? data.oilIntervalMonths
                   : component.intervalMonths);
     var lastServicedKm = state?.lastServicedKm;
@@ -1274,28 +1331,35 @@ class _OilReminderPageState extends State<OilReminderPage> {
           remainingKm: 0,
           status: ComponentScheduleStatus.noData,
         );
-    final status = schedule.status;
+    final needsUserInterval = component.userIntervalKmOnly && interval <= 0;
+    final status = needsUserInterval
+        ? ComponentScheduleStatus.notConfigured
+        : schedule.status;
     final statusColor = switch (status) {
       ComponentScheduleStatus.due => colors.due,
       ComponentScheduleStatus.soon => colors.soon,
       ComponentScheduleStatus.noData => colors.muted,
+      ComponentScheduleStatus.notConfigured => colors.muted,
       ComponentScheduleStatus.safe => colors.safe,
     };
     final statusBackground = switch (status) {
       ComponentScheduleStatus.due => colors.dueSoft,
       ComponentScheduleStatus.soon => colors.soonSoft,
       ComponentScheduleStatus.noData => colors.surfaceSoft,
+      ComponentScheduleStatus.notConfigured => colors.surfaceSoft,
       ComponentScheduleStatus.safe => colors.safeSoft,
     };
     final statusIcon = switch (status) {
       ComponentScheduleStatus.due => AppIcons.due,
       ComponentScheduleStatus.soon => AppIcons.soon,
       ComponentScheduleStatus.noData => AppIcons.noData,
+      ComponentScheduleStatus.notConfigured => AppIcons.tune,
       ComponentScheduleStatus.safe => AppIcons.check,
     };
     final statusText = switch (status) {
       ComponentScheduleStatus.safe => 'Aman',
       ComponentScheduleStatus.noData => 'Belum ada catatan',
+      ComponentScheduleStatus.notConfigured => 'Atur interval km',
       ComponentScheduleStatus.soon =>
         component.isInspection ? 'Segera cek' : 'Segera ganti',
       ComponentScheduleStatus.due =>
@@ -1304,14 +1368,15 @@ class _OilReminderPageState extends State<OilReminderPage> {
     final intervalParts = [
       if (interval > 0)
         '${component.isInspection ? 'Cek' : 'Ganti'} tiap ${formatKm(interval)}',
-      if (months != null)
+      if (!component.userIntervalKmOnly && months != null)
         '${component.isInspection ? 'Cek' : 'Ganti'} tiap $months bln',
     ];
     final intervalText = intervalParts.isEmpty
         ? 'Interval belum diatur'
         : intervalParts.join(' / ');
     final progress =
-        status == ComponentScheduleStatus.noData ||
+        needsUserInterval ||
+            status == ComponentScheduleStatus.noData ||
             interval <= 0 ||
             lastServicedKm == null
         ? null
@@ -1319,7 +1384,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
               .clamp(0.0, 1.0)
               .toDouble();
     final remainingKm = schedule.remainingKm;
-    final description = status == ComponentScheduleStatus.noData
+    final description = status == ComponentScheduleStatus.notConfigured
+        ? 'Tentukan interval kilometer sesuai buku manual atau bengkel.'
+        : status == ComponentScheduleStatus.noData
         ? 'Catat servis pertama untuk mulai menghitung interval.'
         : remainingKm <= 0
         ? component.isInspection
@@ -1347,6 +1414,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
       onOpen: () => _showComponentActions(component, state),
       onEditInterval: () => _editComponentInterval(component, state),
       onRecord: () => _showRecordComponentForm(component),
+      onConfigureInterval: needsUserInterval
+          ? () => _editComponentInterval(component, state)
+          : null,
     );
   }
 
@@ -1404,10 +1474,14 @@ class _OilReminderPageState extends State<OilReminderPage> {
     var schedule = _componentSchedule(component, data);
     final intervalKm =
         currentState?.intervalKmOverride ??
-        (component.name == 'Oli mesin'
+        (component.userIntervalKmOnly
+            ? 0
+            : component.name == 'Oli mesin'
             ? data.oilInterval
             : component.intervalKm);
-    final intervalMonths = currentState?.intervalMonthsOverride == 0
+    final intervalMonths = component.userIntervalKmOnly
+        ? null
+        : currentState?.intervalMonthsOverride == 0
         ? null
         : currentState?.intervalMonthsOverride ??
               (component.name == 'Oli mesin'
@@ -1458,6 +1532,14 @@ class _OilReminderPageState extends State<OilReminderPage> {
                         'Interval: ${intervalKm > 0 ? 'tiap ${formatKm(intervalKm)}' : 'belum diatur'}${intervalMonths == null || intervalMonths <= 0 ? '' : ' / $intervalMonths bulan'}',
                         style: const TextStyle(color: ink, fontSize: 13),
                       ),
+                      if (component.userIntervalKmOnly && intervalKm <= 0)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 4),
+                          child: Text(
+                            'Atur jarak penggantian dalam km untuk mulai menghitung jadwal.',
+                            style: TextStyle(color: muted, fontSize: 12),
+                          ),
+                        ),
                       const SizedBox(height: 4),
                       if (lastService == null)
                         const Text(
@@ -1487,6 +1569,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
                             ComponentScheduleStatus.soon => 'Segera',
                             ComponentScheduleStatus.due => 'Waktunya servis',
                             ComponentScheduleStatus.noData => 'Belum ada catatan',
+                            ComponentScheduleStatus.notConfigured => 'Interval belum diatur',
                           }}',
                           style: const TextStyle(color: muted, fontSize: 12),
                         ),
@@ -1501,7 +1584,11 @@ class _OilReminderPageState extends State<OilReminderPage> {
                     _editComponentInterval(component, state);
                   },
                   icon: const Icon(Icons.tune_rounded),
-                  label: const Text('Ubah interval'),
+                  label: Text(
+                    component.userIntervalKmOnly && intervalKm <= 0
+                        ? 'Atur interval kilometer'
+                        : 'Ubah interval',
+                  ),
                 ),
                 if (component.name == 'Oli mesin' ||
                     component.name == 'Oli gardan') ...[
@@ -2230,7 +2317,11 @@ class _OilReminderPageState extends State<OilReminderPage> {
     ComponentMaintenanceState? current,
   ) async {
     final kmController = TextEditingController(
-      text: '${current?.intervalKmOverride ?? component.intervalKm}',
+      text:
+          component.userIntervalKmOnly &&
+              (current?.intervalKmOverride ?? 0) <= 0
+          ? ''
+          : '${current?.intervalKmOverride ?? component.intervalKm}',
     );
     final monthController = TextEditingController(
       text:
@@ -2272,14 +2363,23 @@ class _OilReminderPageState extends State<OilReminderPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: monthController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Bulan (opsional)',
-                    suffixText: 'bulan',
+                if (!component.userIntervalKmOnly)
+                  TextField(
+                    controller: monthController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Bulan (opsional)',
+                      suffixText: 'bulan',
+                    ),
+                  )
+                else
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Jadwal komponen ini dihitung berdasarkan kilometer.',
+                      style: TextStyle(color: muted, fontSize: 12),
+                    ),
                   ),
-                ),
                 if (error != null) ...[
                   const SizedBox(height: 10),
                   Align(
@@ -2294,7 +2394,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
                 FilledButton(
                   onPressed: () {
                     final km = int.tryParse(kmController.text.trim());
-                    final monthText = monthController.text.trim();
+                    final monthText = component.userIntervalKmOnly
+                        ? ''
+                        : monthController.text.trim();
                     final months = monthText.isEmpty
                         ? null
                         : int.tryParse(monthText);
@@ -2324,16 +2426,17 @@ class _OilReminderPageState extends State<OilReminderPage> {
         ),
       ),
     );
-    kmController.dispose();
-    monthController.dispose();
     if (result == null || _motorData == null) return;
 
     final data = _motorData!;
     final state = ComponentMaintenanceState(
       componentName: component.name,
+      componentId: component.id,
       lastServicedKm: current?.lastServicedKm,
       intervalKmOverride: result.km,
-      intervalMonthsOverride: result.months,
+      intervalMonthsOverride: component.userIntervalKmOnly
+          ? null
+          : result.months,
       lastServicedAt: current?.lastServicedAt,
     );
     var updated = data.copyWith(
@@ -2463,44 +2566,51 @@ class _OilReminderPageState extends State<OilReminderPage> {
                       suffixText: 'km',
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: intervalMonthsController,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText:
-                                '${isInspection ? 'Cek' : 'Ganti'} setiap (opsional)',
-                            hintText: intervalUsesYears
-                                ? 'Contoh: 2'
-                                : 'Contoh: 24',
-                            suffixText: intervalUsesYears ? 'tahun' : 'bulan',
+                  if (!component.userIntervalKmOnly) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: intervalMonthsController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText:
+                                  '${isInspection ? 'Cek' : 'Ganti'} setiap (opsional)',
+                              hintText: intervalUsesYears
+                                  ? 'Contoh: 2'
+                                  : 'Contoh: 24',
+                              suffixText: intervalUsesYears ? 'tahun' : 'bulan',
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      DropdownButton<bool>(
-                        value: intervalUsesYears,
-                        items: const [
-                          DropdownMenuItem(value: false, child: Text('Bulan')),
-                          DropdownMenuItem(value: true, child: Text('Tahun')),
-                        ],
-                        onChanged: (value) => setSheetState(
-                          () => intervalUsesYears = value ?? false,
+                        const SizedBox(width: 8),
+                        DropdownButton<bool>(
+                          value: intervalUsesYears,
+                          items: const [
+                            DropdownMenuItem(
+                              value: false,
+                              child: Text('Bulan'),
+                            ),
+                            DropdownMenuItem(value: true, child: Text('Tahun')),
+                          ],
+                          onChanged: (value) => setSheetState(
+                            () => intervalUsesYears = value ?? false,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    'Isi kilometer, waktu, atau keduanya. Kosongkan yang tidak ingin dipakai.',
-                    style: TextStyle(
-                      color: RawatinColors.of(context).muted,
-                      fontSize: 12,
-                      height: 1.4,
+                      ],
                     ),
-                  ),
+                    Text(
+                      component.userIntervalKmOnly
+                          ? 'Jadwal komponen ini dihitung berdasarkan kilometer.'
+                          : 'Isi kilometer, waktu, atau keduanya. Kosongkan yang tidak ingin dipakai.',
+                      style: TextStyle(
+                        color: RawatinColors.of(context).muted,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                 ],
                 TextButton.icon(
                   onPressed: () async {
@@ -2605,8 +2715,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
                     final intervalKm = intervalKmText.isEmpty
                         ? null
                         : int.tryParse(intervalKmText);
-                    final intervalTimeText = intervalMonthsController.text
-                        .trim();
+                    final intervalTimeText = component.userIntervalKmOnly
+                        ? ''
+                        : intervalMonthsController.text.trim();
                     final intervalTimeValue = intervalTimeText.isEmpty
                         ? null
                         : int.tryParse(intervalTimeText);
@@ -2767,7 +2878,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
                         componentId: component.id,
                         lastServicedKm: currentState?.lastServicedKm,
                         intervalKmOverride: intervalKm ?? 0,
-                        intervalMonthsOverride: intervalMonths ?? 0,
+                        intervalMonthsOverride: component.userIntervalKmOnly
+                            ? 0
+                            : intervalMonths ?? 0,
                         lastServicedAt: currentState?.lastServicedAt,
                       );
                       dataToRecord = data.copyWith(
@@ -3147,8 +3260,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
           int rank(ComponentSchedule? schedule) => switch (schedule?.status) {
             ComponentScheduleStatus.due => 0,
             ComponentScheduleStatus.soon => 1,
-            ComponentScheduleStatus.noData => 2,
-            ComponentScheduleStatus.safe => 3,
+            ComponentScheduleStatus.notConfigured => 2,
+            ComponentScheduleStatus.noData => 3,
+            ComponentScheduleStatus.safe => 4,
             null => 4,
           };
           final statusOrder = rank(a.schedule).compareTo(rank(b.schedule));
@@ -3166,11 +3280,25 @@ class _OilReminderPageState extends State<OilReminderPage> {
               item.schedule?.status == ComponentScheduleStatus.soon,
         )
         .toList();
+    final unconfiguredParts = ranked
+        .where(
+          (item) =>
+              item.component.userIntervalKmOnly &&
+              (_findComponentState(
+                        data,
+                        item.component.name,
+                      )?.intervalKmOverride ??
+                      0) <=
+                  0,
+        )
+        .map((item) => item.component)
+        .toList();
     final noDataParts = ranked
         .where(
           (item) =>
-              item.schedule == null ||
-              item.schedule?.status == ComponentScheduleStatus.noData,
+              !unconfiguredParts.contains(item.component) &&
+              (item.schedule == null ||
+                  item.schedule?.status == ComponentScheduleStatus.noData),
         )
         .map((item) => item.component)
         .toList();
@@ -3203,6 +3331,51 @@ class _OilReminderPageState extends State<OilReminderPage> {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+        if (unconfiguredParts.isNotEmpty) ...[
+          CollapsiblePartGroup(
+            storageKey: 'interval-not-configured',
+            title: 'Atur interval kilometer (${unconfiguredParts.length})',
+            subtitle: 'Pilih interval dari buku manual atau bengkel.',
+            icon: AppIcons.tune,
+            color: colors.muted,
+            soft: colors.surfaceSoft,
+            statusLabel: 'Atur interval km',
+            statusColor: colors.muted,
+            statusSoft: colors.surfaceSoft,
+            statusIcon: AppIcons.tune,
+            parts: unconfiguredParts,
+            iconFor: _componentIcon,
+            onOpen: (component) => _showComponentActions(
+              component,
+              _findComponentState(data, component.name),
+            ),
+            onRecord: _showRecordComponentForm,
+            onConfigureInterval: (component) => _editComponentInterval(
+              component,
+              _findComponentState(data, component.name),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (data == null && active.any((item) => item.userIntervalKmOnly))
+          RawatinCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Atur interval kilometer',
+                  style: AppType.cardTitle.copyWith(color: colors.ink),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Interval V-belt, roller, dan pulley diisi setelah data motor disimpan. Gunakan buku manual atau rekomendasi bengkel.',
+                  style: TextStyle(color: colors.muted, height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        if (data == null && active.any((item) => item.userIntervalKmOnly))
+          const SizedBox(height: AppSpacing.md),
         if (noDataParts.isNotEmpty) ...[
           CollapsiblePartGroup(
             storageKey: 'no-data',

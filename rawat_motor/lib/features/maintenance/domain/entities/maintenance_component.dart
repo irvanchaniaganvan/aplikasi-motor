@@ -9,6 +9,7 @@ class MaintenanceComponent {
     this.requirement,
     this.note,
     this.todoVerify = false,
+    this.userIntervalKmOnly = false,
   });
 
   final String? id;
@@ -25,6 +26,9 @@ class MaintenanceComponent {
   final String? note;
   final bool todoVerify;
 
+  /// Komponen ini tidak memiliki interval katalog; pengguna mengisinya dalam km.
+  final bool userIntervalKmOnly;
+
   bool get isInspection => action == 'cek';
 
   factory MaintenanceComponent.fromJson(Map<String, dynamic> json) {
@@ -36,6 +40,7 @@ class MaintenanceComponent {
     final rawAppliesTo = json['untuk'];
     final requirement = json['syarat'];
     final note = json['catatan'];
+    final userIntervalKmOnly = json['intervalKmDariPengguna'] == true;
 
     final appliesTo = rawAppliesTo == null
         ? const ['semua']
@@ -49,7 +54,7 @@ class MaintenanceComponent {
         name.trim().isEmpty ||
         (action != 'ganti' && action != 'cek') ||
         intervalKm is! int ||
-        intervalKm <= 0 ||
+        (intervalKm < 0 || (intervalKm == 0 && !userIntervalKmOnly)) ||
         (intervalMonths != null &&
             (intervalMonths is! int || intervalMonths <= 0)) ||
         appliesTo == null ||
@@ -68,6 +73,7 @@ class MaintenanceComponent {
       requirement: requirement as String?,
       note: note as String?,
       todoVerify: todoVerify,
+      userIntervalKmOnly: userIntervalKmOnly,
     );
   }
 }
@@ -112,7 +118,14 @@ class ComponentMaintenanceState {
         (lastKm != null && (lastKm is! int || lastKm < 0)) ||
         (kmOverride != null && (kmOverride is! int || kmOverride <= 0)) ||
         (monthOverride != null &&
-            (monthOverride is! int || monthOverride <= 0)) ||
+            (monthOverride is! int ||
+                monthOverride <= 0 &&
+                    !(json['componentId'] is String &&
+                        const {
+                          'v-belt',
+                          'roller',
+                          'pulley',
+                        }.contains(json['componentId'])))) ||
         (date != null && date is! String)) {
       throw const FormatException('Status perawatan komponen tidak valid.');
     }

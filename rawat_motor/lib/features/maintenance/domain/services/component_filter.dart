@@ -10,8 +10,10 @@ List<MaintenanceComponent> filterPartsForMotor({
         if (!motor.parts.contains(part.id)) {
           return false;
         }
-        if ((part.id == 'v-belt' || part.id == 'roller') &&
-            motor.transmission != 'cvt_matic') {
+        if ((part.id == 'v-belt' ||
+                part.id == 'roller' ||
+                part.id == 'pulley') &&
+            motor.transmission == 'manual') {
           return false;
         }
         if (part.id == 'rantai-gear-set' && motor.transmission != 'manual') {

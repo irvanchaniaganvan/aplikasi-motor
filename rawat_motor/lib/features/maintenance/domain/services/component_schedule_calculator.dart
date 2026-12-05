@@ -1,4 +1,4 @@
-enum ComponentScheduleStatus { safe, soon, due, noData }
+enum ComponentScheduleStatus { safe, soon, due, noData, notConfigured }
 
 class ComponentSchedule {
   const ComponentSchedule({

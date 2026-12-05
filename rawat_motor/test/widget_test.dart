@@ -345,6 +345,25 @@ void main() {
     expect(schedule?.status, ComponentScheduleStatus.soon);
   });
 
+  test('jadwal CVT tanpa interval belum dikonfigurasi, bukan aman', () {
+    final component = MaintenanceComponent.fromJson({
+      'id': 'v-belt',
+      'nama': 'V-belt',
+      'aksi': 'ganti',
+      'intervalKm': 0,
+      'intervalKmDariPengguna': true,
+      'untuk': ['matic'],
+    });
+    final schedule = const ComponentScheduleCalculator().calculate(
+      currentOdometer: 25000,
+      intervalKm: component.intervalKm,
+      lastServicedKm: 20000,
+    );
+
+    expect(component.userIntervalKmOnly, isTrue);
+    expect(schedule, isNull);
+  });
+
   test('penyaringan komponen mengikuti jenis motor dan kondisi motor', () {
     const components = [
       MaintenanceComponent(
@@ -482,6 +501,27 @@ void main() {
         (component) => component.requirement == 'rem_cakram',
       ),
       isTrue,
+    );
+    final cvtParts = catalog.components
+        .where((component) => component.userIntervalKmOnly)
+        .toList();
+    expect(
+      cvtParts.map((component) => component.id),
+      containsAll(['v-belt', 'roller', 'pulley']),
+    );
+    expect(cvtParts, hasLength(3));
+    expect(cvtParts.every((component) => component.intervalKm == 0), isTrue);
+    expect(
+      cvtParts.every((component) => component.intervalMonths == null),
+      isTrue,
+    );
+    final motors = await const DefaultIntervalRepository().loadMotors();
+    expect(
+      filterPartsForMotor(
+        parts: cvtParts,
+        motor: motors.motors.first,
+      ).map((component) => component.id),
+      containsAll(['v-belt', 'roller', 'pulley']),
     );
   });
 
@@ -1424,6 +1464,94 @@ void main() {
       expect(find.text('Atur interval · Ban'), findsOneWidget);
     },
   );
+
+  testWidgets('komponen CVT meminta interval km sebelum jadwal ditampilkan', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = _MemoryMotorDataRepository()
+      ..data = const MotorData(
+        currentOdometer: 24000,
+        lastOilOdometer: 0,
+        oilInterval: 3000,
+      );
+    const cvtComponents = [
+      MaintenanceComponent(
+        id: 'v-belt',
+        name: 'V-belt',
+        action: 'ganti',
+        intervalKm: 0,
+        appliesTo: ['matic'],
+        userIntervalKmOnly: true,
+      ),
+      MaintenanceComponent(
+        id: 'roller',
+        name: 'Roller',
+        action: 'ganti',
+        intervalKm: 0,
+        appliesTo: ['matic'],
+        userIntervalKmOnly: true,
+      ),
+      MaintenanceComponent(
+        id: 'pulley',
+        name: 'Pulley CVT',
+        action: 'ganti',
+        intervalKm: 0,
+        appliesTo: ['matic'],
+        userIntervalKmOnly: true,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: OilReminderPage(
+          loadMotorData: LoadMotorData(repository),
+          saveMotorData: SaveMotorData(repository),
+          catalog: const MaintenanceCatalog(
+            source: 'uji',
+            components: cvtComponents,
+          ),
+          profile: const DriverMotorProfile(
+            driverName: 'Irvan',
+            brand: 'Honda',
+            model: 'Scoopy',
+            year: 2024,
+            motorType: 'matic',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Perawatan').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('V-belt'), findsOneWidget);
+    expect(find.text('Roller'), findsOneWidget);
+    expect(find.text('Pulley CVT'), findsOneWidget);
+    expect(find.text('Atur interval km'), findsWidgets);
+    expect(find.text('Aman'), findsNothing);
+
+    final configureButton = find.widgetWithText(
+      FilledButton,
+      'Atur interval km',
+    );
+    await tester.ensureVisible(configureButton.first);
+    await tester.tap(configureButton.first);
+    await tester.pumpAndSettle();
+    expect(find.text('Atur interval · V-belt'), findsOneWidget);
+    expect(find.text('Bulan (opsional)'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).first, '20000');
+    await tester.tap(find.text('Simpan').last);
+    await tester.pumpAndSettle();
+    expect(repository.data!.componentStates, hasLength(1));
+    expect(repository.data!.componentStates.single.intervalKmOverride, 20000);
+    expect(
+      repository.data!.componentStates.single.intervalMonthsOverride,
+      isNull,
+    );
+  });
 
   testWidgets(
     'halaman Perawatan dapat dimuat ulang lewat tombol refresh dan pull-to-refresh',

@@ -19,6 +19,7 @@ class PartCard extends StatelessWidget {
     required this.onOpen,
     required this.onEditInterval,
     required this.onRecord,
+    this.onConfigureInterval,
     this.progress,
     this.compact = false,
     this.prominent = false,
@@ -37,6 +38,7 @@ class PartCard extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onEditInterval;
   final VoidCallback onRecord;
+  final VoidCallback? onConfigureInterval;
   final double? progress;
   final bool compact;
   final bool prominent;
@@ -211,11 +213,27 @@ class PartCard extends StatelessWidget {
                           ),
                           label: const Text('Detail · Riwayat'),
                         ),
-                        PartRecordButton(
-                          prominent: prominent,
-                          inspection: inspection,
-                          onPressed: onRecord,
-                        ),
+                        if (onConfigureInterval != null)
+                          FilledButton.icon(
+                            onPressed: onConfigureInterval,
+                            icon: const Icon(Icons.tune_rounded, size: 15),
+                            label: const Text('Atur interval km'),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 44),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 13,
+                              ),
+                              backgroundColor: colors.primarySoft,
+                              foregroundColor: colors.primaryDark,
+                              textStyle: AppType.button.copyWith(fontSize: 12),
+                            ),
+                          )
+                        else
+                          PartRecordButton(
+                            prominent: prominent,
+                            inspection: inspection,
+                            onPressed: onRecord,
+                          ),
                       ],
                     ),
                   ],
@@ -332,6 +350,7 @@ class CollapsiblePartGroup extends StatelessWidget {
     required this.iconFor,
     required this.onOpen,
     required this.onRecord,
+    this.onConfigureInterval,
     super.key,
   });
 
@@ -349,6 +368,7 @@ class CollapsiblePartGroup extends StatelessWidget {
   final IconData Function(MaintenanceComponent) iconFor;
   final ValueChanged<MaintenanceComponent> onOpen;
   final ValueChanged<MaintenanceComponent> onRecord;
+  final ValueChanged<MaintenanceComponent>? onConfigureInterval;
 
   @override
   Widget build(BuildContext context) {
@@ -392,6 +412,9 @@ class CollapsiblePartGroup extends StatelessWidget {
                 statusIcon: statusIcon,
                 onOpen: () => onOpen(parts[index]),
                 onRecord: () => onRecord(parts[index]),
+                onConfigureInterval: onConfigureInterval == null
+                    ? null
+                    : () => onConfigureInterval!(parts[index]),
               ),
               if (index != parts.length - 1) Divider(color: colors.line),
             ],
@@ -412,6 +435,7 @@ class CompactPartRow extends StatelessWidget {
     required this.statusIcon,
     required this.onOpen,
     required this.onRecord,
+    this.onConfigureInterval,
     super.key,
   });
 
@@ -423,6 +447,7 @@ class CompactPartRow extends StatelessWidget {
   final IconData statusIcon;
   final VoidCallback onOpen;
   final VoidCallback onRecord;
+  final VoidCallback? onConfigureInterval;
 
   @override
   Widget build(BuildContext context) {
@@ -457,13 +482,32 @@ class CompactPartRow extends StatelessWidget {
                 color: statusColor,
                 background: statusSoft,
               ),
-              IconButton(
-                tooltip: part.isInspection ? 'Catat cek' : 'Catat ganti',
-                onPressed: onRecord,
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                padding: EdgeInsets.zero,
-                icon: Icon(AppIcons.record, size: 19, color: colors.primary),
-              ),
+              if (onConfigureInterval != null)
+                IconButton(
+                  tooltip: 'Atur interval km',
+                  onPressed: onConfigureInterval,
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    Icons.tune_rounded,
+                    size: 19,
+                    color: colors.primary,
+                  ),
+                )
+              else
+                IconButton(
+                  tooltip: part.isInspection ? 'Catat cek' : 'Catat ganti',
+                  onPressed: onRecord,
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(AppIcons.record, size: 19, color: colors.primary),
+                ),
             ],
           ),
         ),
