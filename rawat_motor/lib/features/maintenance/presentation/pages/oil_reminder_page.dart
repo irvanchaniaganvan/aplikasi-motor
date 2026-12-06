@@ -1275,7 +1275,11 @@ class _OilReminderPageState extends State<OilReminderPage> {
     };
   }
 
-  Widget _buildComponentCard(MaintenanceComponent component, MotorData data) {
+  Widget _buildComponentCard(
+    MaintenanceComponent component,
+    MotorData data, {
+    bool dashboard = false,
+  }) {
     final colors = RawatinColors.of(context);
     final state = _findComponentState(data, component.name);
     final interval =
@@ -1394,11 +1398,16 @@ class _OilReminderPageState extends State<OilReminderPage> {
       description: description,
       meta: intervalText,
       progress: progress,
-      compact: MediaQuery.sizeOf(context).width < 600,
+      compact: dashboard || MediaQuery.sizeOf(context).width < 600,
       prominent:
           status == ComponentScheduleStatus.due ||
           status == ComponentScheduleStatus.soon,
       inspection: component.isInspection,
+      recordLabel: component.isInspection
+          ? 'Catat cek'
+          : isOil
+          ? 'Catat ganti oli'
+          : 'Catat servis',
       onOpen: () => _showComponentActions(component, state),
       onEditInterval: () => _editComponentInterval(component, state),
       onRecord: () => _showRecordComponentForm(component),
@@ -3322,8 +3331,42 @@ class _OilReminderPageState extends State<OilReminderPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (attention.isNotEmpty) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Perlu perhatian',
+                  style: AppType.cardTitle.copyWith(
+                    color: colors.ink,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              RawatinStatusBadge(
+                label: '${attention.length} jadwal',
+                icon: AppIcons.due,
+                color:
+                    attention.any(
+                      (item) =>
+                          item.schedule?.status == ComponentScheduleStatus.due,
+                    )
+                    ? colors.due
+                    : colors.soon,
+                background:
+                    attention.any(
+                      (item) =>
+                          item.schedule?.status == ComponentScheduleStatus.due,
+                    )
+                    ? colors.dueSoft
+                    : colors.soonSoft,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         for (final item in visibleAttention) ...[
-          _buildComponentCard(item.component, data),
+          _buildComponentCard(item.component, data, dashboard: true),
           const SizedBox(height: AppSpacing.md),
         ],
         if (attention.length > visibleAttention.length) ...[

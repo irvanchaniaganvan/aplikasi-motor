@@ -24,6 +24,7 @@ class PartCard extends StatelessWidget {
     this.compact = false,
     this.prominent = false,
     this.inspection = false,
+    this.recordLabel,
     super.key,
   });
 
@@ -43,6 +44,7 @@ class PartCard extends StatelessWidget {
   final bool compact;
   final bool prominent;
   final bool inspection;
+  final String? recordLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +171,7 @@ class PartCard extends StatelessWidget {
                             : FontWeight.w500,
                       ),
                     ),
-                    if (progress != null) ...[
+                    if (progress != null && !compact) ...[
                       SizedBox(height: compact ? 9 : AppSpacing.sm),
                       SegmentedGauge(
                         value: progress!,
@@ -232,6 +234,7 @@ class PartCard extends StatelessWidget {
                           PartRecordButton(
                             prominent: prominent,
                             inspection: inspection,
+                            label: recordLabel,
                             onPressed: onRecord,
                           ),
                       ],
@@ -306,12 +309,14 @@ class PartRecordButton extends StatelessWidget {
     required this.onPressed,
     this.prominent = false,
     this.inspection = false,
+    this.label,
     super.key,
   });
 
   final VoidCallback onPressed;
   final bool prominent;
   final bool inspection;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -319,7 +324,7 @@ class PartRecordButton extends StatelessWidget {
     return FilledButton.icon(
       onPressed: onPressed,
       icon: const Icon(AppIcons.record, size: 15),
-      label: Text(inspection ? 'Catat cek' : 'Catat servis'),
+      label: Text(label ?? (inspection ? 'Catat cek' : 'Catat servis')),
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 44),
         padding: const EdgeInsets.symmetric(horizontal: 13),

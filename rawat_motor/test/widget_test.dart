@@ -2125,8 +2125,8 @@ void main() {
     expect(find.textContaining('500 km lagi'), findsOneWidget);
     expect(find.text('Segera'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Catat servis').first);
-    await tester.tap(find.text('Catat servis').first);
+    await tester.ensureVisible(find.text('Catat ganti oli').first);
+    await tester.tap(find.text('Catat ganti oli').first);
     await tester.pumpAndSettle();
     expect(find.text('Odometer sekarang: 11.500 km'), findsOneWidget);
     expect(find.text('KM motor saat diservis'), findsOneWidget);
