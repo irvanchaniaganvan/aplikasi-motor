@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../profile/domain/entities/driver_motor_profile.dart';
@@ -133,7 +134,9 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       _errorMessage = null;
       _lastFailedQuestion = null;
       if (!isRetry) {
-        _chatHistory.add(AiChatMessage(role: AiChatRole.user, content: question));
+        _chatHistory.add(
+          AiChatMessage(role: AiChatRole.user, content: question),
+        );
       }
     });
 
@@ -155,7 +158,9 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
               (widget.profile != null
                   ? '${widget.profile!.brand} ${widget.profile!.model}'
                   : 'Motor Saya'),
-          oilSpec: isVerified ? AiOilSpecContext.fromOilSpecification(motorSpec) : null,
+          oilSpec: isVerified
+              ? AiOilSpecContext.fromOilSpecification(motorSpec)
+              : null,
         ),
         history: historyBefore,
         reference: MotorCareContent.aiReferenceText,
@@ -189,7 +194,8 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Tidak dapat menghubungi layanan AI. Silakan coba lagi.';
+        _errorMessage =
+            'Tidak dapat menghubungi layanan AI. Silakan coba lagi.';
         _lastFailedQuestion = question;
       });
     }
@@ -275,16 +281,6 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     return Scaffold(
       backgroundColor: colors.canvas,
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'TANYA RAWATIN',
-              style: AppType.eyebrow.copyWith(color: colors.primary),
-            ),
-            const Text('Asisten Perawatan Motor', style: AppType.cardTitle),
-          ],
-        ),
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -292,6 +288,35 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           icon: Icon(AppIcons.arrowBack, color: colors.ink),
           onPressed: () => Navigator.of(context).pop(),
           tooltip: 'Kembali',
+        ),
+        titleSpacing: 0,
+        title: Row(
+          children: [
+            const AiOrb(size: 34),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Asisten Perawatan Motor',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.cardTitle,
+                  ),
+                  Text(
+                    '● Siap membantu',
+                    style: TextStyle(
+                      color: colors.muted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -373,29 +398,6 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
             'Tanya seputar perawatan motor, oli, rem, ban, CVT, aki, atau hal lain yang kamu butuhkan.',
             style: TextStyle(color: colors.muted, fontSize: 12.5, height: 1.45),
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: MotorCareContent.sampleQuestions
-                .map(
-                  (q) => ActionChip(
-                    label: Text(q),
-                    labelStyle: TextStyle(
-                      color: colors.inkSoft,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    backgroundColor: colors.surfaceSoft,
-                    side: BorderSide(color: colors.line),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                    ),
-                    onPressed: _isLoading ? null : () => _handleAskQuestion(q),
-                  ),
-                )
-                .toList(),
-          ),
           const SizedBox(height: AppSpacing.xl),
         ],
       );
@@ -414,33 +416,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
             return _buildChatMessageBubble(colors, message);
           },
         ),
-        if (_isLoading) ...[
-          const SizedBox(height: 6),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppPalette.primary,
-                  ),
-                ),
-                SizedBox(width: 10),
-                Text(
-                  'Mencari jawaban...',
-                  style: TextStyle(
-                    color: AppPalette.muted,
-                    fontSize: 12.5,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        if (_isLoading) _buildTypingIndicator(colors),
         if (_errorMessage != null) ...[
           Container(
             padding: const EdgeInsets.all(10),
@@ -503,18 +479,12 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       ),
       child: Row(
         children: [
-          const AiOrb(size: 56),
-          const SizedBox(width: 14),
+          const AiOrb(size: 42),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'TANYA RAWATIN',
-                  style: AppType.eyebrow.copyWith(color: colors.primary),
-                ),
-                const Text('Asisten Perawatan Motor', style: AppType.cardTitle),
-                const SizedBox(height: 4),
                 Text(
                   'Tanya seputar oli, rem, ban, CVT, aki, busi, radiator, rantai, dan perawatan motor umum.',
                   style: TextStyle(
@@ -545,32 +515,36 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
   Widget _buildChatMessageBubble(RawatinColors colors, AiChatMessage message) {
     final isUser = message.role == AiChatRole.user;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: isUser
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         children: [
-          Container(
+          ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: isUser ? colors.primary : colors.surfaceSoft,
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(AppRadii.md),
-                topRight: const Radius.circular(AppRadii.md),
-                bottomLeft: Radius.circular(isUser ? AppRadii.md : 2),
-                bottomRight: Radius.circular(isUser ? 2 : AppRadii.md),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: isUser ? colors.primary : colors.surface,
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(18),
+                  topRight: const Radius.circular(18),
+                  bottomLeft: Radius.circular(isUser ? 18 : 4),
+                  bottomRight: Radius.circular(isUser ? 4 : 18),
+                ),
+                border: isUser ? null : Border.all(color: colors.line),
               ),
-              border: isUser ? null : Border.all(color: colors.line),
-            ),
-            child: Text(
-              message.content,
-              style: TextStyle(
-                color: isUser ? colors.white : colors.ink,
-                fontSize: 13.5,
-                height: 1.45,
-              ),
+              child: isUser
+                  ? Text(
+                      message.content,
+                      style: TextStyle(
+                        color: colors.white,
+                        fontSize: 13.5,
+                        height: 1.5,
+                      ),
+                    )
+                  : _buildMarkdownText(message.content, colors.ink),
             ),
           ),
           if (!isUser) ...[
@@ -580,13 +554,31 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
               children: [
                 const Icon(AppIcons.sparkle, size: 10, color: AppPalette.muted),
                 const SizedBox(width: 4),
-                Text(
-                  MotorCareContent.disclaimer,
-                  style: TextStyle(
-                    color: AppPalette.muted,
-                    fontSize: 10.5,
-                    fontStyle: FontStyle.italic,
+                Flexible(
+                  child: Text(
+                    MotorCareContent.disclaimer,
+                    style: TextStyle(
+                      color: colors.muted,
+                      fontSize: 10.5,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Salin jawaban',
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
+                  padding: EdgeInsets.zero,
+                  onPressed: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: message.content),
+                    );
+                    if (mounted) _showSnackbar('Jawaban disalin.');
+                  },
+                  icon: Icon(Icons.copy_rounded, size: 14, color: colors.muted),
                 ),
               ],
             ),
@@ -602,48 +594,194 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       color: colors.surface,
       border: Border(top: BorderSide(color: colors.line)),
     ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _inputController,
-            builder: (context, value, child) {
-              final length = value.text.length;
-              return TextField(
-                controller: _inputController,
-                focusNode: _focusNode,
-                maxLength: 500,
-                maxLines: null,
-                keyboardType: TextInputType.text,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _handleAskQuestion(),
-                decoration: InputDecoration(
-                  hintText: 'Tanyakan seputar perawatan motor...',
-                  counterText: '$length/500',
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
+        if (_chatHistory.isEmpty) ...[
+          SizedBox(
+            height: 38,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: MotorCareContent.sampleQuestions.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final question = MotorCareContent.sampleQuestions[index];
+                return ActionChip(
+                  label: Text(question, maxLines: 1),
+                  onPressed: _isLoading
+                      ? null
+                      : () => _handleAskQuestion(question),
+                  backgroundColor: colors.surfaceSoft,
+                  side: BorderSide(color: colors.line),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
-                  fillColor: colors.surfaceSoft,
-                  filled: true,
+                  labelStyle: TextStyle(color: colors.inkSoft, fontSize: 11.5),
+                  visualDensity: VisualDensity.compact,
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _inputController,
+          builder: (context, value, child) => Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8, bottom: 3),
+                      child: Text(
+                        '${value.text.length}/500',
+                        style: TextStyle(color: colors.muted, fontSize: 10.5),
+                      ),
+                    ),
+                    TextField(
+                      controller: _inputController,
+                      focusNode: _focusNode,
+                      maxLength: 500,
+                      maxLines: null,
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _handleAskQuestion(),
+                      decoration: InputDecoration(
+                        hintText: 'Tanyakan seputar perawatan motor...',
+                        counterText: '',
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        fillColor: colors.surfaceSoft,
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                          borderSide: BorderSide(color: colors.line),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                          borderSide: BorderSide(color: colors.line),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                          borderSide: BorderSide(
+                            color: colors.primary,
+                            width: 1.4,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              );
-            },
+              ),
+              const SizedBox(width: 8),
+              IconButton.filled(
+                onPressed: _isLoading || value.text.trim().isEmpty
+                    ? null
+                    : () => _handleAskQuestion(),
+                icon: const Icon(AppIcons.send, size: 18),
+                style: IconButton.styleFrom(
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.white,
+                  minimumSize: const Size(48, 48),
+                  shape: const CircleBorder(),
+                ),
+                tooltip: 'Kirim pertanyaan',
+              ),
+            ],
           ),
-        ),
-        const SizedBox(width: 8),
-        IconButton.filled(
-          onPressed: _isLoading ? null : () => _handleAskQuestion(),
-          icon: const Icon(AppIcons.send, size: 18),
-          style: IconButton.styleFrom(
-            backgroundColor: AppPalette.primary,
-            foregroundColor: AppPalette.white,
-            minimumSize: const Size(48, 48),
-          ),
-          tooltip: 'Kirim pertanyaan',
         ),
       ],
     ),
   );
+
+  Widget _buildTypingIndicator(RawatinColors colors) => Align(
+    alignment: Alignment.centerLeft,
+    child: Container(
+      margin: const EdgeInsets.only(top: 4, bottom: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18)
+            .copyWith(bottomLeft: const Radius.circular(4)),
+        border: Border.all(color: colors.line),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: colors.primary,
+            ),
+          ),
+          const SizedBox(width: 9),
+          Text(
+            'Rawatin sedang menganalisis...',
+            style: TextStyle(color: colors.muted, fontSize: 12),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _buildMarkdownText(String text, Color color) {
+    final paragraphs = text.split('\n');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < paragraphs.length; i++)
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: i == paragraphs.length - 1 ? 0 : 5,
+            ),
+            child: _markdownParagraph(paragraphs[i], color),
+          ),
+      ],
+    );
+  }
+
+  Widget _markdownParagraph(String line, Color color) {
+    final trimmed = line.trimLeft();
+    final bullet = trimmed.startsWith('- ') || trimmed.startsWith('* ');
+    final numbered = RegExp(r'^\d+[.)]\s+').firstMatch(trimmed);
+    final prefix = bullet ? '• ' : numbered?.group(0) ?? '';
+    final content = bullet
+        ? trimmed.substring(2)
+        : numbered == null
+        ? line
+        : trimmed.substring(numbered.end);
+    final spans = <TextSpan>[];
+    final pattern = RegExp(r'\*\*(.+?)\*\*');
+    var cursor = 0;
+    for (final match in pattern.allMatches(content)) {
+      if (match.start > cursor) {
+        spans.add(TextSpan(text: content.substring(cursor, match.start)));
+      }
+      spans.add(
+        TextSpan(
+          text: match.group(1),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      );
+      cursor = match.end;
+    }
+    if (cursor < content.length) {
+      spans.add(TextSpan(text: content.substring(cursor)));
+    }
+    return RichText(
+      text: TextSpan(
+        style: TextStyle(color: color, fontSize: 13.5, height: 1.5),
+        children: [
+          TextSpan(text: prefix),
+          ...spans,
+        ],
+      ),
+    );
+  }
 }

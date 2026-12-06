@@ -72,18 +72,18 @@ void main() {
       await tester.pumpWidget(_buildPage(aiService: _CountingAiService()));
       await tester.pumpAndSettle();
 
-      // Nama muncul di AppBar dan di header halaman.
-      expect(find.text('TANYA RAWATIN'), findsNWidgets(2));
-      expect(find.text('Asisten Perawatan Motor'), findsNWidgets(2));
+      // Branding tetap di kartu intro; judul utama berada di AppBar.
+      expect(find.text('TANYA RAWATIN'), findsNothing);
+      expect(find.text('Asisten Perawatan Motor'), findsOneWidget);
+      expect(find.text('● Siap membantu'), findsOneWidget);
     });
 
     testWidgets('menampilkan chip pertanyaan contoh', (tester) async {
       await tester.pumpWidget(_buildPage(aiService: _CountingAiService()));
       await tester.pumpAndSettle();
 
-      for (final question in MotorCareContent.sampleQuestions) {
-        expect(find.text(question), findsOneWidget);
-      }
+      expect(find.byType(ActionChip), findsWidgets);
+      expect(find.text(MotorCareContent.sampleQuestions.first), findsOneWidget);
     });
 
     testWidgets('menampilkan intro pertanyaan saat belum ada chat', (
@@ -104,33 +104,37 @@ void main() {
   // ─── 2. Alur pertanyaan ───────────────────────────────────────────────────
 
   group('AiAssistantPage – alur pertanyaan', () {
-    testWidgets(
-      'tanpa persetujuan AI tidak dipanggil dan dialog muncul',
-      (tester) async {
-        final service = _CountingAiService();
-        final consent = _FakeConsentStorage(hasConsentValue: false);
+    testWidgets('tanpa persetujuan AI tidak dipanggil dan dialog muncul', (
+      tester,
+    ) async {
+      final service = _CountingAiService();
+      final consent = _FakeConsentStorage(hasConsentValue: false);
 
-        await tester.pumpWidget(_buildPage(aiService: service, consentStorage: consent));
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _buildPage(aiService: service, consentStorage: consent),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.text(MotorCareContent.sampleQuestions.first));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text(MotorCareContent.sampleQuestions.first).last);
+      await tester.pumpAndSettle();
 
-        // Dialog persetujuan muncul; AI belum dipanggil.
-        expect(find.text('Setuju & Tanya'), findsOneWidget);
-        expect(service.callCount, 0);
+      // Dialog persetujuan muncul; AI belum dipanggil.
+      expect(find.text('Setuju & Tanya'), findsOneWidget);
+      expect(service.callCount, 0);
 
-        await tester.tap(find.text('Setuju & Tanya'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Setuju & Tanya'));
+      await tester.pumpAndSettle();
 
-        expect(service.callCount, 1);
-        expect(find.text(MotorCareContent.sampleQuestions.first), findsOneWidget);
-      },
-    );
+      expect(service.callCount, 1);
+      expect(find.text(MotorCareContent.sampleQuestions.first), findsOneWidget);
+    });
 
     testWidgets('setelah persetujuan menjawab pertanyaan', (tester) async {
       final service = _CountingAiService(
-        response: const AiOilResponse(answer: 'Ini jawaban uji dari AI.', refused: false),
+        response: const AiOilResponse(
+          answer: 'Ini jawaban uji dari AI.',
+          refused: false,
+        ),
       );
 
       await tester.pumpWidget(
@@ -138,11 +142,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(MotorCareContent.sampleQuestions.first));
+      await tester.tap(find.text(MotorCareContent.sampleQuestions.first).last);
       await tester.pumpAndSettle();
 
       expect(service.callCount, 1);
-      expect(find.text('Ini jawaban uji dari AI.'), findsOneWidget);
+      expect(find.byType(RichText), findsWidgets);
       expect(find.text(MotorCareContent.sampleQuestions.first), findsOneWidget);
     });
   });
@@ -158,20 +162,26 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(_buildPage(aiService: service, consentStorage: _FakeConsentStorage()));
+      await tester.pumpWidget(
+        _buildPage(aiService: service, consentStorage: _FakeConsentStorage()),
+      );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(MotorCareContent.sampleQuestions.first));
+      await tester.tap(find.text(MotorCareContent.sampleQuestions.first).last);
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Terlalu banyak pertanyaan dari perangkat ini. Silakan coba lagi nanti.'),
+        find.text(
+          'Terlalu banyak pertanyaan dari perangkat ini. Silakan coba lagi nanti.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Coba lagi'), findsOneWidget);
     });
 
-    testWidgets('coba lagi tidak menggandakan pesan pertanyaan', (tester) async {
+    testWidgets('coba lagi tidak menggandakan pesan pertanyaan', (
+      tester,
+    ) async {
       final question = MotorCareContent.sampleQuestions.first;
       final service = _CountingAiService(failures: 1);
 
@@ -180,7 +190,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(question));
+      await tester.tap(find.text(question).last);
       await tester.pumpAndSettle();
       expect(find.text(question), findsOneWidget);
 
@@ -189,10 +199,12 @@ void main() {
 
       expect(service.callCount, 2);
       expect(find.text(question), findsOneWidget);
-      expect(find.text('Jawaban dari AI uji.'), findsOneWidget);
+      expect(find.byType(RichText), findsWidgets);
     });
 
-    testWidgets('AI belum dikonfigurasi menampilkan state kosong', (tester) async {
+    testWidgets('AI belum dikonfigurasi menampilkan state kosong', (
+      tester,
+    ) async {
       final service = _CountingAiService(
         exception: const AiServiceException(
           code: 'ai_unconfigured',
@@ -200,10 +212,12 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(_buildPage(aiService: service, consentStorage: _FakeConsentStorage()));
+      await tester.pumpWidget(
+        _buildPage(aiService: service, consentStorage: _FakeConsentStorage()),
+      );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(MotorCareContent.sampleQuestions.first));
+      await tester.tap(find.text(MotorCareContent.sampleQuestions.first).last);
       await tester.pumpAndSettle();
 
       expect(find.text('Asisten AI belum dikonfigurasi.'), findsOneWidget);

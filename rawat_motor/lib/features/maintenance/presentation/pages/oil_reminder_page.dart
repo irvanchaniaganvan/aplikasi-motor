@@ -779,15 +779,16 @@ class _OilReminderPageState extends State<OilReminderPage> {
             const SizedBox(height: AppSpacing.lg),
             _buildOdometerHero(),
             const SizedBox(height: AppSpacing.lg),
-            if (AiServiceFactory.featureEnabled)
-              AiAssistantCard(onTap: _openAiAssistant),
-            const SizedBox(height: AppSpacing.xl),
             const RawatinSectionHeading(
               eyebrow: 'JADWAL MOTOR',
               title: 'Jadwal motormu',
             ),
             const SizedBox(height: AppSpacing.md),
             _buildDashboardMaintenanceSummary(),
+            if (AiServiceFactory.featureEnabled) ...[
+              const SizedBox(height: AppSpacing.lg),
+              AiAssistantCard(onTap: _openAiAssistant),
+            ],
             const SizedBox(height: AppSpacing.xl),
             const RawatinSafetyNote(),
           ],
@@ -3163,7 +3164,10 @@ class _OilReminderPageState extends State<OilReminderPage> {
         : '${profile.year}';
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -3173,7 +3177,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
         children: [
           VehicleAvatar(
             photoPath: profile.photoPath,
-            size: 48,
+            size: 40,
             useNeutralPlaceholder: true,
             onTap: widget.onEditProfile,
             semanticLabel: profile.photoPath == null
@@ -3199,8 +3203,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: colors.muted, fontSize: 12.5),
                 ),
-                if (ageText != null) ...[
-                  const SizedBox(height: 2),
+                if (ageText != null)
                   Text(
                     ageText,
                     maxLines: 1,
@@ -3211,32 +3214,23 @@ class _OilReminderPageState extends State<OilReminderPage> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                ],
-                if (profile.photoPath == null) ...[
-                  const SizedBox(height: 2),
-                  if (widget.onEditProfile != null)
-                    InkWell(
-                      onTap: widget.onEditProfile,
-                      child: Text(
-                        'Tambahkan foto motor di profil',
-                        style: TextStyle(
-                          color: colors.primaryDark,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    )
-                  else
-                    Text(
+                if (profile.photoPath == null)
+                  InkWell(
+                    onTap: widget.onEditProfile,
+                    child: Text(
                       'Tambahkan foto motor di profil',
                       style: TextStyle(
-                        color: colors.muted,
+                        color: widget.onEditProfile == null
+                            ? colors.muted
+                            : colors.primaryDark,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
+                        decoration: widget.onEditProfile == null
+                            ? TextDecoration.none
+                            : TextDecoration.underline,
                       ),
                     ),
-                ],
+                  ),
               ],
             ),
           ),
@@ -3321,7 +3315,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
         .where((item) => item.schedule?.status == ComponentScheduleStatus.safe)
         .toList();
     final safe = safeEntries.map((item) => item.component).toList();
-    final visibleAttention = attention.take(2).toList();
+    final visibleAttention = attention.take(1).toList();
     final firstSafe = safeEntries.isEmpty ? null : safeEntries.first;
     final safeSubtitle = firstSafe == null
         ? 'Tidak perlu tindakan sekarang.'
@@ -3375,7 +3369,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
             child: TextButton.icon(
               onPressed: _openCareAll,
               icon: const Icon(AppIcons.arrowForward, size: 16),
-              label: Text('Lihat semua (${attention.length})'),
+              label: Text(
+                'Lihat ${attention.length - visibleAttention.length} jadwal lainnya',
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
