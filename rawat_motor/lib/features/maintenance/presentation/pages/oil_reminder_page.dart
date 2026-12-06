@@ -3379,9 +3379,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
         if (incompleteScheduleParts.isNotEmpty) ...[
           CollapsiblePartGroup(
             storageKey: 'incomplete-schedule',
-            title: 'Lengkapi jadwal (${incompleteScheduleParts.length})',
-            subtitle:
-                'Atur interval atau catat servis pertama untuk tiap komponen.',
+            title:
+                'Jadwal belum dilengkapi (${incompleteScheduleParts.length})',
+            subtitle: 'Opsional: tambahkan catatan servis agar perkiraan berikutnya lebih akurat.',
             icon: AppIcons.noData,
             color: colors.muted,
             soft: colors.surfaceSoft,

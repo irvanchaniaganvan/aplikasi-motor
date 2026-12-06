@@ -1618,10 +1618,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Lengkapi jadwal (2)'), findsOneWidget);
-    await tester.ensureVisible(find.text('Lengkapi jadwal (2)'));
+    expect(find.text('Jadwal belum dilengkapi (2)'), findsOneWidget);
+    await tester.ensureVisible(find.text('Jadwal belum dilengkapi (2)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lengkapi jadwal (2)'));
+    await tester.tap(find.text('Jadwal belum dilengkapi (2)'));
     await tester.pumpAndSettle();
     expect(find.text('Atur interval km'), findsOneWidget);
     expect(find.byTooltip('Catat servis pertama'), findsOneWidget);
