@@ -461,7 +461,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                           controller: _scrollController,
                           padding: EdgeInsets.fromLTRB(
                             AppSpacing.md,
-                            AppSpacing.lg,
+                            AppSpacing.md,
                             AppSpacing.md,
                             AppSpacing.xxxl +
                                 MediaQuery.viewInsetsOf(context).bottom,
@@ -473,7 +473,8 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   _buildAssistantHeader(colors),
-                                  const SizedBox(height: AppSpacing.lg),
+                                  if (_chatHistory.isEmpty)
+                                    const SizedBox(height: AppSpacing.md),
                                   _chatContent(colors),
                                 ],
                               ),
@@ -541,25 +542,30 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
   }
 
   Widget _buildAssistantHeader(RawatinColors colors) {
+    if (_chatHistory.isNotEmpty) return const SizedBox.shrink();
+
     final spec = _oilSpecification;
     final verified = spec?.verified == true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.only(top: 2, bottom: 8),
           child: Text(
-            'Tanya apa saja soal perawatan motormu.',
+            'Ada yang ingin kamu tanyakan soal perawatan motor?',
             style: TextStyle(
               color: colors.ink,
-              fontSize: 16,
-              height: 1.45,
-              fontWeight: FontWeight.w600,
+              fontSize: 15,
+              height: 1.35,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
         Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
           decoration: BoxDecoration(
             color: colors.surface,
             borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -567,8 +573,8 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
             boxShadow: [
               BoxShadow(
                 color: colors.shadow,
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -611,14 +617,20 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 5),
               if (verified) ...[
-                _specRow(colors, 'SAE', spec!.sae),
-                _specRow(colors, 'JASO', _jasoCode(spec.jaso)),
-                _specRow(
-                  colors,
-                  'Kapasitas',
-                  formatIndonesianDecimal(spec.volume),
+                Wrap(
+                  spacing: 18,
+                  runSpacing: 4,
+                  children: [
+                    _specValue(colors, 'SAE', spec!.sae),
+                    _specValue(colors, 'JASO', _jasoCode(spec.jaso)),
+                    _specValue(
+                      colors,
+                      'Kapasitas',
+                      formatIndonesianDecimal(spec.volume),
+                    ),
+                  ],
                 ),
               ] else
                 Text(
@@ -636,29 +648,20 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     );
   }
 
-  Widget _specRow(RawatinColors colors, String label, String value) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 95,
-          child: Text(
-            label,
-            style: TextStyle(color: colors.muted, fontSize: 13),
-          ),
+  Widget _specValue(RawatinColors colors, String label, String value) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(label, style: TextStyle(color: colors.muted, fontSize: 12)),
+      const SizedBox(width: 5),
+      Text(
+        value,
+        style: TextStyle(
+          color: colors.ink,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
         ),
-        Expanded(
-          child: Text(
-            value,
-            style: TextStyle(
-              color: colors.ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    ),
+      ),
+    ],
   );
 
   String _jasoCode(String value) => value

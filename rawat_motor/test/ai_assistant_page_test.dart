@@ -97,7 +97,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Tanya apa saja soal perawatan motormu.'),
+        find.text('Ada yang ingin kamu tanyakan soal perawatan motor?'),
         findsOneWidget,
       );
     });
@@ -257,6 +257,10 @@ void main() {
       expect(service.callCount, 1);
       expect(find.byType(RichText), findsWidgets);
       expect(find.text(MotorCareContent.sampleQuestions.first), findsOneWidget);
+      expect(
+        find.text('Ada yang ingin kamu tanyakan soal perawatan motor?'),
+        findsNothing,
+      );
     });
   });
 
