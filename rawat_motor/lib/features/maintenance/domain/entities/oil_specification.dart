@@ -14,7 +14,7 @@ class OilSpecification {
   /// Derajat kekentalan SAE, misalnya `10W-30` atau `10W-40`.
   final String sae;
 
-  /// Standar friksi JASO, misalnya `JASO MB` untuk matic atau `JASO MA2` untuk kopling basah.
+  /// Kode standar JASO, misalnya `MB` atau `MA2` (prefix JASO is optional).
   final String jaso;
 
   /// Takaran kapasitas oli saat penggantian berkala, misalnya `0.8 L` atau `800 ml`.

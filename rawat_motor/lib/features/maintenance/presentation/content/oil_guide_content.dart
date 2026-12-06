@@ -23,7 +23,8 @@ abstract final class OilGuideContent {
   static const unverifiedWarning =
       'Spesifikasi belum diverifikasi. Cek buku manual motor kamu.';
 
-  static const aiDisclaimer = 'Dijawab AI, bisa keliru. Cek buku manual.';
+  static const aiDisclaimer =
+      'Jawaban AI bisa keliru. Cocokkan dengan buku manual motor kamu.';
 
   static const sections = <OilGuideSection>[
     OilGuideSection(

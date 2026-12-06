@@ -130,6 +130,7 @@ abstract final class AppIcons {
   static const chevronDown = Icons.expand_more_rounded;
   static const chevronUp = Icons.expand_less_rounded;
   static const arrowForward = Icons.arrow_forward_rounded;
+  static const arrowDown = Icons.keyboard_arrow_down_rounded;
   static const edit = Icons.edit_rounded;
   static const delete = Icons.delete_outline_rounded;
   static const person = Icons.person_rounded;
@@ -151,6 +152,7 @@ abstract final class AppIcons {
   static const infoOutline = Icons.info_outline_rounded;
   static const warning = Icons.warning_amber_rounded;
   static const sparkle = Icons.auto_awesome_rounded;
+  static const racingVisor = Icons.sports_motorsports_rounded;
   static const checkCircleOutline = Icons.check_circle_outline_rounded;
   static const viewModule = Icons.view_module_rounded;
   static const directionsBike = Icons.directions_bike_rounded;
@@ -158,9 +160,12 @@ abstract final class AppIcons {
   static const play = Icons.play_arrow_rounded;
   static const grid = Icons.grid_view_rounded;
   static const checkCircle = Icons.check_circle_rounded;
+  static const offline = Icons.cloud_off_rounded;
+  static const more = Icons.more_horiz_rounded;
   static const flag = Icons.sports_score_rounded;
   static const visibility = Icons.visibility_rounded;
   static const send = Icons.send_rounded;
+  static const copy = Icons.copy_rounded;
   static const refresh = Icons.refresh_rounded;
   static const restart = Icons.restart_alt_rounded;
   static const arrowBack = Icons.arrow_back_rounded;

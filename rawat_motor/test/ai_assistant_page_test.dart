@@ -6,6 +6,8 @@ import 'package:rawatin/features/maintenance/domain/entities/maintenance_motor_c
 import 'package:rawatin/features/maintenance/domain/services/ai_service.dart';
 import 'package:rawatin/features/maintenance/presentation/content/motor_care_content.dart';
 import 'package:rawatin/features/maintenance/presentation/pages/ai_assistant_page.dart';
+import 'package:rawatin/features/maintenance/domain/entities/oil_specification.dart';
+import 'package:rawatin/features/maintenance/presentation/widgets/assistant_avatar.dart';
 
 class _FakeConsentStorage implements AiConsentStorage {
   _FakeConsentStorage({this.hasConsentValue = true});
@@ -54,10 +56,12 @@ Widget _buildPage({
   AiService? aiService,
   AiConsentStorage? consentStorage,
   MaintenanceMotor? motor,
+  OilSpecification? specification,
 }) {
   return MaterialApp(
     home: AiAssistantPage(
       motor: motor,
+      initialOilSpecification: specification,
       aiService: aiService,
       consentStorage: consentStorage,
     ),
@@ -75,7 +79,7 @@ void main() {
       // Branding tetap di kartu intro; judul utama berada di AppBar.
       expect(find.text('TANYA RAWATIN'), findsNothing);
       expect(find.text('Asisten Perawatan Motor'), findsOneWidget);
-      expect(find.text('● Siap membantu'), findsOneWidget);
+      expect(find.textContaining('Menjawab untuk:'), findsOneWidget);
     });
 
     testWidgets('menampilkan chip pertanyaan contoh', (tester) async {
@@ -93,11 +97,116 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text(
-          'Tanya seputar perawatan motor, oli, rem, ban, CVT, aki, atau hal lain yang kamu butuhkan.',
-        ),
+        find.text('Tanya apa saja soal perawatan motormu.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets(
+      'spesifikasi terverifikasi menampilkan JASO tunggal dan koma desimal',
+      (tester) async {
+        await tester.pumpWidget(
+          _buildPage(
+            aiService: _CountingAiService(),
+            motor: const MaintenanceMotor(
+              id: 'test',
+              name: 'Motor Test',
+              transmission: 'matic',
+              cooling: 'udara',
+              parts: [],
+              oilSpec: OilSpecification(
+                sae: '10W-40',
+                jaso: 'JASO MB',
+                volume: '0.8 L',
+                verified: true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('MB'), findsOneWidget);
+        expect(find.text('0,8 L'), findsOneWidget);
+        expect(find.text('JASO MB'), findsNothing);
+        expect(find.text('Terverifikasi'), findsOneWidget);
+      },
+    );
+
+    testWidgets('spesifikasi belum verified tidak menampilkan angka', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildPage(
+          aiService: _CountingAiService(),
+          specification: const OilSpecification(
+            sae: '10W-40',
+            jaso: 'MB',
+            volume: '0.8 L',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Cek buku manual motor kamu untuk spesifikasi yang tepat.'),
+        findsOneWidget,
+      );
+      expect(find.text('10W-40'), findsNothing);
+      expect(find.text('0,8 L'), findsNothing);
+    });
+
+    testWidgets('disclaimer tetap satu baris setelah ada jawaban', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildPage(
+          aiService: _CountingAiService(
+            response: const AiOilResponse(
+              answer: 'Jawaban tanpa angka.',
+              refused: false,
+            ),
+          ),
+          consentStorage: _FakeConsentStorage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(MotorCareContent.sampleQuestions.first).last);
+      await tester.pumpAndSettle();
+      expect(find.text(MotorCareContent.disclaimer), findsOneWidget);
+    });
+
+    testWidgets('chip hilang saat pengguna mulai mengetik', (tester) async {
+      await tester.pumpWidget(_buildPage(aiService: _CountingAiService()));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Oli apa');
+      await tester.pumpAndSettle();
+      expect(find.byType(ActionChip), findsNothing);
+    });
+
+    testWidgets('penghitung hanya tampil mulai 400 karakter', (tester) async {
+      await tester.pumpWidget(_buildPage(aiService: _CountingAiService()));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Sisa '), findsNothing);
+      await tester.enterText(find.byType(TextField), 'a' * 400);
+      await tester.pumpAndSettle();
+      expect(find.text('Sisa 100 karakter'), findsOneWidget);
+    });
+
+    testWidgets('layout tetap terbaca pada 360 dp dan skala teks 200%', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: _buildPage(aiService: _CountingAiService()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byType(AssistantAvatar), findsOneWidget);
     });
   });
 

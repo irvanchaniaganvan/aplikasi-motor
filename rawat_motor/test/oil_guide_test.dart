@@ -36,15 +36,10 @@ class _MemoryMotorDataRepository implements MotorDataRepository {
   Future<void> save(MotorData value) async => data = value;
 }
 
-Widget _buildPage({
-  MaintenanceMotor? motor,
-  VoidCallback? onRecord,
-}) => MaterialApp(
-  home: OilGuidePage(
-    motor: motor,
-    onRecordOilService: onRecord,
-  ),
-);
+Widget _buildPage({MaintenanceMotor? motor, VoidCallback? onRecord}) =>
+    MaterialApp(
+      home: OilGuidePage(motor: motor, onRecordOilService: onRecord),
+    );
 
 void main() {
   setUp(() {
@@ -345,6 +340,9 @@ void main() {
         ),
       );
       expect(response.refused, isTrue);
+      expect(response.answer, contains('di luar bidangku'));
+      expect(response.answer, contains('tekanan ban'));
+      expect(response.answer, isNot(contains('kurang tahu')));
     });
 
     test(
@@ -410,6 +408,7 @@ void main() {
           ),
         );
         expect(response.answer, contains('10W-30'));
+        expect(response.answer, isNot(contains('JASO JASO')));
       },
     );
 

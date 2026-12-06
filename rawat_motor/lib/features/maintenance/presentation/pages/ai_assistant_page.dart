@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../profile/domain/entities/driver_motor_profile.dart';
 import '../../../profile/domain/entities/motor_model_catalog.dart';
 import '../../data/services/ai_consent_storage.dart';
@@ -11,7 +12,7 @@ import '../../domain/entities/maintenance_motor_catalog.dart';
 import '../../domain/entities/oil_specification.dart';
 import '../../domain/services/ai_service.dart';
 import '../content/motor_care_content.dart';
-import '../widgets/ai_orb.dart';
+import '../widgets/assistant_avatar.dart';
 
 /// Halaman asisten perawatan motor dengan chat AI.
 class AiAssistantPage extends StatefulWidget {
@@ -36,9 +37,73 @@ class AiAssistantPage extends StatefulWidget {
   State<AiAssistantPage> createState() => _AiAssistantPageState();
 }
 
+class _TypingDots extends StatefulWidget {
+  const _TypingDots({required this.color, required this.reduceMotion});
+  final Color color;
+  final bool reduceMotion;
+
+  @override
+  State<_TypingDots> createState() => _TypingDotsState();
+}
+
+class _TypingDotsState extends State<_TypingDots>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    if (!widget.reduceMotion) _controller.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant _TypingDots oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reduceMotion) {
+      _controller.stop();
+      _controller.value = 0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, child) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(3, (i) {
+        final phase = (_controller.value * 3 - i).clamp(0.0, 1.0);
+        final opacity = widget.reduceMotion ? 1.0 : .35 + .65 * phase;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Opacity(
+            opacity: opacity,
+            child: Text(
+              '●',
+              style: TextStyle(color: widget.color, fontSize: 9),
+            ),
+          ),
+        );
+      }),
+    ),
+  );
+}
+
 class _AiAssistantPageState extends State<AiAssistantPage> {
   final _inputController = TextEditingController();
   final _focusNode = FocusNode();
+  final _scrollController = ScrollController();
 
   late final AiService _aiService;
   late final AiConsentStorage _consentStorage;
@@ -49,6 +114,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
   bool _aiUnavailable = false;
   String? _errorMessage;
   String? _lastFailedQuestion;
+  bool _showLatestButton = false;
 
   OilSpecification? _oilSpecification;
 
@@ -58,6 +124,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     _aiService = widget.aiService ?? AiServiceFactory.createDefault();
     _consentStorage = widget.consentStorage ?? const LocalAiConsentStorage();
     _oilSpecResolver = MotorOilSpecResolver(catalog: widget.modelCatalog);
+    _scrollController.addListener(_handleScroll);
 
     final motorSpec = widget.motor?.oilSpec;
     _oilSpecification =
@@ -73,7 +140,49 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
   void dispose() {
     _inputController.dispose();
     _focusNode.dispose();
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  void _handleScroll() {
+    if (!_scrollController.hasClients) return;
+    final nearBottom =
+        _scrollController.position.maxScrollExtent -
+            _scrollController.position.pixels <
+        100;
+    if (nearBottom && _showLatestButton && mounted) {
+      setState(() => _showLatestButton = false);
+    }
+  }
+
+  void _scrollToLatest() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      _scrollController.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+    setState(() => _showLatestButton = false);
+  }
+
+  void _scheduleChatScroll() {
+    final shouldFollow =
+        !_scrollController.hasClients ||
+        _scrollController.position.maxScrollExtent -
+                _scrollController.position.pixels <
+            100;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      if (shouldFollow) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      } else {
+        setState(() => _showLatestButton = true);
+      }
+    });
   }
 
   Future<void> _resolveOilSpecification() async {
@@ -139,6 +248,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         );
       }
     });
+    _scheduleChatScroll();
 
     try {
       final installId = await _consentStorage.getOrCreateInstallId();
@@ -175,6 +285,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           AiChatMessage(role: AiChatRole.assistant, content: response.answer),
         );
       });
+      _scheduleChatScroll();
     } on AiServiceException catch (e) {
       if (!mounted) return;
       if (e.code == 'ai_unconfigured') {
@@ -187,9 +298,12 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       }
       setState(() {
         _isLoading = false;
-        _errorMessage = e.message;
+        _errorMessage = e.code == 'network_error'
+            ? 'Koneksi sedang offline. Periksa internet kamu lalu coba lagi.'
+            : e.message;
         _lastFailedQuestion = question;
       });
+      _scheduleChatScroll();
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -208,8 +322,9 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: colors.surface,
         title: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(AppIcons.sparkle, color: AppPalette.accent, size: 24),
+            const AssistantAvatar(size: 32),
             const SizedBox(width: 10),
             const Expanded(
               child: Text('Tanya Rawatin AI', style: AppType.cardTitle),
@@ -292,7 +407,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         titleSpacing: 0,
         title: Row(
           children: [
-            const AiOrb(size: 34),
+            const AssistantAvatar(size: 34),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -301,23 +416,33 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                 children: [
                   const Text(
                     'Asisten Perawatan Motor',
-                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppType.cardTitle,
                   ),
                   Text(
-                    '● Siap membantu',
-                    style: TextStyle(
-                      color: colors.muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    'Menjawab untuk: ${widget.motor?.name ?? (widget.profile == null ? 'motormu' : '${widget.profile!.brand} ${widget.profile!.model}')}',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: colors.inkSoft, fontSize: 11),
                   ),
                 ],
               ),
             ),
           ],
         ),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Menu percakapan',
+            onSelected: (value) {
+              if (value == 'restart') _restartConversation();
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'restart',
+                child: Text('Mulai ulang percakapan'),
+              ),
+            ],
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(color: colors.line, height: 1),
@@ -329,26 +454,42 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
             Expanded(
               child: _aiUnavailable
                   ? _buildUnavailable(colors)
-                  : SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.md,
-                        AppSpacing.lg,
-                        AppSpacing.md,
-                        AppSpacing.xxxl,
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 820),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildAssistantHeader(colors),
-                              const SizedBox(height: AppSpacing.lg),
-                              _chatContent(colors),
-                            ],
+                  : Stack(
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        SingleChildScrollView(
+                          controller: _scrollController,
+                          padding: EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            AppSpacing.lg,
+                            AppSpacing.md,
+                            AppSpacing.xxxl +
+                                MediaQuery.viewInsetsOf(context).bottom,
+                          ),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 720),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildAssistantHeader(colors),
+                                  const SizedBox(height: AppSpacing.lg),
+                                  _chatContent(colors),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        if (_showLatestButton)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: FilledButton.tonalIcon(
+                              onPressed: _scrollToLatest,
+                              icon: const Icon(AppIcons.arrowDown, size: 18),
+                              label: const Text('Ke pesan terbaru'),
+                            ),
+                          ),
+                      ],
                     ),
             ),
             if (!_aiUnavailable) _buildInputBar(colors),
@@ -356,6 +497,17 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         ),
       ),
     );
+  }
+
+  void _restartConversation() {
+    setState(() {
+      _chatHistory.clear();
+      _errorMessage = null;
+      _lastFailedQuestion = null;
+      _inputController.clear();
+      _showLatestButton = false;
+    });
+    _scrollToLatest();
   }
 
   Widget _buildUnavailable(RawatinColors colors) {
@@ -371,7 +523,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(AppIcons.sparkle, color: AppPalette.accent, size: 28),
+            const AssistantAvatar(size: 48),
             const SizedBox(height: 10),
             const Text(
               'Asisten AI belum dikonfigurasi.',
@@ -380,7 +532,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
             const SizedBox(height: 6),
             Text(
               'Panduan perawatan di atas tetap bisa kamu baca kapan saja.',
-              style: TextStyle(color: colors.muted, fontSize: 13),
+              style: TextStyle(color: colors.inkSoft, fontSize: 13),
             ),
           ],
         ),
@@ -388,129 +540,177 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     );
   }
 
-  Widget _chatContent(RawatinColors colors) {
-    if (_chatHistory.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            'Tanya seputar perawatan motor, oli, rem, ban, CVT, aki, atau hal lain yang kamu butuhkan.',
-            style: TextStyle(color: colors.muted, fontSize: 12.5, height: 1.45),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-        ],
-      );
-    }
-
+  Widget _buildAssistantHeader(RawatinColors colors) {
+    final spec = _oilSpecification;
+    final verified = spec?.verified == true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 8),
-          itemCount: _chatHistory.length,
-          itemBuilder: (context, index) {
-            final message = _chatHistory[index];
-            return _buildChatMessageBubble(colors, message);
-          },
-        ),
-        if (_isLoading) _buildTypingIndicator(colors),
-        if (_errorMessage != null) ...[
-          Container(
-            padding: const EdgeInsets.all(10),
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: AppPalette.dueSoft,
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-              border: Border.all(color: AppPalette.due.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              children: [
-                const Icon(AppIcons.warning, color: AppPalette.due, size: 16),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _errorMessage!,
-                    style: const TextStyle(color: AppPalette.due, fontSize: 12),
-                  ),
-                ),
-                if (_lastFailedQuestion != null)
-                  TextButton(
-                    onPressed: () =>
-                        _handleAskQuestion(_lastFailedQuestion, true),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      minimumSize: const Size(0, 30),
-                    ),
-                    child: const Text(
-                      'Coba lagi',
-                      style: TextStyle(
-                        color: AppPalette.due,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-              ],
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(
+            'Tanya apa saja soal perawatan motormu.',
+            style: TextStyle(
+              color: colors.ink,
+              fontSize: 16,
+              height: 1.45,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ],
-        const SizedBox(height: 8),
+        ),
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+            border: Border.all(color: colors.line),
+            boxShadow: [
+              BoxShadow(
+                color: colors.shadow,
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Spesifikasi oli motor ini',
+                      style: AppType.cardTitle.copyWith(color: colors.ink),
+                    ),
+                  ),
+                  if (verified)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.safeSoft,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(AppIcons.verified, size: 15, color: colors.safe),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Terverifikasi',
+                            style: TextStyle(
+                              color: colors.safe,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (verified) ...[
+                _specRow(colors, 'SAE', spec!.sae),
+                _specRow(colors, 'JASO', _jasoCode(spec.jaso)),
+                _specRow(
+                  colors,
+                  'Kapasitas',
+                  formatIndonesianDecimal(spec.volume),
+                ),
+              ] else
+                Text(
+                  'Cek buku manual motor kamu untuk spesifikasi yang tepat.',
+                  style: TextStyle(
+                    color: colors.inkSoft,
+                    fontSize: 13,
+                    height: 1.45,
+                  ),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildAssistantHeader(RawatinColors colors) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: colors.line),
-        boxShadow: [
-          BoxShadow(
-            color: colors.shadow,
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+  Widget _specRow(RawatinColors colors, String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 95,
+          child: Text(
+            label,
+            style: TextStyle(color: colors.muted, fontSize: 13),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const AiOrb(size: 42),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Tanya seputar oli, rem, ban, CVT, aki, busi, radiator, rantai, dan perawatan motor umum.',
-                  style: TextStyle(
-                    color: colors.inkSoft,
-                    fontSize: 12.5,
-                    height: 1.45,
-                  ),
-                ),
-                if (_oilSpecification?.verified == true) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'Spesifikasi terverifikasi: SAE ${_oilSpecification!.sae}, JASO ${_oilSpecification!.jaso}, kapasitas ${_oilSpecification!.volume}.',
-                    style: TextStyle(
-                      color: colors.muted,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ],
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              color: colors.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
+    ),
+  );
+
+  String _jasoCode(String value) => value
+      .replaceFirst(RegExp(r'^\s*JASO\s+', caseSensitive: false), '')
+      .trim();
+
+  Widget _chatContent(RawatinColors colors) {
+    if (_chatHistory.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final message in _chatHistory)
+          _buildChatMessageBubble(colors, message),
+        if (_isLoading) _buildTypingIndicator(colors),
+        if (_errorMessage != null) _buildErrorMessage(colors),
+      ],
     );
   }
+
+  Widget _buildErrorMessage(RawatinColors colors) => Container(
+    padding: const EdgeInsets.all(12),
+    margin: const EdgeInsets.symmetric(vertical: 8),
+    decoration: BoxDecoration(
+      color: colors.dueSoft,
+      borderRadius: BorderRadius.circular(AppRadii.sm),
+      border: Border.all(color: colors.due.withValues(alpha: .3)),
+    ),
+    child: Row(
+      children: [
+        Icon(AppIcons.warning, color: colors.due, size: 18),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            _errorMessage!,
+            style: TextStyle(color: colors.ink, fontSize: 13),
+          ),
+        ),
+        if (_lastFailedQuestion != null)
+          TextButton(
+            onPressed: () => _handleAskQuestion(_lastFailedQuestion, true),
+            child: const Text('Coba lagi'),
+          ),
+      ],
+    ),
+  );
+
+  bool _hasSpecNumbers(String content) => RegExp(
+    r'\b(?:SAE|JASO|\d+(?:[.,]\d+)?\s*(?:L|liter|km))\b',
+    caseSensitive: false,
+  ).hasMatch(content);
 
   Widget _buildChatMessageBubble(RawatinColors colors, AiChatMessage message) {
     final isUser = message.role == AiChatRole.user;
@@ -522,7 +722,9 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
             : CrossAxisAlignment.start,
         children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * .86,
+            ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
@@ -536,40 +738,37 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                 border: isUser ? null : Border.all(color: colors.line),
               ),
               child: isUser
-                  ? Text(
+                  ? SelectableText(
                       message.content,
                       style: TextStyle(
                         color: colors.white,
-                        fontSize: 13.5,
-                        height: 1.5,
+                        fontSize: 15,
+                        height: 1.45,
                       ),
                     )
-                  : _buildMarkdownText(message.content, colors.ink),
+                  : SelectionArea(
+                      child: _buildMarkdownText(message.content, colors.ink),
+                    ),
             ),
           ),
           if (!isUser) ...[
+            if (_hasSpecNumbers(message.content))
+              Padding(
+                padding: const EdgeInsets.only(top: 5, left: 4),
+                child: Text(
+                  'Cek juga buku manual motormu.',
+                  style: TextStyle(color: colors.inkSoft, fontSize: 12),
+                ),
+              ),
             const SizedBox(height: 4),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(AppIcons.sparkle, size: 10, color: AppPalette.muted),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    MotorCareContent.disclaimer,
-                    style: TextStyle(
-                      color: colors.muted,
-                      fontSize: 10.5,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ),
                 IconButton(
                   tooltip: 'Salin jawaban',
-                  visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
+                    minWidth: 48,
+                    minHeight: 48,
                   ),
                   padding: EdgeInsets.zero,
                   onPressed: () async {
@@ -578,7 +777,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                     );
                     if (mounted) _showSnackbar('Jawaban disalin.');
                   },
-                  icon: Icon(Icons.copy_rounded, size: 14, color: colors.muted),
+                  icon: Icon(AppIcons.copy, size: 18, color: colors.inkSoft),
                 ),
               ],
             ),
@@ -597,7 +796,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (_chatHistory.isEmpty) ...[
+        if (_chatHistory.isEmpty && _inputController.text.isEmpty) ...[
           SizedBox(
             height: 38,
             child: ListView.separated(
@@ -624,6 +823,20 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           ),
           const SizedBox(height: 6),
         ],
+        Padding(
+          padding: EdgeInsets.only(bottom: 6),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Jawaban AI bisa keliru. Cocokkan dengan buku manual motor kamu.',
+              style: TextStyle(
+                color: colors.inkSoft,
+                fontSize: 12,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _inputController,
           builder: (context, value, child) => Row(
@@ -633,23 +846,31 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8, bottom: 3),
-                      child: Text(
-                        '${value.text.length}/500',
-                        style: TextStyle(color: colors.muted, fontSize: 10.5),
+                    if (value.text.length >= 400)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8, bottom: 3),
+                        child: Text(
+                          'Sisa ${500 - value.text.length} karakter',
+                          style: TextStyle(color: colors.muted, fontSize: 10.5),
+                        ),
                       ),
-                    ),
                     TextField(
                       controller: _inputController,
                       focusNode: _focusNode,
                       maxLength: 500,
-                      maxLines: null,
+                      minLines: 1,
+                      maxLines: 4,
                       keyboardType: TextInputType.text,
                       textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _handleAskQuestion(),
+                      onSubmitted: (_) {
+                        if (!HardwareKeyboard.instance.isShiftPressed) {
+                          _handleAskQuestion();
+                        }
+                      },
+                      onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         hintText: 'Tanyakan seputar perawatan motor...',
+                        hintStyle: TextStyle(color: colors.inkSoft),
                         counterText: '',
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14,
@@ -685,7 +906,9 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                 icon: const Icon(AppIcons.send, size: 18),
                 style: IconButton.styleFrom(
                   backgroundColor: colors.primary,
-                  foregroundColor: colors.white,
+                  foregroundColor: colors.onAccent,
+                  disabledBackgroundColor: colors.surfaceSoft,
+                  disabledForegroundColor: colors.muted,
                   minimumSize: const Size(48, 48),
                   shape: const CircleBorder(),
                 ),
@@ -712,13 +935,9 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: colors.primary,
-            ),
+          _TypingDots(
+            color: colors.inkSoft,
+            reduceMotion: MediaQuery.disableAnimationsOf(context),
           ),
           const SizedBox(width: 9),
           Text(

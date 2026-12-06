@@ -21,7 +21,8 @@ class MotorCareSection {
 /// JASO, kapasitas oli, dan torsi baut hanya boleh berasal dari katalog
 /// terverifikasi atau buku manual pengguna.
 abstract final class MotorCareContent {
-  static const disclaimer = 'Dijawab AI, bisa keliru. Cek buku manual.';
+  static const disclaimer =
+      'Jawaban AI bisa keliru. Cocokkan dengan buku manual motor kamu.';
 
   static const generalGuidanceNote =
       'Jawaban umum ini bukan spesifikasi resmi modelmu. Selalu cocokkan dengan buku manual.';
@@ -37,8 +38,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'prinsip-umum',
       title: 'Prinsip perawatan motor',
-      content:
-          'Perawatan rutin mencegah kerusakan besar. Ikuti buku manual untuk angka pasti: interval, kapasitas, torsi baut, dan spesifikasi cairan. Jika muncul gejala tidak biasa, berhenti di tempat aman dan periksa sebelum melanjutkan perjalanan.',
+      content: 'Perawatan rutin mencegah kerusakan besar. Ikuti buku manual untuk angka pasti: interval, kapasitas, torsi baut, dan spesifikasi cairan. Jika muncul gejala tidak biasa, berhenti di tempat aman dan periksa sebelum melanjutkan perjalanan.',
       points: [
         'Cek oli, ban, rem, lampu, dan rantai sebelum perjalanan jauh.',
         'Catat kilometer dan tanggal penggantian agar tidak menumpuk.',
@@ -49,8 +49,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'oli',
       title: 'Oli mesin dan oli gardan',
-      content:
-          'Motor matic memakai oli mesin dan oli gardan yang terpisah. Motor bebek dan sport umumnya hanya memakai oli mesin untuk mesin dan kopling basah. Jenis oli harus sesuai tipe kopling dan rekomendasi pabrikan.',
+      content: 'Motor matic memakai oli mesin dan oli gardan yang terpisah. Motor bebek dan sport umumnya hanya memakai oli mesin untuk mesin dan kopling basah. Jenis oli harus sesuai tipe kopling dan rekomendasi pabrikan.',
       points: [
         'SAE menunjukkan kekentalan; angka sebelum W untuk suhu dingin, angka setelah W untuk suhu kerja.',
         'API menunjukkan tingkat kualitas oli mesin bensin. Pakai minimal yang disarankan pabrikan.',
@@ -63,8 +62,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'rem',
       title: 'Rem',
-      content:
-          'Rem adalah komponen keselamatan. Periksa kampas, cakram, minyak rem, dan tuas secara rutin. Rem yang terasa blong, berbunyi kasar, atau tuasnya terlalu dalam harus segera diperiksa.',
+      content: 'Rem adalah komponen keselamatan. Periksa kampas, cakram, minyak rem, dan tuas secara rutin. Rem yang terasa blong, berbunyi kasar, atau tuasnya terlalu dalam harus segera diperiksa.',
       points: [
         'Kampas rem tipis, cakram tergores, atau rem tidak pakem perlu dicek bengkel.',
         'Minyak rem yang berkurang atau berwarna gelap bisa menandakan kebocoran.',
@@ -75,8 +73,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'ban',
       title: 'Ban dan tekanan angin',
-      content:
-          'Tekanan angin yang salah membuat ban cepat aus, motor tidak stabil, dan boros bahan bakar. Periksa tekanan saat ban dingin dan periksa permukaan ban secara berkala.',
+      content: 'Tekanan angin yang salah membuat ban cepat aus, motor tidak stabil, dan boros bahan bakar. Periksa tekanan saat ban dingin dan periksa permukaan ban secara berkala.',
       points: [
         'Ban botak, retak, benjol, atau banyak tambalan perlu diganti.',
         'Tekanan angin sesuai buku manual dan beban motor; jangan hanya menebak dari tampilan ban.',
@@ -87,8 +84,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'cvt',
       title: 'CVT motor matic',
-      content:
-          'CVT bekerja dengan v-belt, roller, dan rumah CVT. Getaran, suara kasar, atau tarikan yang tidak halus bisa menjadi tanda komponen CVT mulai aus atau kotor.',
+      content: 'CVT bekerja dengan v-belt, roller, dan rumah CVT. Getaran, suara kasar, atau tarikan yang tidak halus bisa menjadi tanda komponen CVT mulai aus atau kotor.',
       points: [
         'V-belt aus, retak, atau mengkilap berlebihan perlu diganti.',
         'Roller yang aus membuat akselerasi kurang responsif dan suara CVT berubah.',
@@ -99,8 +95,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'aki',
       title: 'Aki dan sistem kelistrikan',
-      content:
-          'Aki yang lemah membuat starter berat, lampu redup, dan sistem injeksi terganggu. Periksa tegangan, terminal, dan kondisi aki secara berkala.',
+      content: 'Aki yang lemah membuat starter berat, lampu redup, dan sistem injeksi terganggu. Periksa tegangan, terminal, dan kondisi aki secara berkala.',
       points: [
         'Starter tidak mau berputar atau lampu redup bisa menandakan aki lemah.',
         'Bersihkan terminal yang kotor atau berkarat dengan hati-hati.',
@@ -111,8 +106,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'busi',
       title: 'Busi',
-      content:
-          'Busi menghasilkan percikan api untuk pembakaran. Busi kotor, aus, atau celahnya salah membuat mesin sulit menyala, brebet, atau boros.',
+      content: 'Busi menghasilkan percikan api untuk pembakaran. Busi kotor, aus, atau celahnya salah membuat mesin sulit menyala, brebet, atau boros.',
       points: [
         'Mesin sulit menyala, brebet, atau tenaga turun bisa berkaitan dengan busi.',
         'Warna busi dapat memberi petunjuk kondisi pembakaran, tetapi tetap perlu pemeriksaan bengkel.',
@@ -123,8 +117,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'radiator',
       title: 'Radiator dan cairan pendingin',
-      content:
-          'Motor berpendingin cair membutuhkan cairan pendingin yang cukup dan radiator yang bersih. Mesin yang cepat panas atau lampu suhu menyala harus segera diperiksa.',
+      content: 'Motor berpendingin cair membutuhkan cairan pendingin yang cukup dan radiator yang bersih. Mesin yang cepat panas atau lampu suhu menyala harus segera diperiksa.',
       points: [
         'Periksa level cairan pendingin saat mesin dingin, bukan saat panas.',
         'Gunakan cairan pendingin yang sesuai; jangan mengganti dengan air keran untuk jangka panjang.',
@@ -135,8 +128,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'rantai',
       title: 'Rantai dan gir',
-      content:
-          'Sepeda motor rantai membutuhkan kelonggaran dan pelumasan yang tepat. Rantai terlalu kencang atau terlalu longgar bisa merusak gir dan membahayakan.',
+      content: 'Sepeda motor rantai membutuhkan kelonggaran dan pelumasan yang tepat. Rantai terlalu kencang atau terlalu longgar bisa merusak gir dan membahayakan.',
       points: [
         'Periksa kelonggaran rantai sesuai buku manual.',
         'Bersihkan dan lumasi rantai secara rutin, terutama setelah hujan atau jalan berdebu.',
@@ -147,8 +139,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'filter',
       title: 'Filter udara',
-      content:
-          'Filter udara menjaga kotoran agar tidak masuk ke mesin. Filter yang kotor membuat aliran udara berkurang, mesin brebet, dan boros bahan bakar.',
+      content: 'Filter udara menjaga kotoran agar tidak masuk ke mesin. Filter yang kotor membuat aliran udara berkurang, mesin brebet, dan boros bahan bakar.',
       points: [
         'Filter kertas beroli umumnya diganti, bukan dicuci.',
         'Filter busa bisa dibersihkan sesuai petunjuk, lalu diberi oli khusus filter.',
@@ -159,8 +150,7 @@ abstract final class MotorCareContent {
     MotorCareSection(
       id: 'gejala-berisiko',
       title: 'Gejala yang harus dihentikan',
-      content:
-          'Beberapa gejala tidak aman untuk dilanjutkan. Utamakan keselamatan diri dan pengguna jalan lain.',
+      content: 'Beberapa gejala tidak aman untuk dilanjutkan. Utamakan keselamatan diri dan pengguna jalan lain.',
       points: [
         'Rem blong atau tidak pakem.',
         'Lampu oli menyala saat berkendara, oli bocor parah, atau asap tebal.',
