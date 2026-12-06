@@ -572,6 +572,9 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(3), '2024');
     await _selectDropdown(tester, 'Pilih jenis motor', 'Matic');
     await _selectDropdown(tester, 'Pilih pendingin', 'Udara');
+    await tester.ensureVisible(find.text('Detail tambahan'));
+    await tester.tap(find.text('Detail tambahan'));
+    await tester.pumpAndSettle();
     await _selectDropdown(tester, 'Pilih rem depan', 'Tromol');
     await tester.ensureVisible(find.text('Simpan dan lanjutkan'));
     await tester.tap(find.text('Simpan dan lanjutkan'));
@@ -803,6 +806,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Honda'));
     await tester.pumpAndSettle();
+    expect(find.text('Sistem pengereman'), findsNothing);
+    await tester.ensureVisible(find.text('Detail tambahan'));
+    await tester.tap(find.text('Detail tambahan'));
+    await tester.pumpAndSettle();
     expect(find.text('Sistem pengereman'), findsOneWidget);
     expect(brakeSystemOptionsForBrand('Honda').keys, ['CBS', 'ABS']);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -814,6 +821,9 @@ void main() {
     await tester.tap(find.text('Cari atau pilih merek'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Yamaha'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Detail tambahan'));
+    await tester.tap(find.text('Detail tambahan'));
     await tester.pumpAndSettle();
     expect(find.text('Sistem pengereman'), findsOneWidget);
     expect(brakeSystemOptionsForBrand('Yamaha').keys, ['ABS', 'UBS']);
@@ -965,6 +975,10 @@ void main() {
     expect(find.text('Manual'), findsNWidgets(2));
     await tester.enterText(find.byType(TextFormField).at(0), 'Irvan');
     await tester.enterText(find.byType(TextFormField).at(1), '2024');
+    await tester.ensureVisible(find.text('Detail tambahan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Detail tambahan'));
+    await tester.pumpAndSettle();
     await _selectDropdown(tester, 'Pilih rem depan', 'Cakram');
     await tester.ensureVisible(find.text('Simpan dan lanjutkan'));
     await tester.tap(find.text('Simpan dan lanjutkan'));
@@ -1010,6 +1024,9 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(3), '2024');
     await _selectDropdown(tester, 'Pilih jenis motor', 'Matic');
     await _selectDropdown(tester, 'Pilih pendingin', 'Cair');
+    await tester.ensureVisible(find.text('Detail tambahan'));
+    await tester.tap(find.text('Detail tambahan'));
+    await tester.pumpAndSettle();
     await _selectDropdown(tester, 'Pilih rem depan', 'Cakram');
     await tester.ensureVisible(find.text('Simpan dan lanjutkan'));
     await tester.tap(find.text('Simpan dan lanjutkan'));

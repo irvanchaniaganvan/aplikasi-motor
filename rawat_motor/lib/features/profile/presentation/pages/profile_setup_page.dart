@@ -73,6 +73,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
   bool _typeEdited = false;
   bool _coolingEdited = false;
   bool _saving = false;
+  bool _showOptionalDetails = false;
   bool get _isEditing => widget.initialProfile != null;
   bool get _isHonda =>
       (_selectedBrand?.name ?? _brand.text).trim().toLowerCase() == 'honda';
@@ -504,147 +505,180 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                             ],
                           ],
                         ),
-                        const SizedBox(height: 14),
-                        _dropdown(
-                          value: _frontBrake,
-                          label: 'Rem depan',
-                          hint: 'Pilih rem depan',
-                          icon: Icons.disc_full_rounded,
-                          items: const {'cakram': 'Cakram', 'tromol': 'Tromol'},
-                          requiredField: false,
-                          onChanged: (value) =>
-                              setState(() => _frontBrake = value),
+                        const SizedBox(height: 16),
+                        InkWell(
+                          onTap: () => setState(
+                            () => _showOptionalDetails = !_showOptionalDetails,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.tune_rounded, color: green),
+                                const SizedBox(width: 12),
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Detail tambahan',
+                                        style: TextStyle(
+                                          color: ink,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Opsional · rem, foto, nama panggilan, tanggal beli',
+                                        style: TextStyle(
+                                          color: muted,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  _showOptionalDetails
+                                      ? Icons.expand_less_rounded
+                                      : Icons.expand_more_rounded,
+                                  color: muted,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 14),
-                        _dropdown(
-                          value: _rearBrake,
-                          label: 'Rem belakang',
-                          hint: 'Pilih rem belakang',
-                          icon: Icons.disc_full_rounded,
-                          items: const {'cakram': 'Cakram', 'tromol': 'Tromol'},
-                          requiredField: false,
-                          onChanged: (value) =>
-                              setState(() => _rearBrake = value),
-                        ),
-                        const SizedBox(height: 14),
-                        if (_showBrakeSystem) ...[
+                        if (_showOptionalDetails) ...[
                           _dropdown(
-                            value: _brakeSystem,
-                            label: 'Sistem pengereman',
-                            hint: 'Pilih sistem pengereman',
-                            icon: Icons.security_rounded,
-                            items: _brakeSystemOptions,
+                            value: _frontBrake,
+                            label: 'Rem depan',
+                            hint: 'Pilih rem depan',
+                            icon: Icons.disc_full_rounded,
+                            items: const {
+                              'cakram': 'Cakram',
+                              'tromol': 'Tromol',
+                            },
                             requiredField: false,
                             onChanged: (value) =>
-                                setState(() => _brakeSystem = value),
+                                setState(() => _frontBrake = value),
                           ),
-                        ],
-                        if (_selectedModel != null &&
-                            (_selectedModel!.frontBrake != null ||
-                                _selectedModel!.rearBrake != null) &&
-                            !_selectedModel!.brakeVerified) ...[
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Data rem varian ini belum terverifikasi. Cocokkan dengan buku manual motor kamu.',
-                            style: TextStyle(color: muted, fontSize: 12),
+                          const SizedBox(height: 14),
+                          _dropdown(
+                            value: _rearBrake,
+                            label: 'Rem belakang',
+                            hint: 'Pilih rem belakang',
+                            icon: Icons.disc_full_rounded,
+                            items: const {
+                              'cakram': 'Cakram',
+                              'tromol': 'Tromol',
+                            },
+                            requiredField: false,
+                            onChanged: (value) =>
+                                setState(() => _rearBrake = value),
                           ),
-                        ],
-                        const SizedBox(height: 24),
-                        const Divider(height: 1),
-                        const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            Container(
-                              width: 27,
-                              height: 27,
-                              alignment: Alignment.center,
-                              decoration: const BoxDecoration(
-                                color: sage,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.two_wheeler_rounded,
-                                size: 16,
-                                color: green,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            const Text(
-                              'Kendaraanku',
-                              style: TextStyle(
-                                color: ink,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                              ),
+                          if (_showBrakeSystem) ...[
+                            const SizedBox(height: 14),
+                            _dropdown(
+                              value: _brakeSystem,
+                              label: 'Sistem pengereman',
+                              hint: 'Pilih sistem pengereman',
+                              icon: Icons.security_rounded,
+                              items: _brakeSystemOptions,
+                              requiredField: false,
+                              onChanged: (value) =>
+                                  setState(() => _brakeSystem = value),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Foto, nama panggilan, dan tanggal beli motor (opsional).',
-                          style: TextStyle(color: muted, fontSize: 13),
-                        ),
-                        const SizedBox(height: 18),
-                        Center(
-                          child: VehicleAvatar(
-                            photoPath: _photoPath,
-                            size: 96,
-                            showEditBadge: true,
-                            onTap: _showPhotoOptions,
+                          if (_selectedModel != null &&
+                              (_selectedModel!.frontBrake != null ||
+                                  _selectedModel!.rearBrake != null) &&
+                              !_selectedModel!.brakeVerified) ...[
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Data rem varian ini belum terverifikasi. Cocokkan dengan buku manual motor kamu.',
+                              style: TextStyle(color: muted, fontSize: 12),
+                            ),
+                          ],
+                          const SizedBox(height: 20),
+                          const Divider(height: 1),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Kendaraanku',
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Center(
-                          child: Text(
-                            'Ketuk foto untuk lihat, ganti, atau hapus',
-                            style: TextStyle(color: muted, fontSize: 12),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Foto, nama panggilan, dan tanggal beli motor.',
+                            style: TextStyle(color: muted, fontSize: 13),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        _field(
-                          _nickname,
-                          'Nama panggilan motor',
-                          'Contoh: Si Merah',
-                          icon: Icons.badge_outlined,
-                          isRequired: false,
-                          maxLength: 40,
-                          validator: (value) {
-                            if (value != null && value.trim().length > 40) {
-                              return 'Nama panggilan maksimal 40 karakter.';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 6),
-                        Builder(
-                          builder: (context) {
-                            final modelName = _model.text.trim().isNotEmpty
-                                ? _model.text.trim()
-                                : (_selectedModel?.name ?? '');
-                            final brandName = _brand.text.trim().isNotEmpty
-                                ? _brand.text.trim()
-                                : (_selectedBrand?.name ?? '');
-                            final fullModel = [
-                              brandName,
-                              modelName,
-                            ].where((s) => s.isNotEmpty).join(' ');
-                            return Padding(
-                              padding: const EdgeInsets.only(left: 4),
-                              child: Text(
-                                'Model: ${fullModel.isNotEmpty ? fullModel : 'Belum dipilih'}',
-                                style: const TextStyle(
-                                  color: muted,
-                                  fontSize: 12.5,
+                          const SizedBox(height: 18),
+                          Center(
+                            child: VehicleAvatar(
+                              photoPath: _photoPath,
+                              size: 96,
+                              showEditBadge: true,
+                              onTap: _showPhotoOptions,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Center(
+                            child: Text(
+                              'Ketuk foto untuk lihat, ganti, atau hapus',
+                              style: TextStyle(color: muted, fontSize: 12),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _field(
+                            _nickname,
+                            'Nama panggilan motor',
+                            'Contoh: Si Merah',
+                            icon: Icons.badge_outlined,
+                            isRequired: false,
+                            maxLength: 40,
+                            validator: (value) {
+                              if (value != null && value.trim().length > 40) {
+                                return 'Nama panggilan maksimal 40 karakter.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 6),
+                          Builder(
+                            builder: (context) {
+                              final modelName = _model.text.trim().isNotEmpty
+                                  ? _model.text.trim()
+                                  : (_selectedModel?.name ?? '');
+                              final brandName = _brand.text.trim().isNotEmpty
+                                  ? _brand.text.trim()
+                                  : (_selectedBrand?.name ?? '');
+                              final fullModel = [
+                                brandName,
+                                modelName,
+                              ].where((s) => s.isNotEmpty).join(' ');
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 4),
+                                child: Text(
+                                  'Model: ${fullModel.isNotEmpty ? fullModel : 'Belum dipilih'}',
+                                  style: const TextStyle(
+                                    color: muted,
+                                    fontSize: 12.5,
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        _datePickerField(),
-                        if (_purchaseDate != null) ...[
-                          const SizedBox(height: 10),
-                          _buildAgeBadge()!,
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          _datePickerField(),
+                          if (_purchaseDate != null) ...[
+                            const SizedBox(height: 10),
+                            _buildAgeBadge()!,
+                          ],
                         ],
                         const SizedBox(height: 22),
                         FilledButton.icon(

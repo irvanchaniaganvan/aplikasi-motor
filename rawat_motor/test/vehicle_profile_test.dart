@@ -445,7 +445,11 @@ void main() {
         ),
       );
 
-      // Pastikan bagian "Kendaraanku" ada
+      // Detail profil kendaraan tersembunyi sampai bagian opsional dibuka.
+      expect(find.text('Nama panggilan motor'), findsNothing);
+      await tester.ensureVisible(find.text('Detail tambahan'));
+      await tester.tap(find.text('Detail tambahan'));
+      await tester.pumpAndSettle();
       expect(find.text('Kendaraanku'), findsOneWidget);
       expect(find.text('Nama panggilan motor'), findsOneWidget);
 
@@ -496,6 +500,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.ensureVisible(find.text('Detail tambahan'));
+        await tester.tap(find.text('Detail tambahan'));
+        await tester.pumpAndSettle();
         expect(find.text('Model: Yamaha Gear 125'), findsOneWidget);
         expect(find.text('Si Merah'), findsOneWidget);
       },
@@ -528,6 +535,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.ensureVisible(find.text('Detail tambahan'));
+        await tester.tap(find.text('Detail tambahan'));
+        await tester.pumpAndSettle();
         expect(find.textContaining('Umur kendaraan: 2 tahun'), findsOneWidget);
 
         // Scroll dan hapus tanggal beli dengan tombol hapus
@@ -553,6 +563,9 @@ void main() {
         ),
       );
 
+      await tester.ensureVisible(find.text('Detail tambahan'));
+      await tester.tap(find.text('Detail tambahan'));
+      await tester.pumpAndSettle();
       final nicknameField = find.widgetWithText(
         TextFormField,
         'Nama panggilan motor',
@@ -584,6 +597,9 @@ void main() {
           ),
         );
 
+        await tester.ensureVisible(find.text('Detail tambahan'));
+        await tester.tap(find.text('Detail tambahan'));
+        await tester.pumpAndSettle();
         final datePickerTile = find.text('Pilih tanggal beli');
         await tester.ensureVisible(datePickerTile);
         await tester.pumpAndSettle();
