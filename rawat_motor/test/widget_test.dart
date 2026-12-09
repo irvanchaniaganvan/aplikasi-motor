@@ -2198,6 +2198,90 @@ void main() {
   });
 
   testWidgets(
+    'KM lebih rendah meminta konfirmasi dan bisa disimpan sebagai koreksi',
+    (tester) async {
+      final originalLog = OdometerEntry(
+        kilometers: 37000,
+        date: DateTime(2026, 12, 8),
+        source: 'manual',
+      );
+      final repository = _MemoryMotorDataRepository()
+        ..data = MotorData(
+          currentOdometer: 37000,
+          lastOilOdometer: 35000,
+          oilInterval: 3000,
+          odometerLogs: [originalLog],
+        );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: OilReminderPage(
+            loadMotorData: LoadMotorData(repository),
+            saveMotorData: SaveMotorData(repository),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Update KM'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, '35720');
+      await tester.tap(find.text('Simpan'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Koreksi kilometer?'), findsOneWidget);
+      expect(
+        find.textContaining('catatan sebelumnya (37.000 km)'),
+        findsOneWidget,
+      );
+      expect(repository.data!.currentOdometer, 37000);
+
+      await tester.tap(find.text('Simpan koreksi'));
+      await tester.pumpAndSettle();
+
+      expect(repository.data!.currentOdometer, 35720);
+      expect(repository.data!.odometerLogs, hasLength(2));
+      expect(repository.data!.odometerLogs.first, same(originalLog));
+      expect(repository.data!.odometerLogs.last.kilometers, 35720);
+      expect(repository.data!.odometerLogs.last.source, 'koreksi');
+      expect(
+        MotorData.fromJson(repository.data!.toJson()).currentOdometer,
+        35720,
+      );
+    },
+  );
+
+  testWidgets('membatalkan koreksi KM tidak mengubah data tersimpan', (
+    tester,
+  ) async {
+    final repository = _MemoryMotorDataRepository()
+      ..data = const MotorData(
+        currentOdometer: 37000,
+        lastOilOdometer: 36000,
+        oilInterval: 3000,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: OilReminderPage(
+          loadMotorData: LoadMotorData(repository),
+          saveMotorData: SaveMotorData(repository),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Update KM'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '35720');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Periksa lagi'));
+    await tester.pumpAndSettle();
+
+    expect(repository.data!.currentOdometer, 37000);
+    expect(repository.data!.odometerLogs, isEmpty);
+  });
+
+  testWidgets(
     'pengaturan oli memilih dasar pengingat dan hanya menampilkan interval terkait',
     (tester) async {
       final repository = _MemoryMotorDataRepository();

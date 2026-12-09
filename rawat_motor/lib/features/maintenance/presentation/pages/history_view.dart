@@ -544,6 +544,7 @@ class _RailPainter extends CustomPainter {
 
 String _sourceLabel(String source) => switch (source.toLowerCase()) {
   'manual' => 'Manual',
+  'koreksi' => 'Koreksi KM',
   'servis' => 'Servis',
   _ => source,
 };

@@ -850,16 +850,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
                   FilledButton(
                     onPressed: () {
                       final km = int.tryParse(controller.text.trim());
-                      if (km == null ||
-                          km < 0 ||
-                          (data != null && km < data.currentOdometer)) {
+                      if (km == null || km < 0) {
                         setSheetState(
-                          () => error =
-                              data != null &&
-                                  km != null &&
-                                  km < data.currentOdometer
-                              ? 'KM tidak boleh lebih rendah dari catatan terakhir.'
-                              : 'Masukkan angka kilometer yang valid.',
+                          () => error = 'Masukkan angka kilometer yang valid.',
                         );
                         return;
                       }
@@ -881,6 +874,14 @@ class _OilReminderPageState extends State<OilReminderPage> {
         (data != null && updatedKm == data.currentOdometer)) {
       return;
     }
+    final isCorrection = data != null && updatedKm < data.currentOdometer;
+    if (isCorrection) {
+      final confirmed = await _confirmOdometerCorrection(
+        data.currentOdometer,
+        updatedKm,
+      );
+      if (!confirmed || !mounted) return;
+    }
     final updated = data == null
         ? MotorData(
             currentOdometer: updatedKm,
@@ -890,11 +891,16 @@ class _OilReminderPageState extends State<OilReminderPage> {
           )
         : data.copyWith(
             currentOdometer: updatedKm,
-            odometerLogs: _appendOdometerLog(
-              data.odometerLogs,
-              updatedKm,
-              'manual',
-            ),
+            odometerLogs: isCorrection
+                ? [
+                    ...data.odometerLogs,
+                    OdometerEntry(
+                      kilometers: updatedKm,
+                      date: DateTime.now(),
+                      source: 'koreksi',
+                    ),
+                  ]
+                : _appendOdometerLog(data.odometerLogs, updatedKm, 'manual'),
           );
     await _saveComponentData(updated);
     if (mounted && _motorData == updated) {
@@ -902,6 +908,31 @@ class _OilReminderPageState extends State<OilReminderPage> {
       _showMessage('KM berhasil diperbarui ke ${formatKm(updatedKm)}.');
     }
   }
+
+  Future<bool> _confirmOdometerCorrection(
+    int previousKm,
+    int correctedKm,
+  ) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Koreksi kilometer?'),
+          content: Text(
+            'Angka ${formatKm(correctedKm)} lebih rendah dari catatan sebelumnya (${formatKm(previousKm)}). Kalau catatan lama hanya data dummy atau angka sebelumnya keliru, kamu bisa melanjutkan. Riwayat lama tetap disimpan dan jadwal servis akan dihitung ulang dari angka ini.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Periksa lagi'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Simpan koreksi'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
 
   Widget _buildPartsPage() {
     final data = _motorData;

@@ -70,7 +70,6 @@ class MotorData {
     if (current is! int ||
         last is! int ||
         interval is! int ||
-        current < last ||
         last < 0 ||
         interval <= 0 ||
         (intervalMonths != null &&
