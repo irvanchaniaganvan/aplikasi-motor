@@ -25,6 +25,7 @@ import 'package:rawatin/features/maintenance/domain/entities/odometer_entry.dart
 import 'package:rawatin/features/trips/domain/entities/trip.dart';
 import 'package:rawatin/features/trips/domain/repositories/trip_repository.dart';
 import 'package:rawatin/features/maintenance/presentation/widgets/app_shell.dart';
+import 'package:rawatin/features/maintenance/presentation/widgets/rawatin_floating_nav_bar.dart';
 import 'package:rawatin/features/profile/domain/entities/driver_motor_profile.dart';
 import 'package:rawatin/features/profile/domain/entities/motor_model_catalog.dart';
 import 'package:rawatin/features/profile/presentation/pages/local_account_page.dart';
@@ -1375,23 +1376,27 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(RawatinFloatingNavBar), findsOneWidget);
     expect(find.text('Perawatan'), findsOneWidget);
     expect(find.text('Perjalanan'), findsOneWidget);
     await tester.tap(find.text('Perawatan').last);
     await tester.pumpAndSettle();
     expect(find.text('Jadwal perawatan'), findsOneWidget);
     expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      AppSection.care.index,
+      tester
+          .widget<RawatinFloatingNavBar>(find.byType(RawatinFloatingNavBar))
+          .selected,
+      AppSection.care,
     );
 
     await tester.tap(find.text('Perjalanan').last);
     await tester.pumpAndSettle();
     expect(find.text('Mulai perjalanan'), findsOneWidget);
     expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      AppSection.trips.index,
+      tester
+          .widget<RawatinFloatingNavBar>(find.byType(RawatinFloatingNavBar))
+          .selected,
+      AppSection.trips,
     );
   });
 

@@ -36,6 +36,7 @@ import '../widgets/ai_assistant_card.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/part_widgets.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/rawatin_floating_nav_bar.dart';
 import '../widgets/dashboard_widgets.dart';
 import '../widgets/cost_summary_card.dart';
 
@@ -509,17 +510,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
         false;
   }
 
-  Widget _buildMobileNavigation() => NavigationBar(
-    selectedIndex: _selectedSection.index,
-    onDestinationSelected: (index) => _selectSection(AppSection.values[index]),
-    destinations: [
-      for (final section in AppSection.values)
-        NavigationDestination(
-          icon: Icon(section.icon),
-          selectedIcon: Icon(section.icon),
-          label: section.label,
-        ),
-    ],
+  Widget _buildMobileNavigation() => RawatinFloatingNavBar(
+    selected: _selectedSection,
+    onSelect: _selectSection,
   );
 
   String get _sectionTitle => _selectedSection.label;
