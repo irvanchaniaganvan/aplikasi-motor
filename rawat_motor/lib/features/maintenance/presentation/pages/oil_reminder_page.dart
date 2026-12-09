@@ -2321,6 +2321,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
           motor: motor,
           profile: widget.profile,
           onRecordOilService: _openOilChangeForm,
+          onAskAssistant: _openAiAssistant,
         ),
       ),
     );

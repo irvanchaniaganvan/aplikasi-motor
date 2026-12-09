@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/brand/brand.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../profile/domain/entities/driver_motor_profile.dart';
 import '../../data/services/oil_specification_service_factory.dart';
@@ -10,19 +11,20 @@ import '../widgets/oil_guide_widgets.dart';
 
 /// Halaman panduan edukasi oli motor dengan spesifikasi terverifikasi.
 ///
-/// Halaman ini tidak menyertakan asisten AI; AI kini ada di
-/// [AiAssistantPage] dan dibuka lewat kartu AI di Beranda.
+/// Halaman ini menyediakan akses ke PitMate melalui tombol Tanya PitMate.
 class OilGuidePage extends StatefulWidget {
   const OilGuidePage({
     super.key,
     this.motor,
     this.profile,
     this.onRecordOilService,
+    this.onAskAssistant,
   });
 
   final MaintenanceMotor? motor;
   final DriverMotorProfile? profile;
   final VoidCallback? onRecordOilService;
+  final VoidCallback? onAskAssistant;
 
   @override
   State<OilGuidePage> createState() => _OilGuidePageState();
@@ -146,6 +148,17 @@ class _OilGuidePageState extends State<OilGuidePage> {
                     isLoading: _isLoadingOilSpecification,
                     onRefresh: () => _loadOilSpecification(refresh: true),
                   ),
+                  if (widget.onAskAssistant != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    OutlinedButton.icon(
+                      onPressed: widget.onAskAssistant,
+                      icon: const Icon(AppIcons.sparkle),
+                      label: const Text(Brand.assistantGuideAction),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.xl),
                   const OilGuideAccordion(),
                 ],

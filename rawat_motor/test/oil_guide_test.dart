@@ -36,10 +36,17 @@ class _MemoryMotorDataRepository implements MotorDataRepository {
   Future<void> save(MotorData value) async => data = value;
 }
 
-Widget _buildPage({MaintenanceMotor? motor, VoidCallback? onRecord}) =>
-    MaterialApp(
-      home: OilGuidePage(motor: motor, onRecordOilService: onRecord),
-    );
+Widget _buildPage({
+  MaintenanceMotor? motor,
+  VoidCallback? onRecord,
+  VoidCallback? onAskAssistant,
+}) => MaterialApp(
+  home: OilGuidePage(
+    motor: motor,
+    onRecordOilService: onRecord,
+    onAskAssistant: onAskAssistant,
+  ),
+);
 
 void main() {
   setUp(() {
@@ -91,6 +98,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Catat ganti oli'), findsOneWidget);
+    });
+
+    testWidgets('tombol Tanya PitMate membuka callback chat', (tester) async {
+      var opened = false;
+      await tester.pumpWidget(_buildPage(onAskAssistant: () => opened = true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tanya PitMate'));
+      expect(opened, isTrue);
     });
   });
 
@@ -310,8 +325,11 @@ void main() {
       );
 
       expect(response.refused, isFalse);
-      expect(response.answer, contains('Halo!'));
-      expect(response.answer, contains('oli'));
+      expect(
+        response.answer,
+        'Halo, aku PitMate, asisten AI Rawatin. Tanya apa saja soal perawatan motormu.',
+      );
+      expect(response.answer, contains('PitMate'));
     });
 
     test('menjawab ucapan terima kasih dengan ramah', () async {
