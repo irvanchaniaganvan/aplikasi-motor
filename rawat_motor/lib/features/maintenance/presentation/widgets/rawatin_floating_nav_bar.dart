@@ -54,7 +54,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
                 text: TextSpan(
                   text: selected.label,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 10,
                     fontWeight: FontWeight.w700,
                     fontFamily: bodyFontFamily,
                   ),
@@ -64,7 +64,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
               )..layout(maxWidth: slotWidth);
               final pillWidth = math.min(
                 slotWidth - 4,
-                labelPainter.width + 22 + 4 + 10,
+                labelPainter.width + 12,
               );
               final pillLeft =
                   slotWidth * selected.index + (slotWidth - pillWidth) / 2;
@@ -116,63 +116,24 @@ class RawatinFloatingNavBar extends StatelessWidget {
             onTap: () => onSelect(section),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 240),
-                reverseDuration: const Duration(milliseconds: 200),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInOutCubic,
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0, .08),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _icon(section, _inactive),
+                  const SizedBox(height: 1),
+                  Text(
+                    section.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: _inactive,
+                      fontSize: 10,
+                      height: 1.1,
+                      fontFamily: bodyFontFamily,
+                    ),
                   ),
-                ),
-                child: active
-                    ? Row(
-                        key: const ValueKey('active'),
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _icon(section, _inactive),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              section.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                fontFamily: bodyFontFamily,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        key: const ValueKey('inactive'),
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _icon(section, _inactive),
-                          const SizedBox(height: 1),
-                          Text(
-                            section.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: _inactive,
-                              fontSize: 10,
-                              height: 1.1,
-                              fontFamily: bodyFontFamily,
-                            ),
-                          ),
-                        ],
-                      ),
+                ],
               ),
             ),
           ),
