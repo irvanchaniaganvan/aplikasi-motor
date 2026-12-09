@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/neural_bloom_logo.dart';
+import './ai_orb.dart';
 import '../widgets/common_widgets.dart';
 
 /// Kartu promosi asisten AI di Beranda.
@@ -29,7 +29,7 @@ class AiAssistantCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const NeuralBloomLogo(size: 48),
+              const AiOrb(size: 48),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

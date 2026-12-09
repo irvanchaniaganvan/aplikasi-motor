@@ -284,24 +284,7 @@ Widget _buildDashboard({
     onManageVehicles: () async {
       final toDelete = await showDialog<DriverMotorProfile>(
         context: context,
-        builder: (dialogContext) => SimpleDialog(
-          title: const Text('Kelola kendaraanmu'),
-          children: [
-            for (final vehicle in vehicles)
-              ListTile(
-                title: Text('${vehicle.brand} ${vehicle.model}'),
-                subtitle: vehicle.nickname == null
-                    ? null
-                    : Text(vehicle.nickname!),
-                trailing: const Icon(Icons.delete_outline),
-                onTap: () => Navigator.pop(dialogContext, vehicle),
-              ),
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal'),
-            ),
-          ],
-        ),
+        builder: (dialogContext) => ManageVehiclesDialog(vehicles: vehicles),
       );
       if (toDelete == null || !context.mounted) return;
       final errorColor = Theme.of(context).colorScheme.error;
@@ -405,6 +388,47 @@ Widget _buildDashboard({
       profileRepository: profileRepository,
       motorDataRepository: motorDataRepository,
     ),
+  );
+}
+
+class ManageVehiclesDialog extends StatelessWidget {
+  const ManageVehiclesDialog({required this.vehicles, super.key});
+
+  final List<DriverMotorProfile> vehicles;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Kelola kendaraanmu'),
+    content: SizedBox(
+      width: 360,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.55,
+        ),
+        child: ListView.builder(
+          shrinkWrap: true,
+          itemCount: vehicles.length,
+          itemBuilder: (context, index) {
+            final vehicle = vehicles[index];
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('${vehicle.brand} ${vehicle.model}'),
+              subtitle: vehicle.nickname == null
+                  ? null
+                  : Text(vehicle.nickname!),
+              trailing: const Icon(Icons.delete_outline),
+              onTap: () => Navigator.pop(context, vehicle),
+            );
+          },
+        ),
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Batal'),
+      ),
+    ],
   );
 }
 

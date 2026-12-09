@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rawatin/main.dart' show ManageVehiclesDialog;
 import 'package:rawatin/features/maintenance/domain/entities/maintenance_component.dart';
 import 'package:rawatin/features/maintenance/domain/entities/maintenance_catalog.dart';
 import 'package:rawatin/features/maintenance/domain/entities/motor_data.dart';
@@ -613,6 +614,35 @@ void main() {
   test('katalog model motor kosong dapat dibaca', () {
     expect(MotorModelCatalog.fromJson({'brands': []}).brands, isEmpty);
   });
+
+  testWidgets(
+    'dialog Kelola kendaraan aman di layar sempit dan daftar panjang',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final vehicles = List.generate(
+        20,
+        (index) => DriverMotorProfile(
+          id: 'vehicle-$index',
+          driverName: 'Irvan',
+          brand: 'Honda',
+          model: 'BeAT $index',
+          year: 2024,
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ManageVehiclesDialog(vehicles: vehicles)),
+        ),
+      );
+      expect(find.text('Kelola kendaraanmu'), findsOneWidget);
+      expect(find.text('Honda BeAT 0'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   test(
     'katalog oli menampilkan sebagai verified hanya spesifikasi lolos audit',
