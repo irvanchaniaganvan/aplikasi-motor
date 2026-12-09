@@ -1200,6 +1200,10 @@ class _OilReminderPageState extends State<OilReminderPage> {
       final normalized = '${profile.brand} ${profile.model}'.toLowerCase();
       if (normalized.contains(motor.name.toLowerCase()) ||
           (motor.id == 'yamaha-mio-gear-2024' && normalized.contains('gear')) ||
+          (motor.id == 'yamaha-nmax-turbo-yecvt' &&
+              normalized.contains('nmax turbo')) ||
+          (motor.id == 'yamaha-aerox-alpha-turbo-yecvt' &&
+              normalized.contains('aerox alpha turbo')) ||
           (motor.id == 'honda-beat-k0j' && normalized.contains('beat')) ||
           (motor.id == 'honda-vario-125-kzr' && normalized.contains('kzr'))) {
         return motor;

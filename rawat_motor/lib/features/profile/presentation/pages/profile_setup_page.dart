@@ -262,11 +262,16 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
   MaintenanceMotor? _findMaintenanceMotor(MotorModel model) {
     final normalized =
         '${model.name} ${model.generation ?? ''} '
-                '${model.aliases.join(' ')}'
+                '${model.aliases.join(' ')} ${model.variant ?? ''}'
             .toLowerCase();
     for (final motor in _maintenanceMotors) {
       if (normalized == motor.name.toLowerCase() ||
-          (motor.id == 'yamaha-mio-gear-2024' && normalized.contains('gear')) ||
+          (motor.id == 'yamaha-fazzio' && normalized.contains('fazzio')) ||
+          (motor.id == 'yamaha-mio-gear-2024' && model.name == 'Gear 125') ||
+          (motor.id == 'yamaha-nmax-turbo-yecvt' &&
+              normalized.contains('nmax turbo')) ||
+          (motor.id == 'yamaha-aerox-alpha-turbo-yecvt' &&
+              normalized.contains('aerox alpha turbo')) ||
           (motor.id == 'honda-beat-k0j' && normalized.contains('beat')) ||
           (motor.id == 'honda-vario-125-kzr' &&
               (normalized.contains('kzr') ||

@@ -4,48 +4,181 @@
       "name": "Yamaha",
       "models": [
         {
-          "name": "Mio M3 125",
+          "name": "Mio Sporty / Mio Smile",
+          "generasi": "Gen 1 (Karburator)",
+          "alias": [
+            "5TL",
+            "28D",
+            "Mio Karbu",
+            "Mio 5TL",
+            "Mio 28D",
+            "Mio Smile",
+            "Mio Sporty"
+          ],
+          "varian": "Mio Sporty (2003-2008);Mio Smile (2008-2013)",
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "karburator",
+          "tahun_mulai": 2003,
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
-        },
-        {
-          "name": "Fino 125",
-          "jenis": "matic",
-          "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
-        },
-        {
-          "name": "Fazzio",
-          "jenis": "matic",
-          "pendingin": "udara",
-          "sumber": "spesifikasi Yamaha Indonesia; data konfigurasi rem dari pengguna",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
           "rem_depan": "cakram",
           "rem_belakang": "tromol",
-          "sistem_rem": "UBS",
-          "rem_terverifikasi": true,
-          "spesifikasi_oli": {
-            "sae": "10W-40",
-            "jaso": "JASO MA atau MB",
-            "volume": "0.8 L",
-            "verified": true,
-            "source": "Buku pedoman pemilik Yamaha Fazzio LCF125, bagian Specifications (halaman manual 12-1): SAE 10W-40, JASO MA atau MB, dan kapasitas oil change 0.80 L.",
-            "source_url": "https://yamahamaldives.com/wp-content/uploads/2025/03/FAZZIO-125_Warranty-Booklet-Owners-Manual.pdf",
-            "updated_at": "2026-11-12T00:00:00Z"
-          }
+          "sistem_rem": "Standard",
+          "catatan": "Skutik 113 cc karburator berpendingin udara; unit Mio awal 2003-2004 Spoke sempat memakai rem depan tromol.",
+          "tahun_selesai": 2013
+        },
+        {
+          "name": "Mio Soul Karburator",
+          "generasi": "Gen 1 (Soul Karbu)",
+          "alias": [
+            "14D",
+            "Mio Soul Karbu",
+            "Soul 14D"
+          ],
+          "varian": "Standard",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "karburator",
+          "tahun_mulai": 2007,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Basis mesin 113 cc karburator berpendingin udara sama dengan Mio Smile.",
+          "tahun_selesai": 2012
+        },
+        {
+          "name": "Mio J / Mio GT",
+          "generasi": "Gen 2 (YMJET-FI 115)",
+          "alias": [
+            "54P",
+            "2BJ",
+            "Mio J",
+            "Mio GT",
+            "Mio 54P"
+          ],
+          "varian": "Mio J;Mio J Teen;Mio GT",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2012,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Generasi awal injeksi YMJET-FI 113 cc berpendingin udara.",
+          "tahun_selesai": 2015
+        },
+        {
+          "name": "Soul GT 115",
+          "generasi": "Gen 2 (YMJET-FI 115)",
+          "alias": [
+            "1KP",
+            "Soul GT 115",
+            "Soul GT Old",
+            "Soul 1KP"
+          ],
+          "varian": "Standard;Street",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2012,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Mesin 113 cc YMJET-FI berpendingin udara.",
+          "tahun_selesai": 2015
+        },
+        {
+          "name": "Mio M3 125 / Mio Z",
+          "generasi": "Gen 3 (Blue Core 125)",
+          "alias": [
+            "2PH",
+            "Mio M3",
+            "Mio Z",
+            "Mio 2PH",
+            "Mio 125"
+          ],
+          "varian": "Mio M3 125;Mio M3 AKS SSS;Mio Z (2016-2019)",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2014,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Mesin 125 cc Blue Core berpendingin udara."
+        },
+        {
+          "name": "Mio S",
+          "generasi": "Gen 3 (Blue Core 125)",
+          "alias": [
+            "B3B",
+            "Mio S",
+            "Mio B3B"
+          ],
+          "varian": "Standard",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2017,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Lampu depan LED dengan ban tubeless dan mesin 125 cc Blue Core.",
+          "tahun_selesai": 2021
+        },
+        {
+          "name": "All New Soul GT 125",
+          "generasi": "Gen 3 (Blue Core 125)",
+          "alias": [
+            "2SX",
+            "Soul GT 125",
+            "Soul 2SX"
+          ],
+          "varian": "Standard;AKS;AKS SSS",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2015,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Mesin 125 cc Blue Core berpendingin udara.",
+          "tahun_selesai": 2020
         },
         {
           "name": "Gear 125",
+          "generasi": "Gen 1 (125 cc Non-Hybrid)",
           "alias": [
-            "Mio Gear"
+            "B3W",
+            "Gear 125",
+            "Mio Gear 125",
+            "Mio Gear 2024",
+            "Gear B3W"
           ],
+          "varian": "Standard;S Version",
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2020,
           "pendingin": "udara",
-          "sumber": "brosur Yamaha Gear 125; data konfigurasi rem dari pengguna",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
           "rem_depan": "cakram",
           "rem_belakang": "tromol",
-          "sistem_rem": null,
-          "rem_terverifikasi": true,
+          "sistem_rem": "Standard",
+          "catatan": "Sistem pengereman Standard (independen, tanpa UBS); tipe S memiliki fitur SSS dan Answer Back System.",
           "spesifikasi_oli": {
             "sae": "10W-40",
             "jaso": "JASO MB",
@@ -57,99 +190,788 @@
           }
         },
         {
-          "name": "Gear Ultima",
+          "name": "Gear Ultima 125 Hybrid",
+          "generasi": "Gen 2 (Blue Core Hybrid 125)",
+          "alias": [
+            "Gear Ultima",
+            "Gear Ultima 125",
+            "Gear Hybrid"
+          ],
+          "varian": "Hybrid;Hybrid S",
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2025,
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Generasi terbaru Gear 125 dengan mesin Blue Core Hybrid dan velg 12 inci."
         },
         {
-          "name": "FreeGo 125",
+          "name": "Fino 115 (Karburator & YMJET-FI)",
+          "generasi": "Gen 1–2 (115 cc)",
+          "alias": [
+            "1YD",
+            "1UB",
+            "Fino Karbu",
+            "Fino 115",
+            "Fino FI"
+          ],
+          "varian": "Fino Karbu (2012-2013);Fino FI 115 (2014-2016)",
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "karburator / fuel_injection",
+          "tahun_mulai": 2012,
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Mesin 113 cc berpendingin udara sebelum beralih ke mesin 125 cc Blue Core.",
+          "tahun_selesai": 2016
         },
         {
-          "name": "Grand Filano",
+          "name": "Fino 125 Blue Core",
+          "generasi": "Gen 3 (125 cc Blue Core)",
+          "alias": [
+            "BJ8",
+            "Fino 125",
+            "Fino Grande",
+            "Fino BJ8"
+          ],
+          "varian": "Sporty;Premium;Grande",
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2016,
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi pabrikan",
-          "catatan": "Terdapat konflik informasi pendingin; nilai udara mengikuti daftar yang diberikan."
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Mesin 125 cc Blue Core berpendingin udara."
+        },
+        {
+          "name": "X-Ride 115",
+          "generasi": "Gen 1 (115 cc)",
+          "alias": [
+            "2BU",
+            "X-Ride 115",
+            "X-Ride Old",
+            "X-Ride 2BU"
+          ],
+          "varian": "Standard;Special Edition",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2013,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Skutik bergaya adventure 113 cc YMJET-FI berpendingin udara.",
+          "tahun_selesai": 2017
+        },
+        {
+          "name": "X-Ride 125",
+          "generasi": "Gen 2 (125 cc Blue Core)",
+          "alias": [
+            "BY8",
+            "X-Ride 125",
+            "X-Ride BY8"
+          ],
+          "varian": "Standard",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2017,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Mesin 125 cc Blue Core berpendingin udara dengan suspensi belakang tabung."
+        },
+        {
+          "name": "FreeGo / FreeGo 125",
+          "generasi": "Gen 1 & Gen 2 Connected",
+          "alias": [
+            "B5D",
+            "B8R",
+            "FreeGo",
+            "FreeGo 125",
+            "FreeGo Connected"
+          ],
+          "varian": "Standard;S Version;S ABS (Gen 1);Connected (Gen 2)",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2018,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard / ABS",
+          "catatan": "Skutik 125 cc Blue Core berpendingin udara dengan pengisian BBM di depan dan velg 12 inci."
+        },
+        {
+          "name": "Fazzio Hybrid",
+          "generasi": "Gen 1 (Classy 125 Hybrid)",
+          "alias": [
+            "BEJ",
+            "Fazzio",
+            "Fazzio Hybrid",
+            "Fazzio BEJ"
+          ],
+          "varian": "Hybrid;Hybrid Neo;Hybrid Lux",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2022,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "UBS",
+          "catatan": "Mesin 124,86 cc Blue Core Hybrid berpendingin udara dengan Unified Brake System (UBS).",
+          "spesifikasi_oli": {
+            "sae": "10W-40",
+            "jaso": "JASO MA atau MB",
+            "volume": "0.8 L",
+            "verified": true,
+            "source": "Buku pedoman pemilik Yamaha Fazzio LCF125, bagian Specifications (halaman manual 12-1): SAE 10W-40, JASO MA atau MB, dan kapasitas oil change 0.80 L.",
+            "source_url": "https://yamahamaldives.com/wp-content/uploads/2025/03/FAZZIO-125_Warranty-Booklet-Owners-Manual.pdf",
+            "updated_at": "2026-11-12T00:00:00Z"
+          }
+        },
+        {
+          "name": "Grand Filano Hybrid",
+          "generasi": "Gen 1 (Classy 125 Hybrid)",
+          "alias": [
+            "BJK",
+            "Grand Filano",
+            "Filano Hybrid"
+          ],
+          "varian": "Hybrid Neo;Hybrid Lux",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2023,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "UBS",
+          "catatan": "Mesin 124,86 cc Blue Core Hybrid berpendingin udara dengan sistem rem UBS."
+        },
+        {
+          "name": "Lexi 125 VVA",
+          "generasi": "Gen 1 (125 cc)",
+          "alias": [
+            "B3F",
+            "Lexi 125",
+            "Lexi B3F"
+          ],
+          "varian": "Standard;S Version;S ABS",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2018,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "UBS / ABS",
+          "catatan": "Skutik MAXi 125 cc VVA berpendingin cairan dengan rem belakang tromol.",
+          "tahun_selesai": 2023
         },
         {
           "name": "Lexi LX 155",
-          "jenis": "matic",
-          "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
-        },
-        {
-          "name": "Aerox 155",
+          "generasi": "Gen 2 (155 cc)",
           "alias": [
-            "Aerox Alpha"
+            "Lexi LX 155",
+            "Lexi 155"
           ],
+          "varian": "Standard;S Version;Connected/ABS",
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2024,
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard / ABS",
+          "catatan": "Mesin 155,09 cc Blue Core VVA berpendingin cairan; rem belakang tetap tromol."
         },
         {
-          "name": "NMAX 155",
+          "name": "Aerox 155 VVA (Gen 1)",
+          "generasi": "Gen 1 (Non-Connected)",
+          "alias": [
+            "B65",
+            "Aerox 155 Old",
+            "Aerox B65"
+          ],
+          "varian": "Standard;R-Version;S-Version (ABS)",
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2016,
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard / ABS",
+          "catatan": "Seluruh varian Aerox Gen 1 memakai rem belakang tromol dan pendingin cairan.",
+          "tahun_selesai": 2020
         },
         {
-          "name": "XMAX 250",
+          "name": "All New Aerox 155 Connected",
+          "generasi": "Gen 2 (Connected)",
+          "alias": [
+            "BBP",
+            "Aerox Connected",
+            "Aerox BBP"
+          ],
+          "varian": "Standard;Connected;Connected/ABS",
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2020,
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard / ABS",
+          "catatan": "Seluruh varian Aerox Gen 2 masih memakai rem belakang tromol.",
+          "tahun_selesai": 2024
         },
         {
-          "name": "Jupiter Z1",
+          "name": "Aerox Alpha (Standard & CyberCity)",
+          "generasi": "Gen 3 (Non-YECVT)",
+          "alias": [
+            "Aerox Alpha",
+            "Aerox Alpha Standard",
+            "Aerox Alpha CyberCity",
+            "Aerox Alpha CyberCity ABS"
+          ],
+          "varian": "Standard;CyberCity;CyberCity ABS",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2024,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard / ABS",
+          "catatan": "Seluruh varian Aerox Alpha memakai rem cakram depan-belakang; Standard & CyberCity memakai CVT roller konvensional, ABS tersedia mulai CyberCity ABS."
+        },
+        {
+          "name": "Aerox Alpha Turbo / Turbo Ultimate",
+          "generasi": "Gen 3 (YECVT)",
+          "alias": [
+            "Aerox Alpha Turbo",
+            "Aerox Turbo"
+          ],
+          "varian": "Turbo;Turbo Ultimate;Turbo 70th Livery",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2024,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "ABS",
+          "catatan": "YECVT elektronik tanpa roller sentrifugal konvensional; rem cakram depan-belakang ABS."
+        },
+        {
+          "name": "NMAX 155 (Gen 1)",
+          "generasi": "Gen 1 (2DP)",
+          "alias": [
+            "2DP",
+            "NMAX Old",
+            "NMAX 2DP"
+          ],
+          "varian": "Non-ABS;ABS",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2015,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard / ABS",
+          "catatan": "Skutik berpendingin cairan dengan rem cakram depan-belakang.",
+          "tahun_selesai": 2019
+        },
+        {
+          "name": "All New NMAX 155 (Gen 2)",
+          "generasi": "Gen 2 (B6H)",
+          "alias": [
+            "B6H",
+            "NMAX Connected",
+            "NMAX B6H",
+            "All New NMAX"
+          ],
+          "varian": "Standard;Connected;Connected/ABS",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2020,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard / ABS",
+          "catatan": "Rem cakram depan-belakang; Connected/ABS dilengkapi Dual-Channel ABS dan TCS.",
+          "tahun_selesai": 2024
+        },
+        {
+          "name": "NMAX Neo / Neo S",
+          "generasi": "Gen 3 (Non-YECVT)",
+          "alias": [
+            "NMAX Neo",
+            "NMAX Neo S"
+          ],
+          "varian": "Neo;Neo S",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2024,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard",
+          "catatan": "CVT konvensional dengan roller dan rem cakram depan-belakang Non-ABS."
+        },
+        {
+          "name": "NMAX TURBO / Tech MAX",
+          "generasi": "Gen 3 (YECVT)",
+          "alias": [
+            "NMAX Turbo",
+            "NMAX Tech MAX"
+          ],
+          "varian": "Turbo;Turbo Tech MAX;Turbo Tech MAX Ultimate",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2024,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "ABS",
+          "catatan": "YECVT elektronik tanpa roller sentrifugal konvensional; rem cakram depan-belakang Dual-Channel ABS."
+        },
+        {
+          "name": "XMAX 250 / XMAX Connected",
+          "generasi": "Gen 1 & Gen 2 Connected",
+          "alias": [
+            "BG6",
+            "B74",
+            "XMAX 250",
+            "XMAX Connected",
+            "XMAX Tech MAX"
+          ],
+          "varian": "XMAX 250 (2017-2022);XMAX Connected (2023+);XMAX Tech MAX",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2017,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "ABS",
+          "catatan": "Skutik 250 cc berpendingin cairan dengan rem cakram depan-belakang Dual-Channel ABS."
+        },
+        {
+          "name": "Vega R / Vega ZR / Vega RR / Vega Force",
+          "generasi": "Vega Series (110–115 cc)",
+          "alias": [
+            "4D7",
+            "5D9",
+            "1FD",
+            "Vega R",
+            "Vega ZR",
+            "Vega RR",
+            "Vega Force"
+          ],
+          "varian": "New Vega R Karbu;Vega ZR Karbu;Vega RR Karbu;Vega Force FI (2015+)",
           "jenis": "bebek",
+          "transmisi": "semi_manual",
+          "sistem_bahan_bakar": "karburator / fuel_injection",
+          "tahun_mulai": 2006,
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Bebek 4-percepatan semi-manual berpendingin udara; Vega Force sudah Fuel Injection."
         },
         {
-          "name": "MX King 150",
+          "name": "Jupiter Z / Jupiter Z1",
+          "generasi": "Jupiter Z Series (110–115 cc)",
+          "alias": [
+            "5TP",
+            "31B",
+            "1DY",
+            "2SU",
+            "Jupiter Z",
+            "Jupiter Burhan",
+            "Jupiter Z1",
+            "Z1 FI"
+          ],
+          "varian": "Jupiter Z Burhan (2006-2009);New Jupiter Z Robot (2010-2012);Jupiter Z1 FI (2012+)",
           "jenis": "bebek",
+          "transmisi": "semi_manual",
+          "sistem_bahan_bakar": "karburator / fuel_injection",
+          "tahun_mulai": 2003,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Bebek 4-percepatan semi-manual berpendingin udara; Z1 memakai filter oli tipe cartridge/kertas."
+        },
+        {
+          "name": "Jupiter MX 135 (Auto-Clutch / Non-Kopling Tangan)",
+          "generasi": "Gen 1 & Gen 2 Auto-Clutch",
+          "alias": [
+            "1S7",
+            "50C",
+            "Jupiter MX Non Kopling",
+            "MX 135 Auto Clutch"
+          ],
+          "varian": "Jupiter MX 135 Non-Kopling (2006-2010);New Jupiter MX 135 Auto-Clutch (2011-2014)",
+          "jenis": "bebek",
+          "transmisi": "semi_manual",
+          "sistem_bahan_bakar": "karburator",
+          "tahun_mulai": 2006,
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Bebek 135 cc berpendingin cairan tipe kopling otomatis 4-percepatan tanpa tuas kopling tangan.",
+          "tahun_selesai": 2014
+        },
+        {
+          "name": "Jupiter MX 135 (Kopling Manual Gen 1)",
+          "generasi": "Gen 1 Hand-Clutch (4-Speed)",
+          "alias": [
+            "1S7",
+            "Jupiter MX Old Kopling",
+            "MX 135 4 Speed"
+          ],
+          "varian": "Jupiter MX 135 CW Kopling Manual",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "karburator",
+          "tahun_mulai": 2006,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Kopling manual 4-percepatan, radiator, dan rem belakang tromol.",
+          "tahun_selesai": 2010
+        },
+        {
+          "name": "New Jupiter MX 135 (Kopling Manual 5-Speed)",
+          "generasi": "Gen 2 Hand-Clutch (5-Speed)",
+          "alias": [
+            "50C",
+            "New Jupiter MX 5 Speed",
+            "NJMX",
+            "MX 50C"
+          ],
+          "varian": "New Jupiter MX 135 LC 5-Speed",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "karburator",
+          "tahun_mulai": 2011,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard",
+          "catatan": "Kopling manual 5-percepatan, radiator, dan rem belakang cakram.",
+          "tahun_selesai": 2014
+        },
+        {
+          "name": "Jupiter MX King 150 / MX King 150",
+          "generasi": "Gen 1 & Facelift LED",
+          "alias": [
+            "2PV",
+            "B17",
+            "MX King 150",
+            "MX King",
+            "Jupiter MX 150"
+          ],
+          "varian": "Jupiter MX 150 (2015-2018);MX King 150;MX King 150 LED",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2015,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard",
+          "catatan": "Underbone 150 cc SOHC 4-katup kopling manual 5-percepatan berpendingin cairan."
+        },
+        {
+          "name": "Vixion (Gen 1)",
+          "generasi": "Gen 1 (3C1)",
+          "alias": [
+            "3C1",
+            "Vixion Old",
+            "Vixion 3C1",
+            "Vixion Bujet"
+          ],
+          "varian": "Vixion Old (2007-2012)",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2007,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Vixion Gen 1 masih memakai rem belakang tromol.",
+          "tahun_selesai": 2012
+        },
+        {
+          "name": "New Vixion Lightning / Advance",
+          "generasi": "Gen 2 (NVL & NVA)",
+          "alias": [
+            "1PA",
+            "2TP",
+            "NVL",
+            "NVA",
+            "New Vixion"
+          ],
+          "varian": "New Vixion Lightning (NVL);New Vixion Advance (NVA)",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2013,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard",
+          "catatan": "Mesin 150 cc SOHC 5-percepatan berpendingin cairan dengan rem belakang cakram.",
+          "tahun_selesai": 2017
+        },
+        {
+          "name": "All New Vixion / Vixion R",
+          "generasi": "Gen 3 (BK8 & B3M)",
+          "alias": [
+            "BK8",
+            "B3M",
+            "All New Vixion",
+            "Vixion R",
+            "Vixion BK8"
+          ],
+          "varian": "All New Vixion 150 (5-Speed);Vixion R 155 VVA (6-Speed)",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2017,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard",
+          "catatan": "Vixion standar 150 cc 5-speed; Vixion R 155 cc VVA 6-speed Assist & Slipper Clutch."
+        },
+        {
+          "name": "Byson (Karburator & FI)",
+          "generasi": "Gen 1 & Gen 2 FI",
+          "alias": [
+            "45P",
+            "2UP",
+            "Byson Karbu",
+            "Byson FI",
+            "Byson 45P"
+          ],
+          "varian": "Byson Karburator (2010-2015);Byson FI (2015-2018)",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "karburator / fuel_injection",
+          "tahun_mulai": 2010,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Naked sport 150 cc SOHC berpendingin udara tanpa radiator dengan rem belakang tromol.",
+          "tahun_selesai": 2018
+        },
+        {
+          "name": "Scorpio Z",
+          "generasi": "225 cc Series",
+          "alias": [
+            "5BP",
+            "54D",
+            "Scorpio Z",
+            "Kalajengking",
+            "Scorpio 225"
+          ],
+          "varian": "Scorpio G;Scorpio Z;New Scorpio Z",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "karburator",
+          "tahun_mulai": 2002,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol",
+          "sistem_rem": "Standard",
+          "catatan": "Sport 223 cc SOHC berpendingin udara dengan rem belakang tromol.",
+          "tahun_selesai": 2014
+        },
+        {
+          "name": "YZF-R15 (Gen 2)",
+          "generasi": "Gen 2 (2PK)",
+          "alias": [
+            "2PK",
+            "R15 V2",
+            "R15 Old",
+            "R15 2PK"
+          ],
+          "varian": "Standard;Movistar",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2014,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard",
+          "catatan": "Sport fairing 150 cc SOHC 6-percepatan berpendingin cairan.",
+          "tahun_selesai": 2017
+        },
+        {
+          "name": "All New YZF-R15 (V3 & V4 / R15M)",
+          "generasi": "Gen 3 & Gen 4 (155 VVA)",
+          "alias": [
+            "BK6",
+            "B7G",
+            "R15 V3",
+            "R15 V4",
+            "R15M",
+            "R15 Connected"
+          ],
+          "varian": "R15 V3 (2017-2021);R15 Connected V4 (2021+);R15M Connected-ABS",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2017,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard / ABS",
+          "catatan": "Mesin 155,09 cc VVA 6-percepatan Assist & Slipper Clutch; R15M Dual-Channel ABS."
+        },
+        {
+          "name": "Xabre 150 / MT-15",
+          "generasi": "Naked Streetfighter 150–155",
+          "alias": [
+            "BG7",
+            "B7D",
+            "Xabre",
+            "MT-15",
+            "MT15"
+          ],
+          "varian": "Xabre 150 (2016-2019);MT-15 155 VVA (2019+)",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2016,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard",
+          "catatan": "Naked sport suspensi depan upside-down dan radiator; MT-15 memakai mesin 155 cc VVA."
         },
         {
           "name": "XSR 155",
+          "generasi": "Gen 1 (Sport Heritage)",
+          "alias": [
+            "B1V",
+            "XSR 155",
+            "XSR155"
+          ],
+          "varian": "Standard",
           "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2019,
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
-        },
-        {
-          "name": "R15",
-          "jenis": "sport",
-          "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan",
-          "catatan": "Pendingin disimpulkan"
-        },
-        {
-          "name": "MT-15",
-          "jenis": "sport",
-          "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
-        },
-        {
-          "name": "R25",
-          "jenis": "sport",
-          "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
-        },
-        {
-          "name": "MT-25",
-          "jenis": "sport",
-          "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard",
+          "catatan": "Sport heritage 155 cc VVA 6-percepatan berpendingin cairan."
         },
         {
           "name": "WR155R",
+          "generasi": "Gen 1 (Dual-Purpose)",
+          "alias": [
+            "B3M",
+            "WR155R",
+            "WR 155"
+          ],
+          "varian": "Standard",
           "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2019,
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi pabrikan"
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard",
+          "catatan": "Trail WR155R memakai mesin 155 cc VVA berpendingin cairan (radiator)."
+        },
+        {
+          "name": "YZF-R25 / MT-25",
+          "generasi": "Gen 1 & Gen 2 (250 cc 2-Silinder)",
+          "alias": [
+            "1WD",
+            "B04",
+            "B3P",
+            "B9T",
+            "R25",
+            "YZF-R25",
+            "MT-25",
+            "MT25"
+          ],
+          "varian": "R25 Standard;R25 ABS;MT-25",
+          "jenis": "sport",
+          "transmisi": "manual",
+          "sistem_bahan_bakar": "fuel_injection",
+          "tahun_mulai": 2014,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog Yamaha Indonesia dari pengguna; belum diverifikasi silang dengan sumber resmi",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram",
+          "sistem_rem": "Standard / ABS",
+          "catatan": "Sport 250 cc 2-silinder paralel DOHC berpendingin cairan dengan filter oli kertas."
         }
       ]
     },

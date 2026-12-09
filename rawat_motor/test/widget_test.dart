@@ -352,7 +352,22 @@ void main() {
     expect(semiManualParts, contains('rantai-gear-set'));
     expect(semiManualParts, isNot(contains('v-belt')));
     expect(semiManualParts, isNot(contains('oli-gardan')));
-    expect(decoded.motors, hasLength(4));
+    expect(decoded.motors, hasLength(6));
+    final nmaxTurbo = decoded.motors.singleWhere(
+      (motor) => motor.id == 'yamaha-nmax-turbo-yecvt',
+    );
+    expect(nmaxTurbo.transmission, 'matic');
+    expect(nmaxTurbo.cooling, 'cair');
+    expect(nmaxTurbo.parts, isNot(contains('roller')));
+    expect(nmaxTurbo.parts, contains('oli-gardan'));
+    expect(nmaxTurbo.parts, isNot(contains('rantai-gear-set')));
+
+    final nmaxTurboVisible = filterPartsForMotor(
+      parts: parts,
+      motor: nmaxTurbo,
+    ).map((part) => part.id);
+    expect(nmaxTurboVisible, containsAll(['oli-gardan', 'v-belt', 'coolant']));
+    expect(nmaxTurboVisible, isNot(contains('roller')));
   });
 
   test('override interval memakai nilai pengguna', () {
@@ -662,7 +677,7 @@ void main() {
 
       for (final model in models) {
         final id = switch (model.name) {
-          'Fazzio' => 'yamaha-fazzio',
+          'Fazzio Hybrid' => 'yamaha-fazzio',
           'Gear 125' => 'yamaha-mio-gear-2024',
           'BeAT' => 'honda-beat-k0j',
           'Vario 125' => 'honda-vario-125-kzr',
@@ -684,7 +699,7 @@ void main() {
           .expand((brand) => brand.models)
           .toList();
       final manualClaimFazzio = catalogModels
-          .singleWhere((model) => model.name == 'Fazzio')
+          .singleWhere((model) => model.name == 'Fazzio Hybrid')
           .oilSpec!;
       final beat = catalogModels.singleWhere((model) => model.name == 'BeAT');
       final vario = catalogModels.singleWhere(
@@ -745,6 +760,99 @@ void main() {
       honda.models.singleWhere((model) => model.name == 'CB150X').notes,
       'Pendingin disimpulkan',
     );
+  });
+
+  test('katalog Yamaha mencakup generasi, kode, dan konfigurasi penting', () {
+    final json = jsonDecode(
+      File('data/model_motor.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final yamaha = MotorModelCatalog.fromJson(json).brands
+        .singleWhere((brand) => brand.name == 'Yamaha');
+    expect(yamaha.models, hasLength(44));
+
+    for (final code in [
+      '1KP',
+      '2SX',
+      '5TL',
+      '14D',
+      '54P',
+      'B3B',
+      '2PH',
+      'B3W',
+      '1YD',
+      '1UB',
+      'B65',
+      'B3F',
+      'BBP',
+      '2DP',
+      'B6H',
+      'BY8',
+      'B5D',
+      'B8R',
+      'BEJ',
+      'BJK',
+      '1S7',
+      '2PV',
+      '3C1',
+      '1PA',
+      '2TP',
+      'BK8',
+      'BK6',
+      'B3M',
+      'B17',
+      'B7G',
+      'BG7',
+      'B7D',
+      'B1V',
+      '1WD',
+      'B04',
+      'B3P',
+      'B9T',
+    ]) {
+      expect(
+        yamaha.models.any((model) => model.searchLabel.contains(code)),
+        isTrue,
+        reason: 'Kode Yamaha $code harus dapat dicari',
+      );
+    }
+
+    MotorModel model(String name) =>
+        yamaha.models.singleWhere((item) => item.name == name);
+    expect(
+      model('Jupiter MX 135 (Auto-Clutch / Non-Kopling Tangan)').transmission,
+      'semi_manual',
+    );
+    expect(model('Jupiter MX 135 (Kopling Manual Gen 1)').rearBrake, 'tromol');
+    expect(
+      model('New Jupiter MX 135 (Kopling Manual 5-Speed)').rearBrake,
+      'cakram',
+    );
+    expect(model('Vixion (Gen 1)').rearBrake, 'tromol');
+    expect(model('New Vixion Lightning / Advance').rearBrake, 'cakram');
+    expect(model('Aerox Alpha (Standard & CyberCity)').rearBrake, 'cakram');
+    expect(
+      model('Aerox Alpha Turbo / Turbo Ultimate').notes,
+      contains('YECVT'),
+    );
+    expect(model('NMAX TURBO / Tech MAX').notes, contains('YECVT'));
+    expect(model('Lexi LX 155').rearBrake, 'tromol');
+    expect(model('Lexi LX 155').cooling, 'cair');
+
+    final fazzio = model('Fazzio Hybrid');
+    expect(fazzio.oilSpec?.verified, isTrue);
+    expect(fazzio.oilSpec?.sae, '10W-40');
+    expect(fazzio.oilSpec?.jaso, 'JASO MA atau MB');
+    expect(fazzio.oilSpec?.volume, '0.8 L');
+    final gear = model('Gear 125');
+    expect(gear.oilSpec?.verified, isTrue);
+    expect(gear.oilSpec?.sae, '10W-40');
+    expect(gear.oilSpec?.jaso, 'JASO MB');
+    expect(gear.oilSpec?.volume, '0.8 L');
+    for (final other in yamaha.models.where(
+      (item) => item.name != 'Fazzio Hybrid' && item.name != 'Gear 125',
+    )) {
+      expect(other.oilSpec, isNull, reason: other.name);
+    }
   });
 
   test('katalog Suzuki menerima pendingin oli', () {
