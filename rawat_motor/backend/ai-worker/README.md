@@ -1,6 +1,6 @@
 # Rawatin AI Worker
 
-Backend serverless untuk asisten **Tanya Panduan Oli**. Worker menerima
+Backend serverless untuk asisten AI **PitMate** di Rawatin. Worker menerima
 `POST /ask-oil`, memvalidasi permintaan, lalu memanggil Gemini API. API key
 hanya disimpan sebagai secret Cloudflare.
 
