@@ -261,6 +261,12 @@ void main() {
     );
     final parts = [
       const MaintenanceComponent(
+        id: 'oli-gardan',
+        name: 'Oli gardan',
+        action: 'ganti',
+        intervalKm: 1,
+      ),
+      const MaintenanceComponent(
         id: 'v-belt',
         name: 'V-belt',
         action: 'ganti',
@@ -306,12 +312,19 @@ void main() {
       cooling: 'cair',
       parts: parts.map((part) => part.id!).toList(),
     );
+    final semiManual = MaintenanceMotor(
+      id: 'x',
+      name: 'x',
+      transmission: 'semi_manual',
+      cooling: 'udara',
+      parts: parts.map((part) => part.id!).toList(),
+    );
     expect(
       filterPartsForMotor(
         parts: parts,
         motor: maticCool,
       ).map((part) => part.id),
-      containsAll(['v-belt', 'roller', 'coolant']),
+      containsAll(['oli-gardan', 'v-belt', 'roller', 'coolant']),
     );
     expect(
       filterPartsForMotor(
@@ -331,6 +344,13 @@ void main() {
       ).map((part) => part.id),
       containsAll(['rantai-gear-set', 'coolant']),
     );
+    final semiManualParts = filterPartsForMotor(
+      parts: parts,
+      motor: semiManual,
+    ).map((part) => part.id);
+    expect(semiManualParts, contains('rantai-gear-set'));
+    expect(semiManualParts, isNot(contains('v-belt')));
+    expect(semiManualParts, isNot(contains('oli-gardan')));
     expect(decoded.motors, hasLength(4));
   });
 
@@ -638,7 +658,7 @@ void main() {
           .oilSpec!;
       final beat = catalogModels.singleWhere((model) => model.name == 'BeAT');
       final vario = catalogModels.singleWhere(
-        (model) => model.name == 'Vario 125',
+        (model) => model.name == 'Vario 125 Techno',
       );
       expect(manualClaimFazzio.jaso, 'JASO MA atau MB');
       expect(manualClaimFazzio.verified, isTrue);
@@ -653,16 +673,33 @@ void main() {
     ) as Map<String, dynamic>;
     final honda = MotorModelCatalog.fromJson(json).brands
         .singleWhere((brand) => brand.name == 'Honda');
-    expect(honda.models, hasLength(25));
+    expect(honda.models.length, greaterThan(25));
     expect(
       honda.models.where((model) => model.name.startsWith('Vario 160')),
       hasLength(2),
     );
     final vario = honda.models.singleWhere(
-      (model) => model.name == 'Vario 125',
+      (model) => model.name == 'Vario 125 Techno',
     );
-    expect(vario.aliases, ['KZR', 'Vario Techno 125']);
+    expect(vario.aliases, containsAll(['KZR', 'Vario Techno 125']));
     expect(vario.cooling, 'cair');
+    expect(
+      honda.models
+          .singleWhere((model) => model.name == 'Vario 125 2022+')
+          .generation,
+      contains('K2V'),
+    );
+    expect(
+      honda.models.where((model) => model.name == 'Vario 125 eSP LED'),
+      hasLength(2),
+    );
+    for (final code in ['KZR', 'K60', 'K60R', 'K2V', 'K2VB']) {
+      expect(
+        honda.models.any((model) => model.searchLabel.contains(code)),
+        isTrue,
+        reason: 'Kode generasi $code harus ikut terindeks pencarian',
+      );
+    }
     final revoCarb = honda.models.singleWhere(
       (model) => model.name == 'Revo Karburator',
     );
@@ -731,6 +768,25 @@ void main() {
     expect(abs.rearBrake, 'cakram');
     expect(abs.brakeSystem, 'ABS');
     expect(abs.brakeVerified, isFalse);
+  });
+
+  test('kode dan alias lama Vario 125 dipulihkan sebagai Techno KZR', () {
+    final json = jsonDecode(
+      File('data/model_motor.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final honda = MotorModelCatalog.fromJson(json).brands
+        .singleWhere((brand) => brand.name == 'Honda');
+    final restored = honda.models.singleWhere(
+      (model) =>
+          model.name == 'Vario 125 Techno' ||
+          model.aliases.contains('Vario 125 Old'),
+    );
+    final current = honda.models.singleWhere(
+      (model) => model.generation?.contains('K2V') ?? false,
+    );
+    expect(restored.generation, contains('KZR'));
+    expect(current.name, 'Vario 125 2022+');
+    expect(current.rearBrake, 'tromol');
   });
 
   testWidgets('pencarian model menemukan alias KZR', (tester) async {

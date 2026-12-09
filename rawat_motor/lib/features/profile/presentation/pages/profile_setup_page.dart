@@ -140,7 +140,16 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
         .firstOrNull;
     final model = brand?.models
         .where(
-          (item) => item.name.toLowerCase() == _model.text.trim().toLowerCase(),
+          (item) =>
+              item.name.toLowerCase() == _model.text.trim().toLowerCase() ||
+              item.aliases.any(
+                (alias) =>
+                    alias.toLowerCase() == _model.text.trim().toLowerCase(),
+              ) ||
+              // Before the generation split, the catalog's sole Vario 125
+              // entry represented the KZR/Techno model.
+              (item.name == 'Vario 125 Techno' &&
+                  _model.text.trim().toLowerCase() == 'vario 125'),
         )
         .firstOrNull;
     if (brand != null && model != null) {
@@ -155,7 +164,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
   }
 
   void _applyCatalogModel(MotorModel model, {bool preserveExisting = false}) {
-    _selectedMaintenanceMotor = _findMaintenanceMotor(model.name);
+    _selectedMaintenanceMotor = _findMaintenanceMotor(model);
     _motorType = model.motorType;
     _cooling = model.cooling;
     _frontBrake = model.frontBrake ?? (preserveExisting ? _frontBrake : null);
@@ -166,11 +175,21 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
             ? _brakeSystem
             : null);
     _motorVariant = model.variant ?? (preserveExisting ? _motorVariant : null);
-    if (_selectedMaintenanceMotor != null) {
+    if (_selectedMaintenanceMotor != null &&
+        _selectedMaintenanceMotor!.cooling != 'TODO_VERIFY') {
       _cooling = _selectedMaintenanceMotor!.cooling;
     }
     _typeEdited = false;
     _coolingEdited = false;
+  }
+
+  String? get _resolvedTransmission {
+    final maintenanceTransmission = _selectedMaintenanceMotor?.transmission;
+    if (maintenanceTransmission != null &&
+        maintenanceTransmission != 'TODO_VERIFY') {
+      return maintenanceTransmission;
+    }
+    return _selectedModel?.transmission;
   }
 
   Future<void> _loadMaintenanceMotors() async {
@@ -208,7 +227,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
           brakeSystem: _brakeSystem,
           motorVariant: _motorVariant,
           maintenanceMotorId: _selectedMaintenanceMotor?.id,
-          transmission: _selectedMaintenanceMotor?.transmission,
+          transmission: _resolvedTransmission,
           nickname: _nickname.text.trim().isEmpty
               ? null
               : _nickname.text.trim(),
@@ -240,14 +259,18 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
     }
   }
 
-  MaintenanceMotor? _findMaintenanceMotor(String modelName) {
-    final normalized = modelName.toLowerCase();
+  MaintenanceMotor? _findMaintenanceMotor(MotorModel model) {
+    final normalized =
+        '${model.name} ${model.generation ?? ''} '
+                '${model.aliases.join(' ')}'
+            .toLowerCase();
     for (final motor in _maintenanceMotors) {
       if (normalized == motor.name.toLowerCase() ||
           (motor.id == 'yamaha-mio-gear-2024' && normalized.contains('gear')) ||
           (motor.id == 'honda-beat-k0j' && normalized.contains('beat')) ||
           (motor.id == 'honda-vario-125-kzr' &&
-              normalized.contains('vario 125'))) {
+              (normalized.contains('kzr') ||
+                  model.name == 'Vario 125 Techno'))) {
         return motor;
       }
     }

@@ -1220,6 +1220,9 @@ class _OilReminderPageState extends State<OilReminderPage> {
           ? null
           : motor?.cooling ?? widget.profile?.cooling,
       frontBrake: widget.profile?.frontBrake,
+      transmission: motor?.transmission == 'TODO_VERIFY'
+          ? widget.profile?.transmission
+          : motor?.transmission ?? widget.profile?.transmission,
     );
   }
 

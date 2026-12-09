@@ -66,6 +66,10 @@ class MotorModel {
     this.rearBrake,
     this.brakeSystem,
     this.brakeVerified = false,
+    this.transmission,
+    this.fuelSystem,
+    this.yearStart,
+    this.yearEnd,
   });
 
   final String name;
@@ -81,6 +85,12 @@ class MotorModel {
   final String? rearBrake;
   final String? brakeSystem;
   final bool brakeVerified;
+
+  /// Transmisi mekanis: matic, semi_manual, atau manual.
+  final String? transmission;
+  final String? fuelSystem;
+  final int? yearStart;
+  final int? yearEnd;
 
   String get searchLabel {
     final details = <String>[
@@ -113,6 +123,10 @@ class MotorModel {
     final rearBrake = json['rem_belakang'];
     final brakeSystem = json['sistem_rem'];
     final brakeVerified = json['rem_terverifikasi'] ?? false;
+    final transmission = json['transmisi'];
+    final fuelSystem = json['sistem_bahan_bakar'];
+    final yearStart = json['tahun_mulai'];
+    final yearEnd = json['tahun_selesai'];
     OilSpecification? oilSpec;
     final rawOil = json['spesifikasi_oli'] ?? json['oil_spec'];
     if (rawOil is Map<String, dynamic>) {
@@ -137,6 +151,16 @@ class MotorModel {
                 !const {'cakram', 'tromol'}.contains(rearBrake))) ||
         (brakeSystem != null && brakeSystem is! String) ||
         brakeVerified is! bool ||
+        (transmission != null &&
+            (transmission is! String ||
+                !const {
+                  'matic',
+                  'semi_manual',
+                  'manual',
+                }.contains(transmission))) ||
+        (fuelSystem != null && fuelSystem is! String) ||
+        (yearStart != null && yearStart is! int) ||
+        (yearEnd != null && yearEnd is! int) ||
         aliases is! List ||
         aliases.any((alias) => alias is! String)) {
       throw const FormatException(
@@ -157,6 +181,10 @@ class MotorModel {
       rearBrake: rearBrake as String?,
       brakeSystem: brakeSystem as String?,
       brakeVerified: brakeVerified,
+      transmission: transmission as String?,
+      fuelSystem: fuelSystem as String?,
+      yearStart: yearStart as int?,
+      yearEnd: yearEnd as int?,
     );
   }
 }

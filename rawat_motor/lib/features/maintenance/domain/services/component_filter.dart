@@ -10,13 +10,20 @@ List<MaintenanceComponent> filterPartsForMotor({
         if (!motor.parts.contains(part.id)) {
           return false;
         }
-        if ((part.id == 'v-belt' ||
-                part.id == 'roller' ||
-                part.id == 'pulley') &&
-            motor.transmission == 'manual') {
+        final isCvtPart = const {
+          'oli-gardan',
+          'v-belt',
+          'roller',
+          'pulley',
+        }.contains(part.id);
+        if (isCvtPart &&
+            motor.transmission != 'TODO_VERIFY' &&
+            !const {'matic', 'cvt_matic'}.contains(motor.transmission)) {
           return false;
         }
-        if (part.id == 'rantai-gear-set' && motor.transmission != 'manual') {
+        if (part.id == 'rantai-gear-set' &&
+            motor.transmission != 'TODO_VERIFY' &&
+            !const {'semi_manual', 'manual'}.contains(motor.transmission)) {
           return false;
         }
         if (part.id == 'coolant' && motor.cooling != 'cair') {
@@ -36,6 +43,7 @@ List<MaintenanceComponent> filterMaintenanceComponents({
   String? motorType,
   String? cooling,
   String? frontBrake,
+  String? transmission,
 }) {
   return components
       .where((component) {
@@ -45,6 +53,23 @@ List<MaintenanceComponent> filterMaintenanceComponents({
             component.appliesTo.contains('semua') ||
             component.appliesTo.contains(motorType);
         if (!matchesType) return false;
+
+        final isCvtPart = const {
+          'oli-gardan',
+          'v-belt',
+          'roller',
+          'pulley',
+        }.contains(component.id);
+        if (transmission != null &&
+            isCvtPart &&
+            !const {'matic', 'cvt_matic'}.contains(transmission)) {
+          return false;
+        }
+        if (transmission != null &&
+            component.id == 'rantai-gear-set' &&
+            !const {'semi_manual', 'manual'}.contains(transmission)) {
+          return false;
+        }
 
         return switch (component.requirement) {
           null => true,

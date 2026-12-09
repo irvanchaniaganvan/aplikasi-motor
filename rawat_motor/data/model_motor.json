@@ -3,8 +3,18 @@
     {
       "name": "Yamaha",
       "models": [
-        {"name":"Mio M3 125","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"Fino 125","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan"},
+        {
+          "name": "Mio M3 125",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "Fino 125",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
         {
           "name": "Fazzio",
           "jenis": "matic",
@@ -26,7 +36,9 @@
         },
         {
           "name": "Gear 125",
-          "alias": ["Mio Gear"],
+          "alias": [
+            "Mio Gear"
+          ],
           "jenis": "matic",
           "pendingin": "udara",
           "sumber": "brosur Yamaha Gear 125; data konfigurasi rem dari pengguna",
@@ -44,36 +56,169 @@
             "updated_at": "2026-11-12T00:00:00Z"
           }
         },
-        {"name":"Gear Ultima","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"FreeGo 125","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"Grand Filano","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan","catatan":"Terdapat konflik informasi pendingin; nilai udara mengikuti daftar yang diberikan."},
-        {"name":"Lexi LX 155","jenis":"matic","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"Aerox 155","alias":["Aerox Alpha"],"jenis":"matic","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"NMAX 155","jenis":"matic","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"XMAX 250","jenis":"matic","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"Jupiter Z1","jenis":"bebek","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"MX King 150","jenis":"bebek","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"XSR 155","jenis":"sport","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"R15","jenis":"sport","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan","catatan":"Pendingin disimpulkan"},
-        {"name":"MT-15","jenis":"sport","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"R25","jenis":"sport","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"MT-25","jenis":"sport","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"WR155R","jenis":"sport","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"}
+        {
+          "name": "Gear Ultima",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "FreeGo 125",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "Grand Filano",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan",
+          "catatan": "Terdapat konflik informasi pendingin; nilai udara mengikuti daftar yang diberikan."
+        },
+        {
+          "name": "Lexi LX 155",
+          "jenis": "matic",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "Aerox 155",
+          "alias": [
+            "Aerox Alpha"
+          ],
+          "jenis": "matic",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "NMAX 155",
+          "jenis": "matic",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "XMAX 250",
+          "jenis": "matic",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "Jupiter Z1",
+          "jenis": "bebek",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "MX King 150",
+          "jenis": "bebek",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "XSR 155",
+          "jenis": "sport",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "R15",
+          "jenis": "sport",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan",
+          "catatan": "Pendingin disimpulkan"
+        },
+        {
+          "name": "MT-15",
+          "jenis": "sport",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "R25",
+          "jenis": "sport",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "MT-25",
+          "jenis": "sport",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "WR155R",
+          "jenis": "sport",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        }
       ]
     },
     {
       "name": "Suzuki",
       "models": [
-        {"name":"Nex II","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"Nex Crossover","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan","catatan":"Mesin sama dengan Nex II"},
-        {"name":"Address FI","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"Avenis 125","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"Burgman Street 125EX","jenis":"matic","pendingin":"udara","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"Satria F150","jenis":"bebek","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"GSX-R150","jenis":"sport","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"GSX-S150","jenis":"sport","pendingin":"cair","sumber":"media otomotif; cek situs resmi pabrikan"},
-        {"name":"Gixxer SF 250","jenis":"sport","pendingin":"oli","sumber":"media otomotif; cek situs resmi pabrikan","catatan":"Sistem Suzuki Oil Cooling System (SOCS)"},
-        {"name":"V-Strom 250 SX","jenis":"sport","pendingin":"oli","sumber":"media otomotif; cek situs resmi pabrikan","catatan":"Sistem Suzuki Oil Cooling System (SOCS)"}
+        {
+          "name": "Nex II",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "Nex Crossover",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan",
+          "catatan": "Mesin sama dengan Nex II"
+        },
+        {
+          "name": "Address FI",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "Avenis 125",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "Burgman Street 125EX",
+          "jenis": "matic",
+          "pendingin": "udara",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "Satria F150",
+          "jenis": "bebek",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "GSX-R150",
+          "jenis": "sport",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "GSX-S150",
+          "jenis": "sport",
+          "pendingin": "cair",
+          "sumber": "media otomotif; cek situs resmi pabrikan"
+        },
+        {
+          "name": "Gixxer SF 250",
+          "jenis": "sport",
+          "pendingin": "oli",
+          "sumber": "media otomotif; cek situs resmi pabrikan",
+          "catatan": "Sistem Suzuki Oil Cooling System (SOCS)"
+        },
+        {
+          "name": "V-Strom 250 SX",
+          "jenis": "sport",
+          "pendingin": "oli",
+          "sumber": "media otomotif; cek situs resmi pabrikan",
+          "catatan": "Sistem Suzuki Oil Cooling System (SOCS)"
+        }
       ]
     },
     {
@@ -81,8 +226,23 @@
       "models": [
         {
           "name": "BeAT",
-          "generasi": "K0J 2020-2024",
+          "generasi": "K0J · K1AL · 2020-sekarang",
+          "alias": [
+            "K0J",
+            "K1A",
+            "K1AL",
+            "BeAT Karbu",
+            "BeAT Old",
+            "BeAT FI",
+            "BeAT eSP",
+            "BeAT K81",
+            "BeAT POP K61",
+            "BeAT Street"
+          ],
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2020,
           "pendingin": "udara",
           "sumber": "brosur New Honda BeAT 2021; data konfigurasi rem dari pengguna",
           "rem_depan": "cakram",
@@ -100,23 +260,206 @@
           }
         },
         {
-          "name": "Genio",
+          "name": "BeAT Karburator",
+          "generasi": "KVY · 2008-2012",
+          "alias": [
+            "BeAT Karbu",
+            "BeAT Old",
+            "BeAT KVY"
+          ],
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "karburator",
+          "tahun_mulai": 2008,
+          "tahun_selesai": 2012,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "BeAT FI",
+          "generasi": "K25 · 2012-2014",
+          "alias": [
+            "BeAT Injeksi Pertama",
+            "BeAT K25"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2012,
+          "tahun_selesai": 2014,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "BeAT eSP",
+          "generasi": "K25G · 2014-2016",
+          "alias": [
+            "BeAT K25G",
+            "BeAT eSP"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2014,
+          "tahun_selesai": 2016,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "BeAT POP eSP",
+          "generasi": "K61 · 2014-2020",
+          "alias": [
+            "BeAT POP",
+            "BeAT K61"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2014,
+          "tahun_selesai": 2020,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "BeAT Sporty / Street eSP",
+          "generasi": "K81 · 2016-2019",
+          "alias": [
+            "BeAT Eco",
+            "BeAT K81",
+            "BeAT Street K81"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2016,
+          "tahun_selesai": 2019,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Genio",
+          "generasi": "K0J · 2019-sekarang",
+          "alias": [
+            "Genio K0J",
+            "Genio Ring 12"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2019,
           "pendingin": "udara",
           "sumber": "media otomotif; cek situs resmi Honda"
+        },
+        {
+          "name": "Scoopy Karburator",
+          "generasi": "KYT · 2010-2013",
+          "alias": [
+            "Scoopy Karbu",
+            "Scoopy KYT"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "karburator",
+          "tahun_mulai": 2010,
+          "tahun_selesai": 2013,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Scoopy FI / eSP",
+          "generasi": "K16 · 2013-2017",
+          "alias": [
+            "Scoopy FI",
+            "Scoopy eSP K16"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2013,
+          "tahun_selesai": 2017,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Scoopy eSP",
+          "generasi": "K93 · Ring 12 · 2017-2020",
+          "alias": [
+            "Scoopy K93",
+            "Scoopy Donat"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2017,
+          "tahun_selesai": 2020,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Scoopy eSP eSAF",
+          "generasi": "K2F · 2020-2024",
+          "alias": [
+            "Scoopy K2F",
+            "Scoopy Prestige 2020"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2020,
+          "tahun_selesai": 2024,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
         },
         {
           "name": "Scoopy",
+          "generasi": "K2FP · 2024-sekarang",
+          "alias": [
+            "Scoopy K2FP",
+            "New Scoopy 2024"
+          ],
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2024,
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "Dataset katalog pengguna; konfigurasi model perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
         },
         {
-          "name": "Vario 125",
-          "generasi": "Techno / FI 2012-2015",
-          "alias": ["KZR", "Vario Techno 125"],
+          "name": "Vario 125 Techno",
+          "generasi": "KZR · 2012-2015",
+          "alias": [
+            "KZR",
+            "Vario 125 KZR",
+            "Vario Techno 125",
+            "Vario 125 Old",
+            "Vario Bohlam"
+          ],
           "varian": "Non-CBS / CBS",
           "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2012,
+          "tahun_selesai": 2015,
           "pendingin": "cair",
           "sumber": "katalog suku cadang Honda KZR; data konfigurasi rem dari pengguna",
           "rem_depan": "cakram",
@@ -133,6 +476,61 @@
           }
         },
         {
+          "name": "Vario 125 eSP LED",
+          "generasi": "K60 · 2015-2018",
+          "alias": [
+            "Vario 125 K60",
+            "Vario 125 LED Old"
+          ],
+          "varian": "CBS / CBS-ISS",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2015,
+          "tahun_selesai": 2018,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; kode/tahun perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Vario 125 eSP LED",
+          "generasi": "K60R · 2018-2022",
+          "alias": [
+            "Vario 125 K60R",
+            "Vario 125 New 2018"
+          ],
+          "varian": "CBS / CBS-ISS",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2018,
+          "tahun_selesai": 2022,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; kode/tahun perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Vario 125 2022+",
+          "generasi": "K2V / K2VB · 2022-sekarang",
+          "alias": [
+            "Vario 125 K2V",
+            "Vario 125 K2VB",
+            "Vario 125 Smart Key",
+            "Vario 125 Street"
+          ],
+          "varian": "CBS / CBS-ISS / Street",
+          "jenis": "matic",
+          "transmisi": "matic",
+          "sistem_bahan_bakar": "pgm_fi",
+          "tahun_mulai": 2022,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; kode/tahun perlu verifikasi silang sumber Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
           "name": "Vario 160 CBS",
           "generasi": "2022-sekarang / K2S",
           "varian": "CBS",
@@ -142,7 +540,8 @@
           "rem_depan": "cakram",
           "rem_belakang": "tromol",
           "sistem_rem": "CBS",
-          "rem_terverifikasi": true
+          "rem_terverifikasi": true,
+          "transmisi": "matic"
         },
         {
           "name": "Vario 160 ABS",
@@ -154,130 +553,413 @@
           "rem_depan": "cakram",
           "rem_belakang": "cakram",
           "sistem_rem": "ABS",
-          "rem_terverifikasi": false
+          "rem_terverifikasi": false,
+          "transmisi": "matic"
         },
         {
           "name": "Vario Evo 160",
           "jenis": "matic",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "matic"
         },
         {
           "name": "Stylo 160",
           "jenis": "matic",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "matic"
         },
         {
           "name": "PCX 160",
           "jenis": "matic",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "matic"
         },
         {
           "name": "ADV 160",
           "jenis": "matic",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "matic"
         },
         {
           "name": "Forza (250)",
           "jenis": "matic",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "matic"
         },
         {
           "name": "Revo Karburator",
           "generasi": "Karburator · 110 cc",
-          "alias": ["Absolute Revo", "Absolute Revo 110", "Revo Fit karbu", "Revo CW karbu", "Revo DX"],
+          "alias": [
+            "Absolute Revo",
+            "Absolute Revo 110",
+            "Revo Fit karbu",
+            "Revo CW karbu",
+            "Revo DX"
+          ],
           "jenis": "bebek",
           "pendingin": "udara",
           "sumber": "Katalog suku cadang Honda Revo 110 revisi 2011 mencantumkan Revo 110 dan Revo Fit; brosur Absolute Revo dari dealer Honda Cengkareng.",
-          "catatan": "Katalog part revisi 2011 memuat model Revo 110 dan Revo Fit. Rentang tahun akhir serta spesifikasi/jadwal khusus 2009–2010 belum terverifikasi dari manual yang cocok. Brosur menyebut oli rutin 0,8 L, tetapi SAE/API/JASO dan kapasitas setelah bongkar belum diketahui."
+          "catatan": "Katalog part revisi 2011 memuat model Revo 110 dan Revo Fit. Rentang tahun akhir serta spesifikasi/jadwal khusus 2009–2010 belum terverifikasi dari manual yang cocok. Brosur menyebut oli rutin 0,8 L, tetapi SAE/API/JASO dan kapasitas setelah bongkar belum diketahui.",
+          "transmisi": "semi_manual"
         },
         {
           "name": "Revo FI",
           "generasi": "PGM-FI · AFS110",
-          "alias": ["Revo Fit FI", "Revo FI Spoke", "Revo FI CW", "Revo X"],
+          "alias": [
+            "Revo Fit FI",
+            "Revo FI Spoke",
+            "Revo FI CW",
+            "Revo X"
+          ],
           "jenis": "bebek",
           "pendingin": "udara",
           "sumber": "Katalog suku cadang Honda Revo FI AFS110 edisi 2013 dan Parts Catalog Revo-X 2017; artikel resmi AHM tentang Revo series.",
-          "catatan": "Katalog AFS110 memuat tipe Fit & Spoke (MS) dan CW (MCS); Revo X menjadi nama varian CW pada periode berikutnya. Angka oli dari salinan BPR AFS110 82K58H0 dan interval dari buku servis belum dimasukkan sebagai data terverifikasi karena cakupan dokumennya belum dipastikan."
+          "catatan": "Katalog AFS110 memuat tipe Fit & Spoke (MS) dan CW (MCS); Revo X menjadi nama varian CW pada periode berikutnya. Angka oli dari salinan BPR AFS110 82K58H0 dan interval dari buku servis belum dimasukkan sebagai data terverifikasi karena cakupan dokumennya belum dipastikan.",
+          "transmisi": "semi_manual"
         },
         {
           "name": "Supra X 125 FI",
           "jenis": "bebek",
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "semi_manual"
         },
         {
           "name": "CB150 Verza",
           "jenis": "sport",
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "manual"
         },
         {
           "name": "Sonic 150R",
           "jenis": "sport",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "manual"
         },
         {
           "name": "CB150R Streetfire",
           "jenis": "sport",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "manual"
         },
         {
           "name": "CB150X",
           "jenis": "sport",
           "pendingin": "cair",
           "sumber": "media otomotif; cek situs resmi Honda",
-          "catatan": "Pendingin disimpulkan"
+          "catatan": "Pendingin disimpulkan",
+          "transmisi": "manual"
         },
         {
           "name": "CBR150R",
           "jenis": "sport",
           "pendingin": "cair",
           "sumber": "media otomotif; cek situs resmi Honda",
-          "catatan": "Pendingin disimpulkan"
+          "catatan": "Pendingin disimpulkan",
+          "transmisi": "manual"
         },
         {
           "name": "CRF150L",
           "jenis": "sport",
           "pendingin": "udara",
           "sumber": "media otomotif; cek situs resmi Honda",
-          "catatan": "Pendingin disimpulkan"
+          "catatan": "Pendingin disimpulkan",
+          "transmisi": "manual"
         },
         {
           "name": "CBR250RR",
           "jenis": "sport",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "manual"
         },
         {
           "name": "CRF250L",
           "jenis": "sport",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "manual"
         },
         {
           "name": "CRF250 Rally",
           "jenis": "sport",
           "pendingin": "cair",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "manual"
         },
         {
           "name": "ST125 Dax",
           "jenis": "sport",
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "manual"
         },
         {
           "name": "Monkey",
           "jenis": "sport",
           "pendingin": "udara",
-          "sumber": "media otomotif; cek situs resmi Honda"
+          "sumber": "media otomotif; cek situs resmi Honda",
+          "transmisi": "manual"
+        },
+        {
+          "name": "Honda Stylo 160 CBS",
+          "generasi": "K3V ? 2024-sekarang",
+          "alias": [
+            "Stylo K3V CBS"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2024,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Honda Stylo 160 ABS",
+          "generasi": "K3V ? 2024-sekarang",
+          "alias": [
+            "Stylo K3V ABS"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2024,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram"
+        },
+        {
+          "name": "Honda PCX 125 / 150 CBU",
+          "generasi": "KWN / K36 ? 2010-2017",
+          "alias": [
+            "PCX CBU",
+            "PCX Thailand",
+            "PCX Vietnam"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2010,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Honda PCX 150 Lokal",
+          "generasi": "K97 ? 2018-2021",
+          "alias": [
+            "PCX 150 K97",
+            "PCX Lokal 150"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2018,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram"
+        },
+        {
+          "name": "Honda PCX 160 CBS",
+          "generasi": "K1Z ? 2021-sekarang",
+          "alias": [
+            "PCX K1Z CBS"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2021,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Honda PCX 160 ABS / RoadSync",
+          "generasi": "K1Z ? 2021-sekarang",
+          "alias": [
+            "PCX 160 RoadSync",
+            "PCX K1Z ABS"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2021,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram"
+        },
+        {
+          "name": "Honda ADV 150",
+          "generasi": "K0W ? 2019-2022",
+          "alias": [
+            "ADV 150 K0W"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2019,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram"
+        },
+        {
+          "name": "Honda ADV 160",
+          "generasi": "K0WL ? 2022-sekarang",
+          "alias": [
+            "ADV 160 K0WL"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2022,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram"
+        },
+        {
+          "name": "Honda Vario 110 Karburator / Techno",
+          "generasi": "KVB / KVBS ? 2006-2013",
+          "alias": [
+            "Vario 110 Karbu",
+            "Vario KVB",
+            "Vario Techno 110"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2006,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Honda Vario 110 FI / eSP",
+          "generasi": "K46 ? 2014-2019",
+          "alias": [
+            "Vario 110 LED",
+            "Vario 110 K46"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2014,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Honda Vario 150 eSP",
+          "generasi": "K59 / K59J ? 2015-2022",
+          "alias": [
+            "Vario 150 Old",
+            "Vario 150 New",
+            "Vario K59",
+            "Vario K59J"
+          ],
+          "jenis": "matic",
+          "transmisi": "matic",
+          "tahun_mulai": 2015,
+          "pendingin": "cair",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Honda Supra X 125 Spoke",
+          "generasi": "KPH / KTM ? 2005-2013",
+          "alias": [
+            "Supra X 125 Batman",
+            "Supra 125 Old"
+          ],
+          "jenis": "bebek",
+          "transmisi": "semi_manual",
+          "tahun_mulai": 2005,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Honda Supra X 125 CW",
+          "generasi": "KPH / KTM ? 2007-2013",
+          "alias": [
+            "Supra X 125 DD",
+            "Supra 125 Cakram Belakang"
+          ],
+          "jenis": "bebek",
+          "transmisi": "semi_manual",
+          "tahun_mulai": 2007,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram"
+        },
+        {
+          "name": "Honda Supra X 125 FI Spoke / STD",
+          "generasi": "K41 ? 2014-sekarang",
+          "alias": [
+            "Supra X 125 FI Jari-jari",
+            "Supra K41 STD"
+          ],
+          "jenis": "bebek",
+          "transmisi": "semi_manual",
+          "tahun_mulai": 2014,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
+        },
+        {
+          "name": "Honda Supra X 125 FI CW",
+          "generasi": "K41 ? 2014-sekarang",
+          "alias": [
+            "Supra K41 CW"
+          ],
+          "jenis": "bebek",
+          "transmisi": "semi_manual",
+          "tahun_mulai": 2014,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram"
+        },
+        {
+          "name": "Honda New Blade 110 R Double Disc",
+          "generasi": "K07 ? 2011-2014",
+          "alias": [
+            "Blade 110 R",
+            "Blade Cakram Belakang"
+          ],
+          "jenis": "bebek",
+          "transmisi": "semi_manual",
+          "tahun_mulai": 2011,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "cakram"
+        },
+        {
+          "name": "Honda Blade 125 FI Single Disc",
+          "generasi": "K47 ? 2014-2018",
+          "alias": [
+            "Blade 125 FI"
+          ],
+          "jenis": "bebek",
+          "transmisi": "semi_manual",
+          "tahun_mulai": 2014,
+          "pendingin": "udara",
+          "sumber": "Dataset katalog pengguna; perlu verifikasi silang sumber resmi Honda",
+          "rem_depan": "cakram",
+          "rem_belakang": "tromol"
         }
       ]
     }
