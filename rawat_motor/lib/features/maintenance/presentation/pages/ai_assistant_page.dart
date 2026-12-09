@@ -582,10 +582,9 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           padding: const EdgeInsets.only(top: 2, bottom: 8),
           child: Text(
             Brand.assistantGreeting,
-            style: TextStyle(
+            style: AppType.chatBody.copyWith(
               color: colors.ink,
-              fontSize: 15,
-              height: 1.35,
+              height: 1.4,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -772,9 +771,8 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
               child: isUser
                   ? SelectableText(
                       message.content,
-                      style: TextStyle(
+                      style: AppType.chatBody.copyWith(
                         color: colors.white,
-                        fontSize: 15,
                         height: 1.45,
                       ),
                     )
@@ -1028,7 +1026,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     }
     return RichText(
       text: TextSpan(
-        style: TextStyle(color: color, fontSize: 13.5, height: 1.5),
+        style: AppType.chatBody.copyWith(color: color),
         children: [
           TextSpan(text: prefix),
           ...spans,

@@ -82,6 +82,13 @@ abstract final class AppType {
     letterSpacing: 0.2,
     fontWeight: FontWeight.w600,
   );
+
+  // Tipografi khusus ruang chat: konsisten dengan font body aplikasi.
+  static const chatBody = TextStyle(
+    fontFamily: bodyFontFamily,
+    fontSize: 14,
+    height: 1.5,
+  );
 }
 
 abstract final class AppSpacing {
