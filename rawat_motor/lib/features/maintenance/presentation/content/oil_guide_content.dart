@@ -1,3 +1,5 @@
+import '../../../../core/brand/brand.dart';
+
 /// Model item bagian panduan edukasi oli.
 class OilGuideSection {
   const OilGuideSection({
@@ -23,8 +25,7 @@ abstract final class OilGuideContent {
   static const unverifiedWarning =
       'Spesifikasi belum diverifikasi. Cek buku manual motor kamu.';
 
-  static const aiDisclaimer =
-      'Jawaban AI bisa keliru. Cocokkan dengan buku manual motor kamu.';
+  static const aiDisclaimer = Brand.assistantDisclaimer;
 
   static const sections = <OilGuideSection>[
     OilGuideSection(

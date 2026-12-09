@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/brand/brand.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../profile/domain/entities/driver_motor_profile.dart';
@@ -321,22 +322,33 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: colors.surface,
-        title: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const AiOrb(size: 32),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: Text('Tanya Rawatin AI', style: AppType.cardTitle),
-            ),
-          ],
+        title: Semantics(
+          label: Brand.assistantAvatarLabel,
+          header: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                label: Brand.assistantAvatarLabel,
+                image: true,
+                child: AiOrb(size: 32),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  Brand.assistantConsentTitle,
+                  style: AppType.cardTitle,
+                ),
+              ),
+            ],
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Pertanyaan dan konteks motor anonim akan dikirim melalui server Rawatin ke layanan AI pihak ketiga untuk dijawab berdasarkan materi perawatan motor resmi Rawatin.',
+              Brand.assistantConsentLead,
               style: TextStyle(
                 color: colors.inkSoft,
                 fontSize: 13.5,
@@ -357,7 +369,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Privasi terjaga: nama, nomor plat, dan riwayat catatan kilometer tidak pernah dikirimkan.',
+                      Brand.assistantConsentPrivacy,
                       style: TextStyle(
                         color: colors.muted,
                         fontSize: 11.5,
@@ -405,29 +417,42 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           tooltip: 'Kembali',
         ),
         titleSpacing: 0,
-        title: Row(
-          children: [
-            const AiOrb(size: 40),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Asisten Perawatan Motor',
-                    overflow: TextOverflow.ellipsis,
-                    style: AppType.cardTitle,
-                  ),
-                  Text(
-                    'Menjawab untuk: ${widget.motor?.name ?? (widget.profile == null ? 'motormu' : '${widget.profile!.brand} ${widget.profile!.model}')}',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: colors.inkSoft, fontSize: 11),
-                  ),
-                ],
+        title: Semantics(
+          label: Brand.assistantAvatarLabel,
+          header: true,
+          child: Row(
+            children: [
+              Semantics(
+                label: Brand.assistantAvatarLabel,
+                image: true,
+                child: const AiOrb(size: 40),
               ),
-            ),
-          ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      Brand.assistantName,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppType.cardTitle,
+                    ),
+                    Text(
+                      Brand.assistantDescriptor,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: colors.inkSoft, fontSize: 11),
+                    ),
+                    Text(
+                      'Menjawab untuk: ${widget.motor?.name ?? (widget.profile == null ? 'motormu' : '${widget.profile!.brand} ${widget.profile!.model}')}',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: colors.inkSoft, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           PopupMenuButton<String>(
@@ -524,10 +549,14 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AiOrb(size: 48),
+            Semantics(
+              label: Brand.assistantAvatarLabel,
+              image: true,
+              child: AiOrb(size: 48),
+            ),
             const SizedBox(height: 10),
-            const Text(
-              'Asisten AI belum dikonfigurasi.',
+            Text(
+              '${Brand.assistantDescriptor} belum dikonfigurasi.',
               style: AppType.cardTitle,
             ),
             const SizedBox(height: 6),
@@ -552,7 +581,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 8),
           child: Text(
-            'Ada yang ingin kamu tanyakan soal perawatan motor?',
+            Brand.assistantGreeting,
             style: TextStyle(
               color: colors.ink,
               fontSize: 15,
@@ -831,7 +860,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'Jawaban AI bisa keliru. Cocokkan dengan buku manual motor kamu.',
+              Brand.assistantDisclaimer,
               style: TextStyle(
                 color: colors.inkSoft,
                 fontSize: 12,
@@ -872,7 +901,8 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                       },
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        hintText: 'Tanyakan seputar perawatan motor...',
+                        hintText: Brand.assistantInputHint,
+                        semanticCounterText: Brand.assistantInputHint,
                         hintStyle: TextStyle(color: colors.inkSoft),
                         counterText: '',
                         contentPadding: const EdgeInsets.symmetric(
@@ -944,7 +974,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           ),
           const SizedBox(width: 9),
           Text(
-            'Rawatin sedang menganalisis...',
+            '${Brand.assistantName} sedang menyiapkan jawaban...',
             style: TextStyle(color: colors.muted, fontSize: 12),
           ),
         ],

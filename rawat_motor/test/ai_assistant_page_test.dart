@@ -77,8 +77,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Branding tetap di kartu intro; judul utama berada di AppBar.
-      expect(find.text('TANYA RAWATIN'), findsNothing);
-      expect(find.text('Asisten Perawatan Motor'), findsOneWidget);
+      expect(find.text('PitMate'), findsOneWidget);
+      expect(find.text('Asisten AI Rawatin'), findsOneWidget);
       expect(find.textContaining('Menjawab untuk:'), findsOneWidget);
     });
 
@@ -97,7 +97,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Ada yang ingin kamu tanyakan soal perawatan motor?'),
+        find.text(
+          'Halo, aku PitMate, asisten AI Rawatin. Tanya apa saja soal perawatan motormu.',
+        ),
         findsOneWidget,
       );
     });
@@ -207,6 +209,10 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(TextField), findsOneWidget);
       expect(find.byType(AiOrb), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('PitMate, asisten AI Rawatin'),
+        findsWidgets,
+      );
     });
   });
 
@@ -333,7 +339,10 @@ void main() {
       await tester.tap(find.text(MotorCareContent.sampleQuestions.first).last);
       await tester.pumpAndSettle();
 
-      expect(find.text('Asisten AI belum dikonfigurasi.'), findsOneWidget);
+      expect(
+        find.text('Asisten AI Rawatin belum dikonfigurasi.'),
+        findsOneWidget,
+      );
       expect(find.byTooltip('Kirim pertanyaan'), findsNothing);
     });
   });

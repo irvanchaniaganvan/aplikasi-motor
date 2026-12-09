@@ -1,3 +1,4 @@
+import '../../../../core/brand/brand.dart';
 import 'oil_guide_content.dart';
 
 /// Satu bagian referensi perawatan motor umum untuk asisten AI.
@@ -21,8 +22,7 @@ class MotorCareSection {
 /// JASO, kapasitas oli, dan torsi baut hanya boleh berasal dari katalog
 /// terverifikasi atau buku manual pengguna.
 abstract final class MotorCareContent {
-  static const disclaimer =
-      'Jawaban AI bisa keliru. Cocokkan dengan buku manual motor kamu.';
+  static const disclaimer = Brand.assistantDisclaimer;
 
   static const generalGuidanceNote =
       'Jawaban umum ini bukan spesifikasi resmi modelmu. Selalu cocokkan dengan buku manual.';

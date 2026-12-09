@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/brand/brand.dart';
 import '../../../../core/theme/app_theme.dart';
 import './ai_orb.dart';
 import '../widgets/common_widgets.dart';
@@ -55,7 +56,10 @@ class AiAssistantCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    const Text('Tanya Rawatin', style: AppType.cardTitle),
+                    Text(
+                      'Tanya ${Brand.assistantName}',
+                      style: AppType.cardTitle,
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       'Tanya seputar oli, rem, ban, CVT, aki, dan perawatan motor umum.',

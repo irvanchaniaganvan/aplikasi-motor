@@ -1,4 +1,5 @@
 import '../../domain/services/ai_service.dart';
+import '../../../../core/brand/brand.dart';
 
 /// Implementasi dummy AI untuk pengembangan lokal dan pengujian otomatis.
 ///
@@ -89,7 +90,7 @@ class FakeAiService implements AiService {
     final normalized = _normalize(query);
     if (_greetings.contains(normalized)) {
       return const AiOilResponse(
-        answer: 'Halo! Aku Asisten Perawatan Motor Rawatin. Aku bisa bantu soal oli, rem, ban, CVT, aki, dan perawatan motor lain. Mau mulai dari topik apa?',
+        answer: Brand.assistantGreeting,
         refused: false,
       );
     }
