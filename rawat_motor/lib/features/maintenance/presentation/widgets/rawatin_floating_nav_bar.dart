@@ -72,7 +72,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
               return Stack(
                 children: [
                   AnimatedPositioned(
-                    duration: const Duration(milliseconds: 380),
+                    duration: const Duration(milliseconds: 420),
                     curve: Curves.easeInOutCubic,
                     left: pillLeft,
                     top: 5,
@@ -114,13 +114,11 @@ class RawatinFloatingNavBar extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(30),
             onTap: () => onSelect(section),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 260),
-                reverseDuration: const Duration(milliseconds: 220),
+                duration: const Duration(milliseconds: 240),
+                reverseDuration: const Duration(milliseconds: 200),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInOutCubic,
                 transitionBuilder: (child, animation) => FadeTransition(
@@ -138,7 +136,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
                         key: const ValueKey('active'),
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _icon(section, Colors.white, size: 22),
+                          _icon(section, _inactive),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -183,9 +181,9 @@ class RawatinFloatingNavBar extends StatelessWidget {
     );
   }
 
-  Widget _icon(AppSection section, Color color, {double size = 27}) => SizedBox(
-    width: size,
-    height: size,
+  Widget _icon(AppSection section, Color color) => SizedBox(
+    width: 27,
+    height: 27,
     child: CustomPaint(
       painter: _NavIconPainter(section: section, color: color, accent: _orange),
     ),
