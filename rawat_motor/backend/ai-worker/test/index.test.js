@@ -194,7 +194,10 @@ test('permintaan valid memanggil Gemini dan mengembalikan answer', async () => {
   assert.equal(capturedInit.headers['x-goog-api-key'], 'test-gemini-key');
 
   const providerBody = JSON.parse(capturedInit.body);
-  assert.match(providerBody.system_instruction.parts[0].text, /Asisten Rawatin/);
+  assert.match(providerBody.system_instruction.parts[0].text, /PitMate/);
+  assert.match(providerBody.system_instruction.parts[0].text, /asisten AI di Rawatin/);
+  assert.match(providerBody.system_instruction.parts[0].text, /jangan pernah mengaku sebagai manusia, mekanik/);
+  assert.match(providerBody.system_instruction.parts[0].text, /jangan menyebut nama model atau penyedia tertentu/);
   assert.match(
     providerBody.system_instruction.parts[0].text,
     /Boleh menyebut dan membandingkan merek/,
@@ -221,7 +224,7 @@ test('permintaan valid memanggil Gemini dan mengembalikan answer', async () => {
   );
   assert.match(
     providerBody.system_instruction.parts[0].text,
-    /jujur bahwa kamu Asisten Rawatin yang menggunakan Gemini/,
+    /Aku PitMate, asisten AI di Rawatin\. Aku membantu menjawab soal perawatan motor berdasarkan panduan di aplikasi, dan aku bisa keliru\./,
   );
   assert.match(
     providerBody.system_instruction.parts[0].text,
