@@ -7,7 +7,7 @@ import 'package:rawatin/features/maintenance/domain/services/ai_service.dart';
 import 'package:rawatin/features/maintenance/presentation/content/motor_care_content.dart';
 import 'package:rawatin/features/maintenance/presentation/pages/ai_assistant_page.dart';
 import 'package:rawatin/features/maintenance/domain/entities/oil_specification.dart';
-import 'package:rawatin/features/maintenance/presentation/widgets/assistant_avatar.dart';
+import 'package:rawatin/core/widgets/neural_bloom_logo.dart';
 
 class _FakeConsentStorage implements AiConsentStorage {
   _FakeConsentStorage({this.hasConsentValue = true});
@@ -206,7 +206,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byType(TextField), findsOneWidget);
-      expect(find.byType(AssistantAvatar), findsOneWidget);
+      expect(find.byType(NeuralBloomLogo), findsOneWidget);
     });
   });
 

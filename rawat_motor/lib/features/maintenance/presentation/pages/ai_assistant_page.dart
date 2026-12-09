@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/neural_bloom_logo.dart';
 import '../../../profile/domain/entities/driver_motor_profile.dart';
 import '../../../profile/domain/entities/motor_model_catalog.dart';
 import '../../data/services/ai_consent_storage.dart';
@@ -12,7 +13,6 @@ import '../../domain/entities/maintenance_motor_catalog.dart';
 import '../../domain/entities/oil_specification.dart';
 import '../../domain/services/ai_service.dart';
 import '../content/motor_care_content.dart';
-import '../widgets/assistant_avatar.dart';
 
 /// Halaman asisten perawatan motor dengan chat AI.
 class AiAssistantPage extends StatefulWidget {
@@ -324,7 +324,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         title: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AssistantAvatar(size: 32),
+            const NeuralBloomLogo(size: 32),
             const SizedBox(width: 10),
             const Expanded(
               child: Text('Tanya Rawatin AI', style: AppType.cardTitle),
@@ -407,7 +407,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         titleSpacing: 0,
         title: Row(
           children: [
-            const AssistantAvatar(size: 40),
+            const NeuralBloomLogo(size: 40),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -524,7 +524,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AssistantAvatar(size: 48),
+            const NeuralBloomLogo(size: 48),
             const SizedBox(height: 10),
             const Text(
               'Asisten AI belum dikonfigurasi.',
