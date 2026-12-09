@@ -50,22 +50,9 @@ class RawatinFloatingNavBar extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final slotWidth = constraints.maxWidth / AppSection.values.length;
-              final labelPainter = TextPainter(
-                text: TextSpan(
-                  text: selected.label,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: bodyFontFamily,
-                  ),
-                ),
-                textDirection: Directionality.of(context),
-                maxLines: 1,
-              )..layout(maxWidth: slotWidth);
-              final pillWidth = math.min(
-                slotWidth - 4,
-                labelPainter.width + 12,
-              );
+              // Keep the indicator the same capsule width for every item;
+              // sizing it to each label made it look circular on short labels.
+              final pillWidth = slotWidth - 6;
               final pillLeft =
                   slotWidth * selected.index + (slotWidth - pillWidth) / 2;
 
@@ -75,8 +62,8 @@ class RawatinFloatingNavBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 420),
                     curve: Curves.easeInOutCubic,
                     left: pillLeft,
-                    top: 5,
-                    bottom: 5,
+                    top: 4,
+                    bottom: 4,
                     width: pillWidth,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
