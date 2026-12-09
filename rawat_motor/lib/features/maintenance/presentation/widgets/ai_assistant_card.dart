@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import './ai_orb.dart';
+import './assistant_avatar.dart';
 import '../widgets/common_widgets.dart';
 
 /// Kartu promosi asisten AI di Beranda.
@@ -29,7 +29,7 @@ class AiAssistantCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const AiOrb(size: 48),
+              const AssistantAvatar(size: 48),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

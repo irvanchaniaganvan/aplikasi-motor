@@ -407,7 +407,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         titleSpacing: 0,
         title: Row(
           children: [
-            const AssistantAvatar(size: 34),
+            const AssistantAvatar(size: 40),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
