@@ -25,29 +25,31 @@ class RawatinFloatingNavBar extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     top: false,
     minimum: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-    child: Container(
-      height: 68,
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: _background,
-        borderRadius: BorderRadius.circular(36),
-        border: Border.all(color: _border),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x26000000),
-            blurRadius: 16,
-            offset: Offset(0, 5),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 430),
+        child: Container(
+          height: 68,
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: _background,
+            borderRadius: BorderRadius.circular(36),
+            border: Border.all(color: _border),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x26000000),
+                blurRadius: 16,
+                offset: Offset(0, 5),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          for (final section in AppSection.values)
-            Expanded(
-              flex: section == selected ? 15 : 10,
-              child: _item(context, section),
-            ),
-        ],
+          child: Row(
+            children: [
+              for (final section in AppSection.values)
+                Expanded(child: _item(context, section)),
+            ],
+          ),
+        ),
       ),
     ),
   );
@@ -61,28 +63,39 @@ class RawatinFloatingNavBar extends StatelessWidget {
       child: Tooltip(
         message: section.label,
         child: Material(
-          color: active ? _orange : Colors.transparent,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(30),
           child: InkWell(
             borderRadius: BorderRadius.circular(30),
             onTap: () => onSelect(section),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 230),
+              duration: const Duration(milliseconds: 260),
               curve: Curves.easeOutCubic,
-              padding: EdgeInsets.symmetric(
-                horizontal: active ? 9 : 2,
-                vertical: 3,
+              decoration: BoxDecoration(
+                color: active ? _orange : Colors.transparent,
+                borderRadius: BorderRadius.circular(30),
               ),
-              child: active
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _icon(section, Colors.white),
-                        const SizedBox(width: 7),
-                        Flexible(
-                          child: AnimatedOpacity(
-                            opacity: 1,
-                            duration: const Duration(milliseconds: 180),
+              padding: EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                reverseDuration: const Duration(milliseconds: 150),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: .94, end: 1).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: active
+                    ? Row(
+                        key: const ValueKey('active'),
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _icon(section, Colors.white),
+                          const SizedBox(width: 7),
+                          Flexible(
                             child: Text(
                               section.label,
                               maxLines: 1,
@@ -95,28 +108,29 @@ class RawatinFloatingNavBar extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _icon(section, _inactive),
-                        const SizedBox(height: 1),
-                        Text(
-                          section.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: _inactive,
-                            fontSize: 10,
-                            height: 1.1,
-                            fontFamily: bodyFontFamily,
+                        ],
+                      )
+                    : Column(
+                        key: const ValueKey('inactive'),
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _icon(section, _inactive),
+                          const SizedBox(height: 1),
+                          Text(
+                            section.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _inactive,
+                              fontSize: 10,
+                              height: 1.1,
+                              fontFamily: bodyFontFamily,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+              ),
             ),
           ),
         ),
