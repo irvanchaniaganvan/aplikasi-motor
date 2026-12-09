@@ -22,13 +22,17 @@ class RawatinFloatingNavBar extends StatelessWidget {
   static const _orange = Color(0xFFFF5A1F);
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    minimum: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 430),
+  Widget build(BuildContext context) {
+    final availableWidth = MediaQuery.sizeOf(context).width - 24;
+    final barWidth = math.min(430.0, availableWidth);
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1,
         child: Container(
+          width: barWidth,
           height: 68,
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
@@ -51,8 +55,8 @@ class RawatinFloatingNavBar extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _item(BuildContext context, AppSection section) {
     final active = section == selected;
