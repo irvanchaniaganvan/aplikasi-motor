@@ -47,11 +47,53 @@ class RawatinFloatingNavBar extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
-            children: [
-              for (final section in AppSection.values)
-                Expanded(child: _item(context, section)),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final slotWidth = constraints.maxWidth / AppSection.values.length;
+              final labelPainter = TextPainter(
+                text: TextSpan(
+                  text: selected.label,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: bodyFontFamily,
+                  ),
+                ),
+                textDirection: Directionality.of(context),
+                maxLines: 1,
+              )..layout(maxWidth: slotWidth);
+              final pillWidth = math.min(
+                slotWidth - 4,
+                labelPainter.width + 22 + 4 + 10,
+              );
+              final pillLeft =
+                  slotWidth * selected.index + (slotWidth - pillWidth) / 2;
+
+              return Stack(
+                children: [
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 380),
+                    curve: Curves.easeInOutCubic,
+                    left: pillLeft,
+                    top: 5,
+                    bottom: 5,
+                    width: pillWidth,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: _orange,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (final section in AppSection.values)
+                        Expanded(child: _item(context, section)),
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -75,20 +117,19 @@ class RawatinFloatingNavBar extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 260),
               curve: Curves.easeOutCubic,
-              decoration: BoxDecoration(
-                color: active ? _orange : Colors.transparent,
-                borderRadius: BorderRadius.circular(30),
-              ),
-              padding: EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                reverseDuration: const Duration(milliseconds: 150),
+                duration: const Duration(milliseconds: 260),
+                reverseDuration: const Duration(milliseconds: 220),
                 switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
+                switchOutCurve: Curves.easeInOutCubic,
                 transitionBuilder: (child, animation) => FadeTransition(
                   opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: .94, end: 1).animate(animation),
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, .08),
+                      end: Offset.zero,
+                    ).animate(animation),
                     child: child,
                   ),
                 ),
@@ -97,8 +138,8 @@ class RawatinFloatingNavBar extends StatelessWidget {
                         key: const ValueKey('active'),
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _icon(section, Colors.white),
-                          const SizedBox(width: 7),
+                          _icon(section, Colors.white, size: 22),
+                          const SizedBox(width: 4),
                           Flexible(
                             child: Text(
                               section.label,
@@ -106,7 +147,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 13,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 fontFamily: bodyFontFamily,
                               ),
@@ -142,9 +183,9 @@ class RawatinFloatingNavBar extends StatelessWidget {
     );
   }
 
-  Widget _icon(AppSection section, Color color) => SizedBox(
-    width: 27,
-    height: 27,
+  Widget _icon(AppSection section, Color color, {double size = 27}) => SizedBox(
+    width: size,
+    height: size,
     child: CustomPaint(
       painter: _NavIconPainter(section: section, color: color, accent: _orange),
     ),
