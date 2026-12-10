@@ -52,7 +52,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
               final slotWidth = constraints.maxWidth / AppSection.values.length;
               // Keep the indicator the same capsule width for every item;
               // sizing it to each label made it look circular on short labels.
-              final pillWidth = slotWidth - 6;
+              final pillWidth = slotWidth - 12;
               final pillLeft =
                   slotWidth * selected.index + (slotWidth - pillWidth) / 2;
 
@@ -62,20 +62,27 @@ class RawatinFloatingNavBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 420),
                     curve: Curves.easeInOutCubic,
                     left: pillLeft,
-                    top: 4,
-                    bottom: 4,
+                    top: 6,
+                    bottom: 6,
                     width: pillWidth,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: _orange,
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x33FF5A1F),
+                            blurRadius: 6,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   Row(
                     children: [
                       for (final section in AppSection.values)
-                        Expanded(child: _item(context, section)),
+                        Expanded(child: _item(section)),
                     ],
                   ),
                 ],
@@ -87,55 +94,138 @@ class RawatinFloatingNavBar extends StatelessWidget {
     );
   }
 
-  Widget _item(BuildContext context, AppSection section) {
+  Widget _item(AppSection section) {
     final active = section == selected;
     return Semantics(
       button: true,
       selected: active,
       label: section.label,
-      child: Tooltip(
-        message: section.label,
-        child: Material(
-          color: Colors.transparent,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(30),
+        child: InkWell(
           borderRadius: BorderRadius.circular(30),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(30),
-            onTap: () => onSelect(section),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _icon(section, _inactive),
-                  const SizedBox(height: 1),
-                  Text(
+          splashColor: const Color(0x26FFFFFF),
+          highlightColor: Colors.transparent,
+          onTap: () => onSelect(section),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _AnimatedNavIcon(section: section, active: active),
+                const SizedBox(height: 1),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 420),
+                  curve: Curves.easeInOutCubic,
+                  style: TextStyle(
+                    color: active ? Colors.white : _inactive,
+                    fontSize: 10,
+                    height: 1.1,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: bodyFontFamily,
+                  ),
+                  child: Text(
                     section.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: _inactive,
-                      fontSize: 10,
-                      height: 1.1,
-                      fontFamily: bodyFontFamily,
-                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _icon(AppSection section, Color color) => SizedBox(
-    width: 27,
-    height: 27,
-    child: CustomPaint(
-      painter: _NavIconPainter(section: section, color: color, accent: _orange),
-    ),
+/// Ikon nav dengan bentuk dan ukuran yang selalu sama.
+///
+/// Hanya warnanya yang bertransisi mengikuti pill aktif: di atas latar
+/// hitam aksennya oranye, di atas pill oranye aksennya gelap supaya tidak
+/// menyatu dengan background.
+class _AnimatedNavIcon extends StatefulWidget {
+  const _AnimatedNavIcon({required this.section, required this.active});
+
+  final AppSection section;
+  final bool active;
+
+  @override
+  State<_AnimatedNavIcon> createState() => _AnimatedNavIconState();
+}
+
+class _AnimatedNavIconState extends State<_AnimatedNavIcon>
+    with SingleTickerProviderStateMixin {
+  static const _inactiveBase = Color(0xFF9CA3AF);
+  static const _activeBase = Color(0xFFFFFFFF);
+  static const _inactiveAccent = Color(0xFFFF5A1F);
+  static const _activeAccent = Color(0xFF1B1D22);
+  static const _inactiveHole = Color(0xFF1B1D22);
+  static const _activeHole = Color(0xFFFF5A1F);
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
   );
+
+  late Color _fromBase;
+  late Color _toBase;
+  late Color _fromAccent;
+  late Color _toAccent;
+  late Color _fromHole;
+  late Color _toHole;
+
+  double get _t => Curves.easeInOutCubic.transform(_controller.value);
+
+  Color _current(Color from, Color to) => Color.lerp(from, to, _t)!;
+
+  @override
+  void initState() {
+    super.initState();
+    _fromBase = _toBase = widget.active ? _activeBase : _inactiveBase;
+    _fromAccent = _toAccent = widget.active ? _activeAccent : _inactiveAccent;
+    _fromHole = _toHole = widget.active ? _activeHole : _inactiveHole;
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedNavIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active == widget.active) return;
+    _fromBase = _current(_fromBase, _toBase);
+    _toBase = widget.active ? _activeBase : _inactiveBase;
+    _fromAccent = _current(_fromAccent, _toAccent);
+    _toAccent = widget.active ? _activeAccent : _inactiveAccent;
+    _fromHole = _current(_fromHole, _toHole);
+    _toHole = widget.active ? _activeHole : _inactiveHole;
+    _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => SizedBox(
+        width: 27,
+        height: 27,
+        child: CustomPaint(
+          painter: _NavIconPainter(
+            section: widget.section,
+            color: _current(_fromBase, _toBase),
+            accent: _current(_fromAccent, _toAccent),
+            hole: _current(_fromHole, _toHole),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _NavIconPainter extends CustomPainter {
@@ -143,11 +233,13 @@ class _NavIconPainter extends CustomPainter {
     required this.section,
     required this.color,
     required this.accent,
+    required this.hole,
   });
 
   final AppSection section;
   final Color color;
   final Color accent;
+  final Color hole;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -248,7 +340,7 @@ class _NavIconPainter extends CustomPainter {
     fill.color = accent;
     canvas.drawCircle(const Offset(7, 25), 3, fill);
     canvas.drawCircle(const Offset(26, 8), 3, fill);
-    fill.color = const Color(0xFF1B1D22);
+    fill.color = hole;
     canvas.drawCircle(const Offset(7, 25), 1.2, fill);
     canvas.drawCircle(const Offset(26, 8), 1.2, fill);
   }
@@ -257,5 +349,6 @@ class _NavIconPainter extends CustomPainter {
   bool shouldRepaint(covariant _NavIconPainter oldDelegate) =>
       oldDelegate.section != section ||
       oldDelegate.color != color ||
-      oldDelegate.accent != accent;
+      oldDelegate.accent != accent ||
+      oldDelegate.hole != hole;
 }
