@@ -27,14 +27,14 @@ class RawatinFloatingNavBar extends StatelessWidget {
     final barWidth = math.min(400.0, availableWidth);
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 16),
       child: Align(
         alignment: Alignment.bottomCenter,
         heightFactor: 1,
         child: Container(
           width: barWidth,
-          height: 64,
-          padding: const EdgeInsets.all(4),
+          height: 68,
+          padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
             color: _background,
             borderRadius: BorderRadius.circular(36),
@@ -62,8 +62,8 @@ class RawatinFloatingNavBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 420),
                     curve: Curves.easeInOutCubic,
                     left: pillLeft,
-                    top: 7,
-                    bottom: 7,
+                    top: 8,
+                    bottom: 8,
                     width: pillWidth,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
