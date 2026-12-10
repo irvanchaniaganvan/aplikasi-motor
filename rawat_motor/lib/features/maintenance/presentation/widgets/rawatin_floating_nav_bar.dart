@@ -24,7 +24,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final availableWidth = MediaQuery.sizeOf(context).width - 24;
-    final barWidth = math.min(430.0, availableWidth);
+    final barWidth = math.min(400.0, availableWidth);
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -33,8 +33,8 @@ class RawatinFloatingNavBar extends StatelessWidget {
         heightFactor: 1,
         child: Container(
           width: barWidth,
-          height: 68,
-          padding: const EdgeInsets.all(5),
+          height: 64,
+          padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: _background,
             borderRadius: BorderRadius.circular(36),
@@ -52,7 +52,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
               final slotWidth = constraints.maxWidth / AppSection.values.length;
               // Keep the indicator the same capsule width for every item;
               // sizing it to each label made it look circular on short labels.
-              final pillWidth = slotWidth - 12;
+              final pillWidth = math.min(slotWidth - 16, 72.0);
               final pillLeft =
                   slotWidth * selected.index + (slotWidth - pillWidth) / 2;
 
@@ -62,8 +62,8 @@ class RawatinFloatingNavBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 420),
                     curve: Curves.easeInOutCubic,
                     left: pillLeft,
-                    top: 6,
-                    bottom: 6,
+                    top: 7,
+                    bottom: 7,
                     width: pillWidth,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -213,8 +213,8 @@ class _AnimatedNavIconState extends State<_AnimatedNavIcon>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) => SizedBox(
-        width: 27,
-        height: 27,
+        width: 24,
+        height: 24,
         child: CustomPaint(
           painter: _NavIconPainter(
             section: widget.section,
