@@ -50,9 +50,35 @@ class RawatinFloatingNavBar extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final slotWidth = constraints.maxWidth / AppSection.values.length;
-              // Keep the indicator the same capsule width for every item;
-              // sizing it to each label made it look circular on short labels.
-              final pillWidth = math.min(slotWidth - 16, 72.0);
+              // Font aktif sedikit lebih kecil di layar sempit supaya label
+              // panjang seperti "Perawatan" tidak terhimpit kapsul.
+              final activeFontSize = slotWidth < 82 ? 10.0 : 11.0;
+              final activeLabelStyle = TextStyle(
+                fontSize: activeFontSize,
+                fontWeight: FontWeight.w700,
+                fontFamily: bodyFontFamily,
+              );
+              final labelPainter = TextPainter(
+                text: TextSpan(text: selected.label, style: activeLabelStyle),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+                maxLines: 1,
+              )..layout(maxWidth: slotWidth * 1.5);
+              // Lebar kapsul mengikuti isi aktif: ikon + jarak + label +
+              // padding lega. Dibatasi ruang slot terdekat ke tepi bar
+              // (plus 4 dp ke area padding) agar tidak keluar bar.
+              final desiredPillWidth = 24 + 6 + labelPainter.width + 32;
+              final edgeRoom = math.min(
+                selected.index * slotWidth,
+                (AppSection.values.length - 1 - selected.index) * slotWidth,
+              );
+              final maxPillWidth = math.min(
+                slotWidth + 20,
+                slotWidth + edgeRoom * 2 + 8,
+              );
+              final pillWidth = desiredPillWidth
+                  .clamp(76.0, math.max(76.0, maxPillWidth))
+                  .toDouble();
               final pillLeft =
                   slotWidth * selected.index + (slotWidth - pillWidth) / 2;
 
@@ -82,7 +108,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
                   Row(
                     children: [
                       for (final section in AppSection.values)
-                        Expanded(child: _item(section)),
+                        Expanded(child: _item(section, activeFontSize)),
                     ],
                   ),
                 ],
@@ -94,7 +120,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
     );
   }
 
-  Widget _item(AppSection section) {
+  Widget _item(AppSection section, double activeFontSize) {
     final active = section == selected;
     return Semantics(
       button: true,
@@ -110,29 +136,63 @@ class RawatinFloatingNavBar extends StatelessWidget {
           onTap: () => onSelect(section),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _AnimatedNavIcon(section: section, active: active),
-                const SizedBox(height: 1),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 420),
-                  curve: Curves.easeInOutCubic,
-                  style: TextStyle(
-                    color: active ? Colors.white : _inactive,
-                    fontSize: 10,
-                    height: 1.1,
-                    fontWeight: FontWeight.w500,
-                    fontFamily: bodyFontFamily,
-                  ),
-                  child: Text(
-                    section.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              reverseDuration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeInOutCubic,
+              switchOutCurve: Curves.easeInOutCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: .97, end: 1).animate(animation),
+                  child: child,
                 ),
-              ],
+              ),
+              child: active
+                  ? Row(
+                      key: const ValueKey('active'),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _AnimatedNavIcon(section: section, active: true),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            section.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: activeFontSize,
+                              height: 1.1,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: bodyFontFamily,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      key: const ValueKey('inactive'),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _AnimatedNavIcon(section: section, active: false),
+                        const SizedBox(height: 1),
+                        Text(
+                          section.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: _inactive,
+                            fontSize: 10,
+                            height: 1.1,
+                            fontWeight: FontWeight.w500,
+                            fontFamily: bodyFontFamily,
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ),
@@ -144,8 +204,9 @@ class RawatinFloatingNavBar extends StatelessWidget {
 /// Ikon nav dengan bentuk dan ukuran yang selalu sama.
 ///
 /// Hanya warnanya yang bertransisi mengikuti pill aktif: di atas latar
-/// hitam aksennya oranye, di atas pill oranye aksennya gelap supaya tidak
-/// menyatu dengan background.
+/// hitam ikonnya abu-abu dengan aksen oranye, di atas pill oranye ikonnya
+/// putih solid sepenuhnya supaya tidak ada aksen yang melebur dengan
+/// background kapsul.
 class _AnimatedNavIcon extends StatefulWidget {
   const _AnimatedNavIcon({required this.section, required this.active});
 
@@ -161,7 +222,7 @@ class _AnimatedNavIconState extends State<_AnimatedNavIcon>
   static const _inactiveBase = Color(0xFF9CA3AF);
   static const _activeBase = Color(0xFFFFFFFF);
   static const _inactiveAccent = Color(0xFFFF5A1F);
-  static const _activeAccent = Color(0xFF1B1D22);
+  static const _activeAccent = Color(0xFFFFFFFF);
   static const _inactiveHole = Color(0xFF1B1D22);
   static const _activeHole = Color(0xFFFF5A1F);
 
@@ -300,49 +361,51 @@ class _NavIconPainter extends CustomPainter {
   }
 
   void _history(Canvas canvas, Paint base, Paint fill) {
+    // Dial simetris terhadap sumbu vertikal (pusat 16,16): busur putus di
+    // kiri bawah, 7 titik penanda sejajar dari kiri bawah mengelilingi
+    // atas ke kanan bawah, jarum aksen ke kanan atas.
     base.color = color;
     final arc = Path()
       ..addArc(
-        const Rect.fromLTWH(4, 3, 24, 24),
-        math.pi * .12,
-        math.pi * 1.76,
+        const Rect.fromLTWH(4, 4, 24, 24),
+        math.pi * .95,
+        math.pi * 1.65,
       );
     canvas.drawPath(arc, base);
     for (var i = 0; i < 7; i++) {
-      final angle = math.pi * .18 + i * math.pi * .23;
-      final center = Offset(
-        16 + math.cos(angle) * 9.2,
-        15 + math.sin(angle) * 9.2,
-      );
+      final angle = math.pi * (.9 + i * .2);
+      final center = Offset(16 + math.cos(angle) * 9, 16 + math.sin(angle) * 9);
       fill.color = color;
       canvas.drawCircle(center, 0.8, fill);
     }
     base.color = accent;
-    canvas.drawLine(const Offset(16, 15), const Offset(23, 9), base);
+    canvas.drawLine(const Offset(16, 16), const Offset(21, 11), base);
     fill.color = accent;
-    canvas.drawCircle(const Offset(16, 15), 1.7, fill);
+    canvas.drawCircle(const Offset(16, 16), 1.7, fill);
     base.color = color;
-    canvas.drawCircle(const Offset(16, 26), 4, base);
-    canvas.drawLine(const Offset(16, 26), const Offset(16, 23.8), base);
-    canvas.drawLine(const Offset(16, 26), const Offset(17.6, 27), base);
+    canvas.drawCircle(const Offset(16, 25), 3.6, base);
+    canvas.drawLine(const Offset(16, 25), const Offset(16, 22.9), base);
+    canvas.drawLine(const Offset(16, 25), const Offset(17.5, 25.9), base);
   }
 
   void _trip(Canvas canvas, Paint base, Paint fill) {
+    // Jalur S simetris rotasi 180 derajat terhadap pusat (16,16): node
+    // awal di kiri bawah dan node akhir di kanan atas sama jauhnya.
     base.color = color;
     final path = Path()
-      ..moveTo(8, 25)
-      ..lineTo(21, 25)
-      ..cubicTo(27, 25, 27, 18, 21, 16)
-      ..lineTo(11, 16)
-      ..cubicTo(5, 16, 5, 8, 11, 8)
+      ..moveTo(8, 24)
+      ..lineTo(20, 24)
+      ..cubicTo(26, 24, 26, 16, 20, 16)
+      ..lineTo(12, 16)
+      ..cubicTo(6, 16, 6, 8, 12, 8)
       ..lineTo(24, 8);
     canvas.drawPath(path, base);
     fill.color = accent;
-    canvas.drawCircle(const Offset(7, 25), 3, fill);
-    canvas.drawCircle(const Offset(26, 8), 3, fill);
+    canvas.drawCircle(const Offset(8, 24), 3, fill);
+    canvas.drawCircle(const Offset(24, 8), 3, fill);
     fill.color = hole;
-    canvas.drawCircle(const Offset(7, 25), 1.2, fill);
-    canvas.drawCircle(const Offset(26, 8), 1.2, fill);
+    canvas.drawCircle(const Offset(8, 24), 1.2, fill);
+    canvas.drawCircle(const Offset(24, 8), 1.2, fill);
   }
 
   @override
