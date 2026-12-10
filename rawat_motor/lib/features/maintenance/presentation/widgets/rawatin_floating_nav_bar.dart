@@ -23,18 +23,18 @@ class RawatinFloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final availableWidth = MediaQuery.sizeOf(context).width - 24;
+    final availableWidth = MediaQuery.sizeOf(context).width - 32;
     final barWidth = math.min(400.0, availableWidth);
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Align(
         alignment: Alignment.bottomCenter,
         heightFactor: 1,
         child: Container(
           width: barWidth,
-          height: 68,
-          padding: const EdgeInsets.all(5),
+          height: 62,
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           decoration: BoxDecoration(
             color: _background,
             borderRadius: BorderRadius.circular(36),
@@ -50,12 +50,9 @@ class RawatinFloatingNavBar extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final slotWidth = constraints.maxWidth / AppSection.values.length;
-              // Font aktif sedikit lebih kecil di layar sempit supaya label
-              // panjang seperti "Perawatan" tidak terhimpit kapsul.
-              final activeFontSize = slotWidth < 82 ? 10.0 : 11.0;
               final activeLabelStyle = TextStyle(
-                fontSize: activeFontSize,
-                fontWeight: FontWeight.w700,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
                 fontFamily: bodyFontFamily,
               );
               final labelPainter = TextPainter(
@@ -67,7 +64,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
               // Lebar kapsul mengikuti isi aktif: ikon + jarak + label +
               // padding lega. Dibatasi ruang slot terdekat ke tepi bar
               // (plus 4 dp ke area padding) agar tidak keluar bar.
-              final desiredPillWidth = 24 + 6 + labelPainter.width + 32;
+              final desiredPillWidth = 20 + 6 + labelPainter.width + 32;
               final edgeRoom = math.min(
                 selected.index * slotWidth,
                 (AppSection.values.length - 1 - selected.index) * slotWidth,
@@ -88,8 +85,8 @@ class RawatinFloatingNavBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 420),
                     curve: Curves.easeInOutCubic,
                     left: pillLeft,
-                    top: 8,
-                    bottom: 8,
+                    top: 6,
+                    bottom: 6,
                     width: pillWidth,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -108,7 +105,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
                   Row(
                     children: [
                       for (final section in AppSection.values)
-                        Expanded(child: _item(section, activeFontSize)),
+                        Expanded(child: _item(section)),
                     ],
                   ),
                 ],
@@ -120,7 +117,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
     );
   }
 
-  Widget _item(AppSection section, double activeFontSize) {
+  Widget _item(AppSection section) {
     final active = section == selected;
     return Semantics(
       button: true,
@@ -160,11 +157,11 @@ class RawatinFloatingNavBar extends StatelessWidget {
                             section.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
-                              fontSize: activeFontSize,
+                              fontSize: 10.5,
                               height: 1.1,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               fontFamily: bodyFontFamily,
                             ),
                           ),
@@ -177,7 +174,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _AnimatedNavIcon(section: section, active: false),
-                        const SizedBox(height: 1),
+                        const SizedBox(height: 3),
                         Text(
                           section.label,
                           maxLines: 1,
@@ -185,7 +182,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: _inactive,
-                            fontSize: 10,
+                            fontSize: 10.5,
                             height: 1.1,
                             fontWeight: FontWeight.w500,
                             fontFamily: bodyFontFamily,
@@ -274,8 +271,8 @@ class _AnimatedNavIconState extends State<_AnimatedNavIcon>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) => SizedBox(
-        width: 24,
-        height: 24,
+        width: 20,
+        height: 20,
         child: CustomPaint(
           painter: _NavIconPainter(
             section: widget.section,
