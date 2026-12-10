@@ -70,6 +70,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
                   slotWidth * selected.index + (slotWidth - pillWidth) / 2;
 
               return Stack(
+                fit: StackFit.expand,
                 children: [
                   AnimatedPositioned(
                     duration: const Duration(milliseconds: 420),
