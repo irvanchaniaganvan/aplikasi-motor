@@ -61,10 +61,8 @@ class RawatinFloatingNavBar extends StatelessWidget {
                 textScaler: MediaQuery.textScalerOf(context),
                 maxLines: 1,
               )..layout(maxWidth: slotWidth * 1.5);
-              // Keep each active pill centered in its navigation slot. A
-              // label-sized pill that extends into the next slot looks
-              // crowded, especially for the last item near the bar edge.
-              final desiredPillWidth = 20 + 4 + labelPainter.width + 20;
+              // The pill is centered in its slot; item layout stays fixed.
+              final desiredPillWidth = labelPainter.width + 20;
               final pillWidth = desiredPillWidth
                   .clamp(60.0, math.max(60.0, slotWidth - 8))
                   .toDouble();
@@ -125,63 +123,30 @@ class RawatinFloatingNavBar extends StatelessWidget {
           onTap: () => onSelect(section),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
-              reverseDuration: const Duration(milliseconds: 220),
-              switchInCurve: Curves.easeInOutCubic,
-              switchOutCurve: Curves.easeInOutCubic,
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: ScaleTransition(
-                  scale: Tween<double>(begin: .97, end: 1).animate(animation),
-                  child: child,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _AnimatedNavIcon(section: section, active: active),
+                const SizedBox(height: 3),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeInOut,
+                  style: TextStyle(
+                    color: active ? Colors.white : _inactive,
+                    fontSize: 10.5,
+                    height: 1.1,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                    fontFamily: bodyFontFamily,
+                  ),
+                  child: Text(
+                    section.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-              ),
-              child: active
-                  ? Row(
-                      key: const ValueKey('active'),
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _AnimatedNavIcon(section: section, active: true),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            section.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10.5,
-                              height: 1.1,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: bodyFontFamily,
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      key: const ValueKey('inactive'),
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _AnimatedNavIcon(section: section, active: false),
-                        const SizedBox(height: 3),
-                        Text(
-                          section.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: _inactive,
-                            fontSize: 10.5,
-                            height: 1.1,
-                            fontWeight: FontWeight.w500,
-                            fontFamily: bodyFontFamily,
-                          ),
-                        ),
-                      ],
-                    ),
+              ],
             ),
           ),
         ),
