@@ -61,20 +61,12 @@ class RawatinFloatingNavBar extends StatelessWidget {
                 textScaler: MediaQuery.textScalerOf(context),
                 maxLines: 1,
               )..layout(maxWidth: slotWidth * 1.5);
-              // Lebar kapsul mengikuti isi aktif: ikon + jarak + label +
-              // padding lega. Dibatasi ruang slot terdekat ke tepi bar
-              // (plus 4 dp ke area padding) agar tidak keluar bar.
-              final desiredPillWidth = 20 + 6 + labelPainter.width + 32;
-              final edgeRoom = math.min(
-                selected.index * slotWidth,
-                (AppSection.values.length - 1 - selected.index) * slotWidth,
-              );
-              final maxPillWidth = math.min(
-                slotWidth + 20,
-                slotWidth + edgeRoom * 2 + 8,
-              );
+              // Keep each active pill centered in its navigation slot. A
+              // label-sized pill that extends into the next slot looks
+              // crowded, especially for the last item near the bar edge.
+              final desiredPillWidth = 20 + 4 + labelPainter.width + 20;
               final pillWidth = desiredPillWidth
-                  .clamp(76.0, math.max(76.0, maxPillWidth))
+                  .clamp(60.0, math.max(60.0, slotWidth - 8))
                   .toDouble();
               final pillLeft =
                   slotWidth * selected.index + (slotWidth - pillWidth) / 2;
@@ -151,7 +143,7 @@ class RawatinFloatingNavBar extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _AnimatedNavIcon(section: section, active: true),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             section.label,
