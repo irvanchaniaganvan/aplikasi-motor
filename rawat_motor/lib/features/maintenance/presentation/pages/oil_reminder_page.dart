@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/brand/brand.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/rawatin_page_transition.dart';
 import '../../../../core/utils/date_labels.dart';
@@ -33,6 +34,7 @@ import 'oil_guide_page.dart';
 import './ai_assistant_page.dart';
 import '../../data/services/ai_service_factory.dart';
 import '../widgets/ai_assistant_card.dart';
+import '../widgets/ai_orb.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/part_widgets.dart';
 import '../widgets/app_shell.dart';
@@ -409,6 +411,17 @@ class _OilReminderPageState extends State<OilReminderPage> {
             ),
           ),
           bottomNavigationBar: wide ? null : _buildMobileNavigation(),
+          floatingActionButton: AiServiceFactory.featureEnabled
+              ? FloatingActionButton.extended(
+                  onPressed: _openAiAssistant,
+                  tooltip: 'Tanya ${Brand.assistantName}',
+                  icon: const AiOrb(size: 28, iconSize: 16),
+                  label: const Text('Tanya AI'),
+                  backgroundColor: AppPalette.surface,
+                  foregroundColor: AppPalette.ink,
+                  elevation: 5,
+                )
+              : null,
         );
       },
     );
