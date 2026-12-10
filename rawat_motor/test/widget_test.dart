@@ -14,6 +14,7 @@ import 'package:rawatin/features/maintenance/domain/services/component_schedule_
 import 'package:rawatin/features/maintenance/domain/services/component_filter.dart';
 import 'package:rawatin/features/maintenance/domain/repositories/motor_data_repository.dart';
 import 'package:rawatin/features/maintenance/data/repositories/default_interval_repository.dart';
+import 'package:rawatin/features/maintenance/data/services/motor_oil_spec_resolver.dart';
 import 'package:rawatin/features/maintenance/domain/services/oil_schedule_calculator.dart';
 import 'package:rawatin/features/maintenance/domain/services/record_component_service.dart';
 import 'package:rawatin/features/maintenance/presentation/widgets/cost_summary_card.dart';
@@ -680,8 +681,6 @@ void main() {
         final id = switch (model.name) {
           'Fazzio Hybrid' => 'yamaha-fazzio',
           'Gear 125' => 'yamaha-mio-gear-2024',
-          'BeAT' => 'honda-beat-k0j',
-          'Vario 125' => 'honda-vario-125-kzr',
           _ => null,
         };
         if (id == null) continue;
@@ -708,8 +707,116 @@ void main() {
       );
       expect(manualClaimFazzio.jaso, 'JASO MA atau MB');
       expect(manualClaimFazzio.verified, isTrue);
-      expect(beat.oilSpec?.verified, isFalse);
-      expect(vario.oilSpec?.verified, isFalse);
+      expect(beat.oilSpec?.verified, isTrue);
+      expect(beat.oilSpec?.volume, '0.65 L');
+      expect(vario.oilSpec?.verified, isTrue);
+      expect(vario.oilSpec?.volume, '0.8 L');
+    },
+  );
+
+  test(
+    'spesifikasi oli Honda terverifikasi cocok lewat nama dan kode model',
+    () {
+      final json = jsonDecode(
+        File('data/model_motor.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final catalog = MotorModelCatalog.fromJson(json);
+      final expected = <String, (String, String)>{
+        for (final code in [
+          'KVY',
+          'K25',
+          'K25G',
+          'K61',
+          'K81',
+          'KYT',
+          'K16',
+          'K93',
+        ])
+          code: ('JASO MB', '0.7 L'),
+        for (final code in ['K0J', 'K1A', 'K1AL', 'K2F', 'K2FP'])
+          code: ('JASO MB', '0.65 L'),
+        for (final code in [
+          'KZR',
+          'K60',
+          'K60R',
+          'K2V',
+          'K2VB',
+          'K59',
+          'K59J',
+          'K97',
+          'K0W',
+          'K2S',
+          'K1Z',
+          'K0WL',
+          'K3V',
+          'K0B',
+        ])
+          code: ('JASO MB', code == 'K0B' ? '1.3 L' : '0.8 L'),
+        for (final code in ['KVB', 'KVBS', 'K46', 'KZL'])
+          code: ('JASO MB', '0.7 L'),
+        for (final code in ['KWW', 'KWB', 'AFS110', 'K03', 'K07', 'K47'])
+          code: ('JASO MA', '0.8 L'),
+        for (final code in ['KPH', 'KTM', 'KYZ', 'K41'])
+          code: ('JASO MA', '0.7 L'),
+        for (final code in ['K0G', 'K2E', 'K2W']) code: ('JASO MA', '0.8 L'),
+        for (final code in ['K18', 'K18H', 'K84', 'KYE'])
+          code: ('JASO MA', '1.0 L'),
+        for (final code in [
+          'K56',
+          'K56F',
+          'K56W',
+          'K15',
+          'K15G',
+          'K15M',
+          'K15P',
+          'K3B',
+          'KPP',
+          'K45A',
+          'K45G',
+          'K45N',
+          'K45R',
+        ])
+          code: ('JASO MA', '1.1 L'),
+        for (final code in ['KZZ', 'K1T']) code: ('JASO MA', '1.4 L'),
+        for (final code in ['K64', 'K64J', 'K64N']) code: ('JASO MA', '1.9 L'),
+      };
+
+      for (final entry in expected.entries) {
+        final spec = MotorOilSpecResolver.resolveFromCatalog(
+          catalog,
+          brand: 'Honda',
+          model: entry.key,
+        );
+        expect(spec, isNotNull, reason: entry.key);
+        expect(spec!.verified, isTrue, reason: entry.key);
+        expect(spec.jaso, entry.value.$1, reason: entry.key);
+        expect(spec.volume, entry.value.$2, reason: entry.key);
+        expect(spec.sae, '10W-30', reason: entry.key);
+      }
+
+      final beatByName = MotorOilSpecResolver.resolveFromCatalog(
+        catalog,
+        brand: 'Honda',
+        model: 'BeAT Karburator',
+      );
+      expect(beatByName?.verified, isTrue);
+      expect(beatByName?.volume, '0.7 L');
+      expect(
+        MotorOilSpecResolver.resolveFromCatalog(
+          catalog,
+          brand: 'Honda',
+          model: 'Monkey',
+        )?.verified,
+        isNot(true),
+      );
+      expect(
+        MotorOilSpecResolver.resolveFromCatalog(
+          catalog,
+          brand: 'Honda',
+          model: 'Honda PCX 125 / 150 CBU',
+        )?.verified,
+        isNot(true),
+      );
     },
   );
 
@@ -753,10 +860,10 @@ void main() {
     expect(revoCarb.aliases, contains('Absolute Revo 110'));
     expect(revoCarb.aliases, contains('Revo Fit karbu'));
     expect(revoFi.aliases, contains('Revo X'));
-    expect(revoCarb.searchLabel, contains('110 cc'));
+    expect(revoCarb.generation, contains('110 cc'));
     expect(revoFi.searchLabel, contains('AFS110'));
-    expect(revoCarb.oilSpec, isNull);
-    expect(revoFi.oilSpec, isNull);
+    expect(revoCarb.oilSpec?.verified, isTrue);
+    expect(revoFi.oilSpec?.verified, isTrue);
     expect(
       honda.models.singleWhere((model) => model.name == 'CB150X').notes,
       'Pendingin disimpulkan',
