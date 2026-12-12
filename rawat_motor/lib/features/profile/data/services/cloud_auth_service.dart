@@ -1,0 +1,59 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+enum CloudAuthResult { signedIn, emailConfirmationRequired }
+
+class CloudAuthService {
+  CloudAuthService(this._client);
+
+  final SupabaseClient _client;
+
+  Future<CloudAuthResult> submit({
+    required bool createAccount,
+    required String email,
+    required String password,
+  }) async {
+    if (createAccount) {
+      final response = await _client.auth.signUp(
+        email: email.trim(),
+        password: password,
+      );
+      if (response.session == null) {
+        return CloudAuthResult.emailConfirmationRequired;
+      }
+      return CloudAuthResult.signedIn;
+    }
+
+    await _client.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    );
+    return CloudAuthResult.signedIn;
+  }
+
+  Future<void> signOut() => _client.auth.signOut();
+
+  String? get currentUserId => _client.auth.currentUser?.id;
+  String? get currentUserEmail => _client.auth.currentUser?.email;
+}
+
+String cloudAuthErrorMessage(Object error) {
+  if (error is! AuthException) return 'Tidak dapat terhubung. Coba lagi.';
+  final message = error.message.toLowerCase();
+  if (message.contains('invalid login credentials')) {
+    return 'Email atau kata sandi salah.';
+  }
+  if (message.contains('email not confirmed')) {
+    return 'Konfirmasi email kamu dulu, lalu coba masuk kembali.';
+  }
+  if (message.contains('already registered') ||
+      message.contains('user already registered')) {
+    return 'Email ini sudah terdaftar. Pilih Masuk.';
+  }
+  if (message.contains('password should be at least')) {
+    return 'Kata sandi terlalu pendek. Gunakan minimal 6 karakter.';
+  }
+  if (message.contains('rate limit') || message.contains('email rate limit')) {
+    return 'Terlalu banyak percobaan. Coba lagi beberapa saat nanti.';
+  }
+  return 'Autentikasi gagal. Periksa email, kata sandi, dan koneksi internet.';
+}

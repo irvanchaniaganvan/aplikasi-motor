@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/services/vehicle_photo_service.dart';
 import 'core/theme/app_theme.dart';
@@ -11,12 +12,21 @@ import 'features/maintenance/domain/use_cases/load_motor_data.dart';
 import 'features/maintenance/domain/use_cases/save_motor_data.dart';
 import 'features/maintenance/presentation/pages/oil_reminder_page.dart';
 import 'features/profile/data/repositories/local_profile_repository.dart';
+import 'features/profile/data/services/cloud_auth_service.dart';
+import 'features/profile/data/services/supabase_config.dart';
 import 'features/profile/domain/entities/driver_motor_profile.dart';
 import 'features/profile/presentation/pages/local_account_page.dart';
 import 'features/profile/presentation/pages/profile_setup_page.dart';
 import 'features/trips/data/services/android_trip_foreground_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (SupabaseConfig.isConfigured) {
+    await Supabase.initialize(
+      url: SupabaseConfig.url,
+      publishableKey: SupabaseConfig.publishableKey,
+    );
+  }
   AndroidTripForegroundService.initialize();
   runApp(const RawatinApp());
 }
@@ -38,6 +48,9 @@ class RawatinApp extends StatelessWidget {
         builder: (_) => _buildStartupPage(
           profileRepository: profileRepository,
           motorDataRepository: motorDataRepository,
+          cloudAuth: SupabaseConfig.isConfigured
+              ? CloudAuthService(Supabase.instance.client)
+              : null,
         ),
       ),
     );
@@ -70,6 +83,7 @@ class _RawatinStartupState extends State<RawatinStartup> {
 Widget _buildStartupPage({
   required LocalProfileRepository profileRepository,
   required LocalMotorDataRepository motorDataRepository,
+  CloudAuthService? cloudAuth,
 }) {
   return FutureBuilder<List<Object?>>(
     future: Future.wait<Object?>([
@@ -95,8 +109,13 @@ Widget _buildStartupPage({
           ? null
           : profiles.where((item) => item.id == selectedId).firstOrNull ??
                 profiles.first;
-      final email = snapshot.data![1] as String?;
-      final signedIn = snapshot.data![2] as bool;
+      final cloudUserId = cloudAuth?.currentUserId;
+      final email = cloudAuth == null
+          ? snapshot.data![1] as String?
+          : cloudAuth.currentUserEmail;
+      final signedIn = cloudAuth == null
+          ? snapshot.data![2] as bool
+          : cloudUserId != null;
 
       if (!signedIn || email == null) {
         return _buildAccountPage(
@@ -104,6 +123,7 @@ Widget _buildStartupPage({
           profileRepository: profileRepository,
           motorDataRepository: motorDataRepository,
           accountEmail: email,
+          cloudAuth: cloudAuth,
         );
       }
       if (profile == null) {
@@ -129,13 +149,56 @@ Widget _buildAccountPage({
   required LocalProfileRepository profileRepository,
   required LocalMotorDataRepository motorDataRepository,
   String? accountEmail,
+  CloudAuthService? cloudAuth,
 }) {
   return LocalAccountPage(
+    cloudAuthEnabled: cloudAuth != null,
     initialMode: accountEmail == null
         ? LocalAccountMode.create
         : LocalAccountMode.signIn,
     initialEmail: accountEmail,
     onSubmit: (mode, email, password) async {
+      if (cloudAuth != null) {
+        try {
+          final result = await cloudAuth.submit(
+            createAccount: mode == LocalAccountMode.create,
+            email: email,
+            password: password,
+          );
+          if (result == CloudAuthResult.emailConfirmationRequired) {
+            return 'Akun dibuat. Buka email konfirmasi, lalu masuk setelah email terverifikasi.';
+          }
+        } catch (error) {
+          return cloudAuthErrorMessage(error);
+        }
+
+        await profileRepository.setSignedIn(true);
+        final profiles = await profileRepository.loadAll();
+        final selectedId = await profileRepository.loadSelectedProfileId();
+        final profile =
+            profiles.where((item) => item.id == selectedId).firstOrNull ??
+            profiles.firstOrNull;
+        if (!context.mounted) return null;
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => profile == null
+                ? _buildProfileSetupPage(
+                    context: context,
+                    profileRepository: profileRepository,
+                    motorDataRepository: motorDataRepository,
+                  )
+                : _buildDashboard(
+                    context: context,
+                    profileRepository: profileRepository,
+                    motorDataRepository: motorDataRepository,
+                    profile: profile,
+                    vehicles: profiles,
+                  ),
+          ),
+        );
+        return null;
+      }
+
       if (mode == LocalAccountMode.create) {
         final existing = await profileRepository.loadAccountEmail();
         if (existing != null) {
@@ -387,6 +450,9 @@ Widget _buildDashboard({
       context: context,
       profileRepository: profileRepository,
       motorDataRepository: motorDataRepository,
+      cloudAuth: SupabaseConfig.isConfigured
+          ? CloudAuthService(Supabase.instance.client)
+          : null,
     ),
   );
 }
@@ -436,6 +502,7 @@ Future<void> _signOut({
   required BuildContext context,
   required LocalProfileRepository profileRepository,
   required LocalMotorDataRepository motorDataRepository,
+  CloudAuthService? cloudAuth,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -458,7 +525,10 @@ Future<void> _signOut({
   );
   if (confirmed != true) return;
 
-  final email = await profileRepository.loadAccountEmail();
+  final email = cloudAuth == null
+      ? await profileRepository.loadAccountEmail()
+      : null;
+  await cloudAuth?.signOut();
   await profileRepository.setSignedIn(false);
   if (!context.mounted) return;
   Navigator.of(context).pushAndRemoveUntil(
@@ -468,6 +538,7 @@ Future<void> _signOut({
         profileRepository: profileRepository,
         motorDataRepository: motorDataRepository,
         accountEmail: email,
+        cloudAuth: cloudAuth,
       ),
     ),
     (_) => false,

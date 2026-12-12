@@ -593,6 +593,33 @@ void main() {
     expect(submittedMode, LocalAccountMode.create);
   });
 
+  testWidgets('halaman akun cloud menjelaskan login lintas perangkat', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocalAccountPage(
+          cloudAuthEnabled: true,
+          initialMode: LocalAccountMode.create,
+          onSubmit: (mode, email, password) async => null,
+        ),
+      ),
+    );
+
+    expect(
+      find.text('Buat akun Rawatin untuk masuk dari perangkat lain.'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Konfirmasi email mungkin diperlukan.'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Data kendaraan masih tersimpan lokal'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('meminta biodata pengendara dan detail motor', (tester) async {
     DriverMotorProfile? saved;
     await tester.pumpWidget(

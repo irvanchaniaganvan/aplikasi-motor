@@ -154,7 +154,8 @@ Terakhir diperbarui: 17 November 2026
 
 ## Langkah berikutnya
 
-1. Lengkapi handler foreground Android agar location stream tetap aktif dan aman di isolate service; lalu uji perekaman saat aplikasi diminimalkan/layar mati, jeda/lanjut, selesai, izin, dan Android 14+ di perangkat fisik sesuai `docs/maps.md`.
+1. Lanjutkan integrasi Supabase: uji Auth dengan URL + publishable key lokal; setelah itu implementasikan sinkronisasi/import profil dan data perawatan dengan konflik yang aman. Jangan menghapus/mengunggah password akun lokal lama; foto dan perjalanan perlu rancangan storage terpisah.
+2. Lengkapi handler foreground Android agar location stream tetap aktif dan aman di isolate service; lalu uji perekaman saat aplikasi diminimalkan/layar mati, jeda/lanjut, selesai, izin, dan Android 14+ di perangkat fisik sesuai `docs/maps.md`.
 2. Uji notifikasi lokal, izin, jadwal setelah reboot, dan perilaku OEM Android/iOS di perangkat nyata. Jadwal kilometer belum dapat berjalan saat aplikasi benar-benar tertutup karena tidak ada sumber odometer latar belakang.
 3. Sambungkan HP Android lewat kabel USB-C, aktifkan Opsi Pengembang + USB debugging, izinkan dialog RSA, lalu jalankan `flutter run -d <device-id>`. Lingkungan build Android lokal sudah siap; lihat bagian **Lingkungan build Android**.
 4. Uji aplikasi di perangkat fisik Android: notifikasi lokal, izin lokasi, perekaman perjalanan saat aplikasi di latar belakang, serta tampilan Riwayat dan Perawatan.

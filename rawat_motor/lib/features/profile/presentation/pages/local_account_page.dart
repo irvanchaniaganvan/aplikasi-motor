@@ -10,6 +10,7 @@ class LocalAccountPage extends StatefulWidget {
     required this.onSubmit,
     this.initialMode = LocalAccountMode.signIn,
     this.initialEmail,
+    this.cloudAuthEnabled = false,
     super.key,
   });
 
@@ -21,6 +22,7 @@ class LocalAccountPage extends StatefulWidget {
   onSubmit;
   final LocalAccountMode initialMode;
   final String? initialEmail;
+  final bool cloudAuthEnabled;
 
   @override
   State<LocalAccountPage> createState() => _LocalAccountPageState();
@@ -131,7 +133,11 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       isCreating
-                          ? 'Akun demo lokal untuk menyimpan profil dan jadwal perawatan motormu.'
+                          ? widget.cloudAuthEnabled
+                                ? 'Buat akun Rawatin untuk masuk dari perangkat lain.'
+                                : 'Akun demo lokal untuk menyimpan profil dan jadwal perawatan motormu.'
+                          : widget.cloudAuthEnabled
+                          ? 'Masuk dengan akun Rawatin kamu.'
                           : 'Masuk dengan akun yang sudah terdaftar di perangkat ini.',
                       style: TextStyle(
                         color: colors.muted,
@@ -143,7 +149,9 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                       const SizedBox(height: AppSpacing.sm),
                       _Note(
                         icon: AppIcons.infoOutline,
-                        text: 'Satu akun lokal didukung per perangkat. Jika pernah mendaftar di sini, pilih Masuk.',
+                        text: widget.cloudAuthEnabled
+                            ? 'Kamu bisa masuk di perangkat lain dengan akun ini. Konfirmasi email mungkin diperlukan.'
+                            : 'Satu akun lokal didukung per perangkat. Jika pernah mendaftar di sini, pilih Masuk.',
                       ),
                     ],
                     const SizedBox(height: AppSpacing.xl),
@@ -226,12 +234,18 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                                       size: 20,
                                     ),
                                     helperText: isCreating
-                                        ? 'Minimal 4 karakter.'
+                                        ? widget.cloudAuthEnabled
+                                              ? 'Minimal 6 karakter.'
+                                              : 'Minimal 4 karakter.'
                                         : null,
                                   ),
                                   validator: (value) =>
-                                      value == null || value.trim().length < 4
-                                      ? 'Gunakan minimal 4 karakter untuk demo.'
+                                      value == null ||
+                                          value.trim().length <
+                                              (widget.cloudAuthEnabled ? 6 : 4)
+                                      ? widget.cloudAuthEnabled
+                                            ? 'Gunakan minimal 6 karakter.'
+                                            : 'Gunakan minimal 4 karakter untuk demo.'
                                       : null,
                                 ),
                                 if (_error != null) ...[
@@ -298,7 +312,9 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            'Mode demo: akun dan data hanya tersimpan di perangkat ini. Ini belum merupakan autentikasi sungguhan.',
+                            widget.cloudAuthEnabled
+                                ? 'Akun memakai Supabase Auth. Data kendaraan masih tersimpan lokal dan belum tersinkron ke cloud.'
+                                : 'Mode demo: akun dan data hanya tersimpan di perangkat ini. Ini belum merupakan autentikasi sungguhan.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: colors.muted,

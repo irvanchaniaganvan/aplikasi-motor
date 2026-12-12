@@ -23,4 +23,18 @@ Android membutuhkan Android Studio/Android SDK yang terpasang dan dikonfigurasi.
 ## Catatan implementasi
 
 - Data akun demo, profil kendaraan, odometer, pengingat, dan riwayat disimpan lokal menggunakan `shared_preferences`; belum ada sinkronisasi cloud.
+- Supabase Auth email/password tahap awal tersedia bila aplikasi dijalankan dengan Project URL dan publishable key:
+
+  ```powershell
+  flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+  ```
+
+  Ambil kedua nilai dari Project Settings → API Keys. Publishable key memang untuk client app; jangan memakai database password atau `service_role` key di Flutter. Tanpa konfigurasi, mode akun lokal demo tetap berjalan. Auth cloud belum menyinkronkan profil/perawatan dan tidak menghapus data lokal.
+- Supabase Auth opsional untuk pengembangan. Berikan Project URL dan publishable key saat menjalankan aplikasi:
+
+  ```powershell
+  flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+  ```
+
+  Nilainya ada di Project Settings → API Keys pada dashboard Supabase. Publishable key memang untuk client app; jangan gunakan database password atau `service_role` key di Flutter. Tanpa konfigurasi tersebut, alur akun lokal demo tetap digunakan. Cloud auth tahap ini belum menyinkronkan profil atau data perawatan, dan tidak menghapus data lokal.
 - PRD dan status implementasi proyek berada di `../PRD.md` dan `../PROJECT_STATUS.md`. Untuk melanjutkan setelah sesi terputus, baca juga `../AGENTS.md` dan cek `git status` sebelum mengubah berkas.
