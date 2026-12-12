@@ -61,10 +61,13 @@ class RawatinFloatingNavBar extends StatelessWidget {
                 textScaler: MediaQuery.textScalerOf(context),
                 maxLines: 1,
               )..layout(maxWidth: slotWidth * 1.5);
-              // The pill is centered in its slot; item layout stays fixed.
-              final desiredPillWidth = labelPainter.width + 20;
+              // Give the vertical icon-and-label layout more breathing room,
+              // while keeping the active background inside its own slot.
+              final minPillWidth = math.min(78.0, slotWidth - 8);
+              final maxPillWidth = math.max(minPillWidth, slotWidth - 4);
+              final desiredPillWidth = labelPainter.width + 28;
               final pillWidth = desiredPillWidth
-                  .clamp(60.0, math.max(60.0, slotWidth - 8))
+                  .clamp(minPillWidth, maxPillWidth)
                   .toDouble();
               final pillLeft =
                   slotWidth * selected.index + (slotWidth - pillWidth) / 2;
@@ -76,8 +79,8 @@ class RawatinFloatingNavBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 420),
                     curve: Curves.easeInOutCubic,
                     left: pillLeft,
-                    top: 6,
-                    bottom: 6,
+                    top: 3,
+                    bottom: 3,
                     width: pillWidth,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
