@@ -37,5 +37,13 @@ Android membutuhkan Android Studio/Android SDK yang terpasang dan dikonfigurasi.
   ```
 
   Nilainya ada di Project Settings → API Keys pada dashboard Supabase. Publishable key memang untuk client app; jangan gunakan database password atau `service_role` key di Flutter. Tanpa konfigurasi tersebut, alur akun lokal demo tetap digunakan. Cloud auth tahap ini belum menyinkronkan profil atau data perawatan, dan tidak menghapus data lokal.
+- **Menjalankan Windows dengan Supabase dari VS Code:** atur environment variable pengguna Windows dari PowerShell (ganti contoh dengan nilai proyekmu):
+
+  ```powershell
+  [Environment]::SetEnvironmentVariable('SUPABASE_URL', 'https://PROJECT_REF.supabase.co', 'User')
+  [Environment]::SetEnvironmentVariable('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_...', 'User')
+  ```
+
+  Setelah itu tutup semua jendela VS Code dan buka ulang agar environment baru terbaca. Di panel Run and Debug (Ctrl+Shift+D), pilih **Rawatin Windows — Supabase**, lalu tekan F5 (atau Fn+F5). Konfigurasi tersebut membaca kedua nilai dari environment Windows dan tidak menyimpan key di repository. Ambil URL serta publishable key dari Supabase → Project Settings → API Keys; jangan gunakan `service_role` key. Konfigurasi **Rawatin Windows** yang lama tetap menjalankan mode demo.
 - **Pemulihan kata sandi Supabase:** template bawaan mengirim tautan. Untuk tautan `localhost` yang gagal dibuka, salin tautan asli langsung dari email (klik kanan tautan → **Copy Link**, jangan salin URL error browser) lalu tempel pada dialog Rawatin bersama kata sandi baru. Tautan hanya bisa dipakai sekali dan cepat kedaluwarsa.
 - PRD dan status implementasi proyek berada di `../PRD.md` dan `../PROJECT_STATUS.md`. Untuk melanjutkan setelah sesi terputus, baca juga `../AGENTS.md` dan cek `git status` sebelum mengubah berkas.
