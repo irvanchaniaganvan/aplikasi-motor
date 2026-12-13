@@ -623,6 +623,8 @@ void main() {
   testWidgets('halaman masuk cloud menampilkan fitur lupa kata sandi', (
     tester,
   ) async {
+    String? submittedRecoveryLink;
+    String? submittedNewPassword;
     await tester.pumpWidget(
       MaterialApp(
         home: LocalAccountPage(
@@ -631,7 +633,11 @@ void main() {
           initialEmail: 'irvan@example.com',
           onSubmit: (mode, email, password) async => null,
           onRequestPasswordReset: (email) async => null,
-          onCompletePasswordReset: (email, token, newPassword) async => null,
+          onCompletePasswordReset: (email, recoveryLink, newPassword) async {
+            submittedRecoveryLink = recoveryLink;
+            submittedNewPassword = newPassword;
+            return null;
+          },
         ),
       ),
     );
@@ -640,12 +646,34 @@ void main() {
     await tester.tap(find.text('Lupa kata sandi?'));
     await tester.pumpAndSettle();
     expect(find.text('Atur ulang kata sandi'), findsOneWidget);
-    expect(find.text('Kirim kode'), findsOneWidget);
+    expect(find.text('Kirim tautan'), findsOneWidget);
 
-    await tester.tap(find.text('Kirim kode'));
+    await tester.tap(find.text('Kirim tautan'));
     await tester.pumpAndSettle();
-    expect(find.text('Kode pemulihan'), findsOneWidget);
+    expect(find.text('Tautan reset dari email atau browser'), findsOneWidget);
     expect(find.text('Kata sandi baru'), findsOneWidget);
+
+    const recoveryLink =
+        'https://aqrsdwwobvmivoceoplk.supabase.co/auth/v1/verify?token_hash=test&type=recovery';
+    await tester.enterText(
+      find.byKey(const ValueKey('recovery-link-input')),
+      recoveryLink,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('recovery-new-password-input')),
+      'sandiBaru123!',
+    );
+    await tester.tap(find.text('Simpan kata sandi baru'));
+    await tester.pumpAndSettle();
+
+    expect(submittedRecoveryLink, recoveryLink);
+    expect(submittedNewPassword, 'sandiBaru123!');
+    expect(
+      find.text(
+        'Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('meminta biodata pengendara dan detail motor', (tester) async {

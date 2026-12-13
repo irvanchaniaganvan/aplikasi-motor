@@ -28,7 +28,7 @@ class LocalAccountPage extends StatefulWidget {
   final Future<String?> Function(String email)? onRequestPasswordReset;
   final Future<String?> Function(
     String email,
-    String token,
+    String recoveryLink,
     String newPassword,
   )?
   onCompletePasswordReset;
@@ -41,6 +41,9 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _resetEmail = TextEditingController();
+  final _recoveryLink = TextEditingController();
+  final _newPassword = TextEditingController();
   late LocalAccountMode _mode;
   bool _busy = false;
   String? _error;
@@ -56,6 +59,9 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _resetEmail.dispose();
+    _recoveryLink.dispose();
+    _newPassword.dispose();
     super.dispose();
   }
 
@@ -91,11 +97,11 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
         widget.onCompletePasswordReset == null) {
       return;
     }
-    final emailController = TextEditingController(text: _email.text.trim());
-    final tokenController = TextEditingController();
-    final passwordController = TextEditingController();
+    _resetEmail.text = _email.text.trim();
+    _recoveryLink.clear();
+    _newPassword.clear();
     var sending = false;
-    var codeSent = false;
+    var recoveryRequested = false;
     String? error;
     await showDialog<void>(
       context: context,
@@ -104,50 +110,55 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
           title: const Text('Atur ulang kata sandi'),
           content: SizedBox(
             width: 380,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  codeSent
-                      ? 'Masukkan kode pemulihan dari email dan kata sandi baru.'
-                      : 'Kami akan mengirim kode pemulihan ke email akun Supabase kamu.',
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email akun'),
-                ),
-                if (codeSent) ...[
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: tokenController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Kode pemulihan',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: passwordController,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Kata sandi baru',
-                      helperText: 'Minimal 6 karakter.',
-                    ),
-                  ),
-                ],
-                if (error != null) ...[
-                  const SizedBox(height: 12),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   Text(
-                    error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                    recoveryRequested
+                        ? 'Jangan buka tautannya dulu. Di email, klik kanan tombol reset lalu pilih Salin tautan. Tempel tautan itu di sini bersama kata sandi baru.'
+                        : 'Kami akan mengirim tautan reset ke email akun Supabase kamu.',
                   ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _resetEmail,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(labelText: 'Email akun'),
+                  ),
+                  if (recoveryRequested) ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      key: const ValueKey('recovery-link-input'),
+                      controller: _recoveryLink,
+                      keyboardType: TextInputType.url,
+                      decoration: const InputDecoration(
+                        labelText: 'Tautan reset dari email atau browser',
+                        hintText: 'Tempel URL lengkap di sini',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      key: const ValueKey('recovery-new-password-input'),
+                      controller: _newPassword,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Kata sandi baru',
+                        helperText: 'Minimal 6 karakter.',
+                      ),
+                    ),
+                  ],
+                  if (error != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           actions: [
@@ -159,18 +170,18 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
               onPressed: sending
                   ? null
                   : () async {
-                      final email = emailController.text.trim();
+                      final email = _resetEmail.text.trim();
                       if (!email.contains('@')) {
                         setDialogState(
                           () => error = 'Masukkan email yang valid.',
                         );
                         return;
                       }
-                      if (codeSent &&
-                          (tokenController.text.trim().isEmpty ||
-                              passwordController.text.length < 6)) {
+                      if (recoveryRequested &&
+                          (_recoveryLink.text.trim().isEmpty ||
+                              _newPassword.text.length < 6)) {
                         setDialogState(
-                          () => error = 'Masukkan kode dan kata sandi baru minimal 6 karakter.',
+                          () => error = 'Tempel tautan reset dari browser dan masukkan kata sandi baru minimal 6 karakter.',
                         );
                         return;
                       }
@@ -178,11 +189,11 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                         sending = true;
                         error = null;
                       });
-                      final result = codeSent
+                      final result = recoveryRequested
                           ? await widget.onCompletePasswordReset!(
                               email,
-                              tokenController.text,
-                              passwordController.text,
+                              _recoveryLink.text,
+                              _newPassword.text,
                             )
                           : await widget.onRequestPasswordReset!(email);
                       if (!dialogContext.mounted) return;
@@ -193,7 +204,7 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                         });
                         return;
                       }
-                      if (codeSent) {
+                      if (recoveryRequested) {
                         Navigator.pop(dialogContext);
                         if (!mounted) return;
                         ScaffoldMessenger.of(this.context).showSnackBar(
@@ -206,25 +217,22 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                       } else {
                         setDialogState(() {
                           sending = false;
-                          codeSent = true;
+                          recoveryRequested = true;
                         });
                       }
                     },
               child: Text(
                 sending
                     ? 'Memproses…'
-                    : codeSent
+                    : recoveryRequested
                     ? 'Simpan kata sandi baru'
-                    : 'Kirim kode',
+                    : 'Kirim tautan',
               ),
             ),
           ],
         ),
       ),
     );
-    emailController.dispose();
-    tokenController.dispose();
-    passwordController.dispose();
   }
 
   @override

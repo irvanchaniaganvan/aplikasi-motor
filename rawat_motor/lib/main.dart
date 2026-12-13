@@ -165,11 +165,11 @@ Widget _buildAccountPage({
           },
     onCompletePasswordReset: cloudAuth == null
         ? null
-        : (email, token, newPassword) async {
+        : (email, recoveryLink, newPassword) async {
             try {
               await cloudAuth.completePasswordReset(
                 email: email,
-                token: token,
+                recoveryLink: recoveryLink,
                 newPassword: newPassword,
               );
               return null;
