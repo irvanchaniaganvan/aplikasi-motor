@@ -90,15 +90,6 @@ class CloudAuthService {
         tokenHash: tokenHash,
         type: OtpType.recovery,
       );
-    } else if (token != null &&
-        token.isNotEmpty &&
-        (uri.queryParameters['type'] == 'recovery' ||
-            fragmentParameters['type'] == 'recovery')) {
-      await _client.auth.verifyOTP(
-        email: normalizeCloudEmail(email),
-        token: token,
-        type: OtpType.recovery,
-      );
     } else if (uri.queryParameters.containsKey('code') ||
         fragmentParameters.containsKey('access_token')) {
       await _client.auth.getSessionFromUrl(uri);
