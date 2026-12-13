@@ -11,6 +11,8 @@ class LocalAccountPage extends StatefulWidget {
     this.initialMode = LocalAccountMode.signIn,
     this.initialEmail,
     this.cloudAuthEnabled = false,
+    this.onRequestPasswordReset,
+    this.onCompletePasswordReset,
     super.key,
   });
 
@@ -23,6 +25,13 @@ class LocalAccountPage extends StatefulWidget {
   final LocalAccountMode initialMode;
   final String? initialEmail;
   final bool cloudAuthEnabled;
+  final Future<String?> Function(String email)? onRequestPasswordReset;
+  final Future<String?> Function(
+    String email,
+    String token,
+    String newPassword,
+  )?
+  onCompletePasswordReset;
 
   @override
   State<LocalAccountPage> createState() => _LocalAccountPageState();
@@ -74,6 +83,148 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
         _error = 'Terjadi kesalahan. Coba lagi.';
       });
     }
+  }
+
+  Future<void> _showPasswordReset() async {
+    if (!widget.cloudAuthEnabled ||
+        widget.onRequestPasswordReset == null ||
+        widget.onCompletePasswordReset == null) {
+      return;
+    }
+    final emailController = TextEditingController(text: _email.text.trim());
+    final tokenController = TextEditingController();
+    final passwordController = TextEditingController();
+    var sending = false;
+    var codeSent = false;
+    String? error;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Atur ulang kata sandi'),
+          content: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  codeSent
+                      ? 'Masukkan kode pemulihan dari email dan kata sandi baru.'
+                      : 'Kami akan mengirim kode pemulihan ke email akun Supabase kamu.',
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'Email akun'),
+                ),
+                if (codeSent) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: tokenController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Kode pemulihan',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: passwordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Kata sandi baru',
+                      helperText: 'Minimal 6 karakter.',
+                    ),
+                  ),
+                ],
+                if (error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: sending ? null : () => Navigator.pop(dialogContext),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: sending
+                  ? null
+                  : () async {
+                      final email = emailController.text.trim();
+                      if (!email.contains('@')) {
+                        setDialogState(
+                          () => error = 'Masukkan email yang valid.',
+                        );
+                        return;
+                      }
+                      if (codeSent &&
+                          (tokenController.text.trim().isEmpty ||
+                              passwordController.text.length < 6)) {
+                        setDialogState(
+                          () => error = 'Masukkan kode dan kata sandi baru minimal 6 karakter.',
+                        );
+                        return;
+                      }
+                      setDialogState(() {
+                        sending = true;
+                        error = null;
+                      });
+                      final result = codeSent
+                          ? await widget.onCompletePasswordReset!(
+                              email,
+                              tokenController.text,
+                              passwordController.text,
+                            )
+                          : await widget.onRequestPasswordReset!(email);
+                      if (!dialogContext.mounted) return;
+                      if (result != null) {
+                        setDialogState(() {
+                          sending = false;
+                          error = result;
+                        });
+                        return;
+                      }
+                      if (codeSent) {
+                        Navigator.pop(dialogContext);
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(this.context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.',
+                            ),
+                          ),
+                        );
+                      } else {
+                        setDialogState(() {
+                          sending = false;
+                          codeSent = true;
+                        });
+                      }
+                    },
+              child: Text(
+                sending
+                    ? 'Memproses…'
+                    : codeSent
+                    ? 'Simpan kata sandi baru'
+                    : 'Kirim kode',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    emailController.dispose();
+    tokenController.dispose();
+    passwordController.dispose();
   }
 
   @override
@@ -298,6 +449,15 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                                         : 'Masuk',
                                   ),
                                 ),
+                                if (widget.cloudAuthEnabled && !isCreating) ...[
+                                  const SizedBox(height: AppSpacing.sm),
+                                  TextButton(
+                                    onPressed: _busy
+                                        ? null
+                                        : _showPasswordReset,
+                                    child: const Text('Lupa kata sandi?'),
+                                  ),
+                                ],
                               ],
                             ),
                           ),

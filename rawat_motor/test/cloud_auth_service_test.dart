@@ -8,4 +8,11 @@ void main() {
       'irvan.example@gmail.com',
     );
   });
+
+  test('pesan pemulihan tidak membocorkan detail auth internal', () {
+    expect(
+      cloudAuthErrorMessage(Exception('internal test error')),
+      'Tidak dapat terhubung. Coba lagi.',
+    );
+  });
 }

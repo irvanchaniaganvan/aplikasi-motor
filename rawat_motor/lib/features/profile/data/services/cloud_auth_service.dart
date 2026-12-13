@@ -32,6 +32,22 @@ class CloudAuthService {
 
   Future<void> signOut() => _client.auth.signOut();
 
+  Future<void> requestPasswordReset(String email) =>
+      _client.auth.resetPasswordForEmail(normalizeCloudEmail(email));
+
+  Future<void> completePasswordReset({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async {
+    await _client.auth.verifyOTP(
+      email: normalizeCloudEmail(email),
+      token: token.trim(),
+      type: OtpType.recovery,
+    );
+    await _client.auth.updateUser(UserAttributes(password: newPassword));
+  }
+
   String? get currentUserId => _client.auth.currentUser?.id;
   String? get currentUserEmail => _client.auth.currentUser?.email;
 }

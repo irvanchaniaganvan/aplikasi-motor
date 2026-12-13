@@ -153,6 +153,30 @@ Widget _buildAccountPage({
 }) {
   return LocalAccountPage(
     cloudAuthEnabled: cloudAuth != null,
+    onRequestPasswordReset: cloudAuth == null
+        ? null
+        : (email) async {
+            try {
+              await cloudAuth.requestPasswordReset(email);
+              return null;
+            } catch (error) {
+              return cloudAuthErrorMessage(error);
+            }
+          },
+    onCompletePasswordReset: cloudAuth == null
+        ? null
+        : (email, token, newPassword) async {
+            try {
+              await cloudAuth.completePasswordReset(
+                email: email,
+                token: token,
+                newPassword: newPassword,
+              );
+              return null;
+            } catch (error) {
+              return cloudAuthErrorMessage(error);
+            }
+          },
     initialMode: cloudAuth != null || accountEmail != null
         ? LocalAccountMode.signIn
         : LocalAccountMode.create,

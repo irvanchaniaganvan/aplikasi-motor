@@ -620,6 +620,34 @@ void main() {
     );
   });
 
+  testWidgets('halaman masuk cloud menampilkan fitur lupa kata sandi', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocalAccountPage(
+          cloudAuthEnabled: true,
+          initialMode: LocalAccountMode.signIn,
+          initialEmail: 'irvan@example.com',
+          onSubmit: (mode, email, password) async => null,
+          onRequestPasswordReset: (email) async => null,
+          onCompletePasswordReset: (email, token, newPassword) async => null,
+        ),
+      ),
+    );
+
+    expect(find.text('Lupa kata sandi?'), findsOneWidget);
+    await tester.tap(find.text('Lupa kata sandi?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Atur ulang kata sandi'), findsOneWidget);
+    expect(find.text('Kirim kode'), findsOneWidget);
+
+    await tester.tap(find.text('Kirim kode'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kode pemulihan'), findsOneWidget);
+    expect(find.text('Kata sandi baru'), findsOneWidget);
+  });
+
   testWidgets('meminta biodata pengendara dan detail motor', (tester) async {
     DriverMotorProfile? saved;
     await tester.pumpWidget(

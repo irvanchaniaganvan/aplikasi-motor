@@ -37,4 +37,5 @@ Android membutuhkan Android Studio/Android SDK yang terpasang dan dikonfigurasi.
   ```
 
   Nilainya ada di Project Settings → API Keys pada dashboard Supabase. Publishable key memang untuk client app; jangan gunakan database password atau `service_role` key di Flutter. Tanpa konfigurasi tersebut, alur akun lokal demo tetap digunakan. Cloud auth tahap ini belum menyinkronkan profil atau data perawatan, dan tidak menghapus data lokal.
+- **Pemulihan kata sandi Supabase:** di dashboard buka Authentication → Email Templates → Reset Password, lalu pastikan email pemulihan menampilkan kode `{{ .Token }}`. Rawatin meminta kode ini dan memverifikasinya langsung di aplikasi; tautan default yang mengarah ke `localhost` tidak diperlukan. Setelah meminta reset, cek inbox/spam dan masukkan kode sebelum kedaluwarsa.
 - PRD dan status implementasi proyek berada di `../PRD.md` dan `../PROJECT_STATUS.md`. Untuk melanjutkan setelah sesi terputus, baca juga `../AGENTS.md` dan cek `git status` sebelum mengubah berkas.
