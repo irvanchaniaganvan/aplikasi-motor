@@ -195,32 +195,13 @@ Widget _buildAccountPage({
         } catch (error) {
           return cloudAuthErrorMessage(error);
         }
-
-        await profileRepository.setSignedIn(true);
-        final profiles = await profileRepository.loadAll();
-        final selectedId = await profileRepository.loadSelectedProfileId();
-        final profile =
-            profiles.where((item) => item.id == selectedId).firstOrNull ??
-            profiles.firstOrNull;
         if (!context.mounted) return null;
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) => profile == null
-                ? _buildProfileSetupPage(
-                    context: context,
-                    profileRepository: profileRepository,
-                    motorDataRepository: motorDataRepository,
-                  )
-                : _buildDashboard(
-                    context: context,
-                    profileRepository: profileRepository,
-                    motorDataRepository: motorDataRepository,
-                    profile: profile,
-                    vehicles: profiles,
-                  ),
-          ),
+
+        return _finishSignIn(
+          context: context,
+          profileRepository: profileRepository,
+          motorDataRepository: motorDataRepository,
         );
-        return null;
       }
 
       if (mode == LocalAccountMode.create) {
@@ -257,33 +238,46 @@ Widget _buildAccountPage({
         // Akun lama belum punya kata sandi; simpan kata sandi pertama.
         await profileRepository.saveAccountPassword(password);
       }
-      await profileRepository.setSignedIn(true);
-      final profiles = await profileRepository.loadAll();
-      final selectedId = await profileRepository.loadSelectedProfileId();
-      final profile =
-          profiles.where((item) => item.id == selectedId).firstOrNull ??
-          profiles.firstOrNull;
       if (!context.mounted) return null;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => profile == null
-              ? _buildProfileSetupPage(
-                  context: context,
-                  profileRepository: profileRepository,
-                  motorDataRepository: motorDataRepository,
-                )
-              : _buildDashboard(
-                  context: context,
-                  profileRepository: profileRepository,
-                  motorDataRepository: motorDataRepository,
-                  profile: profile,
-                  vehicles: profiles,
-                ),
-        ),
+      return _finishSignIn(
+        context: context,
+        profileRepository: profileRepository,
+        motorDataRepository: motorDataRepository,
       );
-      return null;
     },
   );
+}
+
+Future<String?> _finishSignIn({
+  required BuildContext context,
+  required LocalProfileRepository profileRepository,
+  required LocalMotorDataRepository motorDataRepository,
+}) async {
+  await profileRepository.setSignedIn(true);
+  final profiles = await profileRepository.loadAll();
+  final selectedId = await profileRepository.loadSelectedProfileId();
+  final profile =
+      profiles.where((item) => item.id == selectedId).firstOrNull ??
+      profiles.firstOrNull;
+  if (!context.mounted) return null;
+  Navigator.of(context).pushReplacement(
+    MaterialPageRoute(
+      builder: (destinationContext) => profile == null
+          ? _buildProfileSetupPage(
+              context: destinationContext,
+              profileRepository: profileRepository,
+              motorDataRepository: motorDataRepository,
+            )
+          : _buildDashboard(
+              context: destinationContext,
+              profileRepository: profileRepository,
+              motorDataRepository: motorDataRepository,
+              profile: profile,
+              vehicles: profiles,
+            ),
+    ),
+  );
+  return null;
 }
 
 Widget _buildProfileSetupPage({
@@ -557,8 +551,8 @@ Future<void> _signOut({
   if (!context.mounted) return;
   Navigator.of(context).pushAndRemoveUntil(
     MaterialPageRoute(
-      builder: (_) => _buildAccountPage(
-        context: context,
+      builder: (accountContext) => _buildAccountPage(
+        context: accountContext,
         profileRepository: profileRepository,
         motorDataRepository: motorDataRepository,
         accountEmail: email,
