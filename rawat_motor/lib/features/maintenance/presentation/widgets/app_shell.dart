@@ -237,6 +237,7 @@ class RawatinTopBar extends StatelessWidget {
     this.profile,
     this.onEditProfile,
     this.onSignOut,
+    this.onBackupVehicles,
     this.vehicleCount = 1,
     this.onSelectVehicle,
     this.onAddVehicle,
@@ -249,6 +250,7 @@ class RawatinTopBar extends StatelessWidget {
   final DriverMotorProfile? profile;
   final VoidCallback? onEditProfile;
   final VoidCallback? onSignOut;
+  final VoidCallback? onBackupVehicles;
   final int vehicleCount;
   final ValueChanged<DriverMotorProfile>? onSelectVehicle;
   final VoidCallback? onAddVehicle;
@@ -398,12 +400,14 @@ class RawatinTopBar extends StatelessWidget {
                   profile: profile!,
                   onEditProfile: onEditProfile,
                   onSignOut: onSignOut,
+                  onBackupVehicles: onBackupVehicles,
                 ),
               ] else
                 RawatinAccountMenu(
                   profile: null,
                   onEditProfile: onEditProfile,
                   onSignOut: onSignOut,
+                  onBackupVehicles: onBackupVehicles,
                 ),
             ],
           ),
@@ -418,12 +422,14 @@ class RawatinAccountMenu extends StatelessWidget {
     required this.profile,
     this.onEditProfile,
     this.onSignOut,
+    this.onBackupVehicles,
     super.key,
   });
 
   final DriverMotorProfile? profile;
   final VoidCallback? onEditProfile;
   final VoidCallback? onSignOut;
+  final VoidCallback? onBackupVehicles;
 
   @override
   Widget build(BuildContext context) {
@@ -444,10 +450,16 @@ class RawatinAccountMenu extends StatelessWidget {
       onSelected: (value) {
         if (value == 'edit') onEditProfile?.call();
         if (value == 'signout') onSignOut?.call();
+        if (value == 'backup') onBackupVehicles?.call();
       },
       itemBuilder: (context) => [
         if (onEditProfile != null)
           const PopupMenuItem(value: 'edit', child: Text('Edit profil')),
+        if (onBackupVehicles != null)
+          const PopupMenuItem(
+            value: 'backup',
+            child: Text('Cadangkan ke cloud'),
+          ),
         if (onSignOut != null)
           const PopupMenuItem(value: 'signout', child: Text('Keluar')),
       ],

@@ -1,8 +1,9 @@
 # Supabase setup for Rawatin
 
 This folder contains the first cloud-data schema for account-based vehicle
-sync. Flutter can use Supabase Auth when configured, but vehicle sync is not yet
-implemented.
+backup. Flutter can use Supabase Auth when configured. The app currently offers
+an explicit, one-way backup action; it does not download cloud data or overwrite
+existing cloud rows.
 
 ## What the initial schema stores
 
@@ -16,8 +17,9 @@ The `public.vehicles` table stores one row per vehicle and account:
   notes; it starts empty and is not used by the app yet.
 
 Profile photos and trip route files currently live as local files, so they are
-not transferred by this schema. They need a separate storage/sync design before
-claiming complete cross-device backup.
+not transferred. Local photo paths and account demo credentials are excluded.
+If a vehicle's `local_id` already exists in the account, its cloud row is left
+unchanged. This is a backup foundation, not full synchronization or restore.
 
 ## Initial project setup
 
@@ -38,5 +40,8 @@ flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-de
 ```
 
 Without these values, Flutter keeps using the existing local demo account.
-Cloud Auth does not yet sync vehicle or maintenance data. Do not delete or
-reset local app data: a later sync step must safely import existing vehicles.
+After applying `001_initial_schema.sql`, sign in to Rawatin, open the account
+menu, and choose **Cadangkan ke cloud**. If the schema is missing or a request
+fails, the app reports failure and leaves device data untouched. Do not delete
+or reset local app data; cloud restore, conflict resolution, photo storage, and
+trip synchronization are not implemented yet.

@@ -49,6 +49,7 @@ class OilReminderPage extends StatefulWidget {
     this.profile,
     this.onEditProfile,
     this.onSignOut,
+    this.onBackupVehicles,
     this.onSelectVehicle,
     this.onAddVehicle,
     this.onManageVehicles,
@@ -63,6 +64,7 @@ class OilReminderPage extends StatefulWidget {
   final DriverMotorProfile? profile;
   final VoidCallback? onEditProfile;
   final VoidCallback? onSignOut;
+  final VoidCallback? onBackupVehicles;
   final ValueChanged<DriverMotorProfile>? onSelectVehicle;
   final VoidCallback? onAddVehicle;
   final VoidCallback? onManageVehicles;
@@ -383,6 +385,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
                         profile: widget.profile,
                         onEditProfile: widget.onEditProfile,
                         onSignOut: widget.onSignOut,
+                        onBackupVehicles: widget.onBackupVehicles,
                         vehicleCount: widget.vehicleCount,
                         onSelectVehicle: widget.onSelectVehicle,
                         onAddVehicle: widget.onAddVehicle,

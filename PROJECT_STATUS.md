@@ -154,7 +154,7 @@ Terakhir diperbarui: 17 November 2026
 
 ## Langkah berikutnya
 
-1. Lanjutkan integrasi Supabase: uji Auth dengan URL + publishable key lokal; setelah itu implementasikan sinkronisasi/import profil dan data perawatan dengan konflik yang aman. Jangan menghapus/mengunggah password akun lokal lama; foto dan perjalanan perlu rancangan storage terpisah.
+1. Cloud Auth sudah aktif dan cadangan satu arah data kendaraan/perawatan tersedia melalui menu akun. Terapkan `rawat_motor/backend/supabase/001_initial_schema.sql` di Supabase sebelum mencoba cadangan. Backup menambah kendaraan yang belum ada, tidak memperbarui baris cloud yang sudah ada, tidak menghapus data lokal, dan mengecualikan kredensial, path foto/nota, serta perjalanan. Belum ada restore, sinkronisasi otomatis/dua arah, atau penyelesaian konflik selain melewati ID yang sudah ada. Foto dan perjalanan perlu rancangan Storage terpisah.
 2. Lengkapi handler foreground Android agar location stream tetap aktif dan aman di isolate service; lalu uji perekaman saat aplikasi diminimalkan/layar mati, jeda/lanjut, selesai, izin, dan Android 14+ di perangkat fisik sesuai `docs/maps.md`.
 2. Uji notifikasi lokal, izin, jadwal setelah reboot, dan perilaku OEM Android/iOS di perangkat nyata. Jadwal kilometer belum dapat berjalan saat aplikasi benar-benar tertutup karena tidak ada sumber odometer latar belakang.
 3. Sambungkan HP Android lewat kabel USB-C, aktifkan Opsi Pengembang + USB debugging, izinkan dialog RSA, lalu jalankan `flutter run -d <device-id>`. Lingkungan build Android lokal sudah siap; lihat bagian **Lingkungan build Android**.

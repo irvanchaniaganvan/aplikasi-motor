@@ -13,6 +13,7 @@ import 'features/maintenance/domain/use_cases/save_motor_data.dart';
 import 'features/maintenance/presentation/pages/oil_reminder_page.dart';
 import 'features/profile/data/repositories/local_profile_repository.dart';
 import 'features/profile/data/services/cloud_auth_service.dart';
+import 'features/profile/data/services/cloud_vehicle_backup_service.dart';
 import 'features/profile/data/services/supabase_config.dart';
 import 'features/profile/domain/entities/driver_motor_profile.dart';
 import 'features/profile/presentation/pages/local_account_page.dart';
@@ -311,6 +312,9 @@ Widget _buildDashboard({
   required DriverMotorProfile profile,
   List<DriverMotorProfile> vehicles = const [],
 }) {
+  final cloudBackup = SupabaseConfig.isConfigured
+      ? CloudVehicleBackupService(Supabase.instance.client)
+      : null;
   return OilReminderPage(
     loadMotorData: LoadMotorData(
       LocalMotorDataRepository(SharedPreferencesAsync(), vehicleId: profile.id),
@@ -321,6 +325,57 @@ Widget _buildDashboard({
     profile: profile,
     vehicles: vehicles.isEmpty ? [profile] : vehicles,
     vehicleCount: vehicles.isEmpty ? 1 : vehicles.length,
+    onBackupVehicles: cloudBackup == null
+        ? null
+        : () async {
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('Cadangkan kendaraan ke cloud?'),
+                content: const Text(
+                  'Profil motor dan data odometer/servis akan dikirim ke akun Supabase ini. Path foto motor dan nota, perjalanan, serta kata sandi lokal tidak ikut dikirim. Data lokal tetap tersimpan. Kendaraan yang ID-nya sudah ada di cloud akan dilewati tanpa ditimpa.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('Batal'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    child: const Text('Cadangkan'),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed != true || !context.mounted) return;
+            try {
+              final result = await cloudBackup.backup(
+                vehicles: vehicles.isEmpty ? [profile] : vehicles,
+                loadMaintenance: (vehicleId) => LocalMotorDataRepository(
+                  SharedPreferencesAsync(),
+                  vehicleId: vehicleId,
+                ).load(),
+              );
+              if (!context.mounted) return;
+              final message = result.uploaded == 0
+                  ? 'Tidak ada kendaraan baru dicadangkan: semua ID lokal sudah ada di cloud dan tidak diubah.'
+                  : '${result.uploaded} kendaraan dicadangkan. ${result.alreadyInCloud} dengan ID yang sudah ada di cloud dilewati tanpa diubah.';
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(message)));
+            } catch (_) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Cadangan gagal. Data di perangkat tetap aman. Pastikan skema Supabase sudah disiapkan lalu coba lagi.',
+                    ),
+                  ),
+                );
+            }
+          },
     onSelectVehicle: (selected) async {
       await profileRepository.setSelectedProfileId(selected.id);
       if (!context.mounted) return;
