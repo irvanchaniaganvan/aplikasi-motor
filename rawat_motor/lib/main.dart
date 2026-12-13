@@ -153,9 +153,9 @@ Widget _buildAccountPage({
 }) {
   return LocalAccountPage(
     cloudAuthEnabled: cloudAuth != null,
-    initialMode: accountEmail == null
-        ? LocalAccountMode.create
-        : LocalAccountMode.signIn,
+    initialMode: cloudAuth != null || accountEmail != null
+        ? LocalAccountMode.signIn
+        : LocalAccountMode.create,
     initialEmail: accountEmail,
     onSubmit: (mode, email, password) async {
       if (cloudAuth != null) {
@@ -527,7 +527,7 @@ Future<void> _signOut({
 
   final email = cloudAuth == null
       ? await profileRepository.loadAccountEmail()
-      : null;
+      : cloudAuth.currentUserEmail;
   await cloudAuth?.signOut();
   await profileRepository.setSignedIn(false);
   if (!context.mounted) return;

@@ -14,7 +14,7 @@ class CloudAuthService {
   }) async {
     if (createAccount) {
       final response = await _client.auth.signUp(
-        email: email.trim(),
+        email: normalizeCloudEmail(email),
         password: password,
       );
       if (response.session == null) {
@@ -24,7 +24,7 @@ class CloudAuthService {
     }
 
     await _client.auth.signInWithPassword(
-      email: email.trim(),
+      email: normalizeCloudEmail(email),
       password: password,
     );
     return CloudAuthResult.signedIn;
@@ -35,6 +35,8 @@ class CloudAuthService {
   String? get currentUserId => _client.auth.currentUser?.id;
   String? get currentUserEmail => _client.auth.currentUser?.email;
 }
+
+String normalizeCloudEmail(String email) => email.trim().toLowerCase();
 
 String cloudAuthErrorMessage(Object error) {
   if (error is! AuthException) return 'Tidak dapat terhubung. Coba lagi.';

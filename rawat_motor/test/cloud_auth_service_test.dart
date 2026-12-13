@@ -1,0 +1,11 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rawatin/features/profile/data/services/cloud_auth_service.dart';
+
+void main() {
+  test('email cloud dinormalisasi sebelum autentikasi', () {
+    expect(
+      normalizeCloudEmail('  IrVan.Example@Gmail.com  '),
+      'irvan.example@gmail.com',
+    );
+  });
+}
