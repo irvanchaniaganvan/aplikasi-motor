@@ -2436,7 +2436,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () {
-                    final km = int.tryParse(kmController.text.trim());
+                    final km = parseKilometerInput(kmController.text);
                     final monthText = component.userIntervalKmOnly
                         ? ''
                         : monthController.text.trim();
@@ -2753,7 +2753,7 @@ class _OilReminderPageState extends State<OilReminderPage> {
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () async {
-                    final km = int.tryParse(kmController.text.trim());
+                    final km = parseKilometerInput(kmController.text);
                     final intervalKmText = intervalKmController.text.trim();
                     final intervalKm = intervalKmText.isEmpty
                         ? null
@@ -2787,16 +2787,22 @@ class _OilReminderPageState extends State<OilReminderPage> {
                         cost == null ||
                         cost < 0) {
                       if (!context.mounted) return;
+                      final validationMessage = km == null || km < 0
+                          ? 'Masukkan KM servis berupa angka 0 atau lebih, misalnya 35.820.'
+                          : intervalKmText.isNotEmpty &&
+                                (intervalKm == null || intervalKm <= 0)
+                          ? 'Interval kilometer harus berupa angka lebih dari 0.'
+                          : intervalTimeText.isNotEmpty &&
+                                (intervalTimeValue == null ||
+                                    intervalTimeValue <= 0)
+                          ? 'Interval waktu harus berupa angka lebih dari 0.'
+                          : showScheduleSettings &&
+                                intervalKm == null &&
+                                intervalMonths == null
+                          ? 'Isi interval kilometer, waktu, atau keduanya.'
+                          : 'Biaya harus berupa angka 0 atau lebih.';
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            showScheduleSettings &&
-                                    intervalKm == null &&
-                                    intervalMonths == null
-                                ? 'Isi interval kilometer, waktu, atau keduanya.'
-                                : 'Pastikan KM ${isInspection ? 'pemeriksaan' : 'servis'}, interval, dan biaya diisi dengan angka yang valid.',
-                          ),
-                        ),
+                        SnackBar(content: Text(validationMessage)),
                       );
                       return;
                     }

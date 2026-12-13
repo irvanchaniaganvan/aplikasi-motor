@@ -12,6 +12,14 @@ String formatNumber(int value) {
 
 String formatKm(int value) => '${formatNumber(value)} km';
 
+/// Parses an odometer value with optional thousands separators, e.g. 35.820.
+int? parseKilometerInput(String value) {
+  final input = value.trim();
+  if (RegExp(r'^\d+$').hasMatch(input)) return int.tryParse(input);
+  if (!RegExp(r'^\d{1,3}(?:[., ]\d{3})+$').hasMatch(input)) return null;
+  return int.tryParse(input.replaceAll(RegExp(r'[., ]'), ''));
+}
+
 /// Formats decimal quantities for Indonesian UI without changing stored data.
 String formatIndonesianDecimal(String value) => value.replaceAllMapped(
   RegExp(r'(?<=\d)\.(?=\d{1,2}\s*(?:L|liter)\b)', caseSensitive: false),

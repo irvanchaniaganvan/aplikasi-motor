@@ -2155,7 +2155,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repository = _MemoryMotorDataRepository()
       ..data = const MotorData(
-        currentOdometer: 34987,
+        currentOdometer: 35909,
         lastOilOdometer: 0,
         oilInterval: 3000,
       );
@@ -2184,7 +2184,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Catat servis').first);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '30000');
+    await tester.enterText(find.byType(TextField).first, '35.820');
     await tester.tap(find.text('Atur interval penggantian'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(1), '25000');
@@ -2200,9 +2200,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Catat servis di KM sebelumnya?'), findsOneWidget);
     expect(find.text('KM motor sekarang'), findsOneWidget);
-    expect(find.text('34.987 km'), findsOneWidget);
+    expect(find.text('35.909 km'), findsOneWidget);
     expect(find.text('KM saat servis'), findsOneWidget);
-    expect(find.text('30.000 km'), findsOneWidget);
+    expect(find.text('35.820 km'), findsOneWidget);
     expect(
       find.text(
         'Riwayat servis tetap dicatat. Odometer utama tidak akan berubah.',
@@ -2213,7 +2213,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.data!.serviceHistory, isEmpty);
-    expect(repository.data!.currentOdometer, 34987);
+    expect(repository.data!.currentOdometer, 35909);
 
     await tester.ensureVisible(find.text('Simpan'));
     await tester.tap(find.text('Simpan'));
@@ -2222,10 +2222,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final tireState = repository.data!.componentStates.single;
-    expect(tireState.lastServicedKm, 30000);
+    expect(tireState.lastServicedKm, 35820);
     expect(tireState.intervalKmOverride, 25000);
     expect(tireState.intervalMonthsOverride, 24);
-    expect(repository.data!.currentOdometer, 34987);
+    expect(repository.data!.currentOdometer, 35909);
   });
 
   testWidgets(
