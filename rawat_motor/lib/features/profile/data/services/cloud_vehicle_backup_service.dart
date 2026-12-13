@@ -13,6 +13,26 @@ class CloudVehicleBackupResult {
   final int alreadyInCloud;
 }
 
+class CloudVehicleRestoreResult {
+  const CloudVehicleRestoreResult({
+    required this.restored,
+    required this.alreadyOnDevice,
+  });
+
+  final List<CloudVehicleBackupRecord> restored;
+  final int alreadyOnDevice;
+}
+
+class CloudVehicleBackupRecord {
+  const CloudVehicleBackupRecord({
+    required this.profile,
+    required this.maintenance,
+  });
+
+  final DriverMotorProfile profile;
+  final MotorData? maintenance;
+}
+
 /// Creates cloud backups without updating rows already owned by this user.
 class CloudVehicleBackupService {
   CloudVehicleBackupService(this._client);
@@ -63,6 +83,106 @@ class CloudVehicleBackupService {
       alreadyInCloud: vehicles.length - missing.length,
     );
   }
+
+  Future<CloudVehicleRestoreResult> restore({
+    required Set<String> localVehicleIds,
+  }) async {
+    if (_client.auth.currentUser?.id == null) {
+      throw StateError('Masuk ke akun Rawatin sebelum memulihkan cadangan.');
+    }
+    final rows = await _client
+        .from('vehicles')
+        .select('local_id, profile, maintenance');
+    final restored = <CloudVehicleBackupRecord>[];
+    var alreadyOnDevice = 0;
+    for (final row in rows) {
+      final localId = row['local_id'];
+      if (localId is! String || localId.isEmpty) {
+        throw const FormatException('ID kendaraan cloud tidak valid.');
+      }
+      if (localVehicleIds.contains(localId)) {
+        alreadyOnDevice++;
+        continue;
+      }
+      restored.add(cloudBackupRecordFromJson(row));
+    }
+    return CloudVehicleRestoreResult(
+      restored: restored,
+      alreadyOnDevice: alreadyOnDevice,
+    );
+  }
+}
+
+CloudVehicleBackupRecord cloudBackupRecordFromJson(Map<String, dynamic> row) {
+  final localId = row['local_id'];
+  final rawProfile = row['profile'];
+  final rawMaintenance = row['maintenance'];
+  if (localId is! String || localId.isEmpty || rawProfile is! Map) {
+    throw const FormatException('Profil kendaraan cloud tidak valid.');
+  }
+  final profileJson = Map<String, dynamic>.from(rawProfile);
+  profileJson['id'] = localId;
+  // Paths reference files on the old device and must never be restored.
+  profileJson.remove('photoPath');
+  final maintenance = rawMaintenance == null
+      ? null
+      : rawMaintenance is Map
+      ? _maintenanceFromCloudBackup(Map<String, dynamic>.from(rawMaintenance))
+      : throw const FormatException('Data perawatan cloud tidak valid.');
+  return CloudVehicleBackupRecord(
+    profile: profileFromCloudBackup(profileJson),
+    maintenance: maintenance,
+  );
+}
+
+MotorData _maintenanceFromCloudBackup(Map<String, dynamic> json) {
+  final rawHistory = json['serviceHistory'];
+  if (rawHistory is List) {
+    json['serviceHistory'] = rawHistory
+        .map((item) {
+          if (item is! Map) {
+            throw const FormatException('Riwayat servis cloud tidak valid.');
+          }
+          final record = Map<String, dynamic>.from(item);
+          record.remove('receiptPath');
+          return record;
+        })
+        .toList(growable: false);
+  }
+  return MotorData.fromJson(json);
+}
+
+DriverMotorProfile profileFromCloudBackup(Map<String, dynamic> json) {
+  if (json['driverName'] is! String ||
+      json['brand'] is! String ||
+      json['model'] is! String ||
+      json['year'] is! int) {
+    throw const FormatException('Profil kendaraan cloud tidak lengkap.');
+  }
+  final purchaseDateRaw = json['purchaseDate'];
+  final purchaseDate = purchaseDateRaw is String
+      ? DateTime.tryParse(purchaseDateRaw)
+      : null;
+  if (purchaseDateRaw != null && purchaseDate == null) {
+    throw const FormatException('Tanggal pembelian cloud tidak valid.');
+  }
+  return DriverMotorProfile(
+    id: json['id'] as String,
+    driverName: json['driverName'] as String,
+    brand: json['brand'] as String,
+    model: json['model'] as String,
+    year: json['year'] as int,
+    motorType: json['motorType'] as String?,
+    cooling: json['cooling'] as String?,
+    frontBrake: json['frontBrake'] as String?,
+    rearBrake: json['rearBrake'] as String?,
+    brakeSystem: json['brakeSystem'] as String?,
+    motorVariant: json['motorVariant'] as String?,
+    maintenanceMotorId: json['maintenanceMotorId'] as String?,
+    transmission: json['transmission'] as String?,
+    nickname: json['nickname'] as String?,
+    purchaseDate: purchaseDate,
+  );
 }
 
 Map<String, Object?> profileForCloudBackup(DriverMotorProfile profile) => {

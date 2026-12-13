@@ -238,6 +238,7 @@ class RawatinTopBar extends StatelessWidget {
     this.onEditProfile,
     this.onSignOut,
     this.onBackupVehicles,
+    this.onRestoreVehicles,
     this.vehicleCount = 1,
     this.onSelectVehicle,
     this.onAddVehicle,
@@ -251,6 +252,7 @@ class RawatinTopBar extends StatelessWidget {
   final VoidCallback? onEditProfile;
   final VoidCallback? onSignOut;
   final VoidCallback? onBackupVehicles;
+  final VoidCallback? onRestoreVehicles;
   final int vehicleCount;
   final ValueChanged<DriverMotorProfile>? onSelectVehicle;
   final VoidCallback? onAddVehicle;
@@ -401,6 +403,7 @@ class RawatinTopBar extends StatelessWidget {
                   onEditProfile: onEditProfile,
                   onSignOut: onSignOut,
                   onBackupVehicles: onBackupVehicles,
+                  onRestoreVehicles: onRestoreVehicles,
                 ),
               ] else
                 RawatinAccountMenu(
@@ -408,6 +411,7 @@ class RawatinTopBar extends StatelessWidget {
                   onEditProfile: onEditProfile,
                   onSignOut: onSignOut,
                   onBackupVehicles: onBackupVehicles,
+                  onRestoreVehicles: onRestoreVehicles,
                 ),
             ],
           ),
@@ -423,6 +427,7 @@ class RawatinAccountMenu extends StatelessWidget {
     this.onEditProfile,
     this.onSignOut,
     this.onBackupVehicles,
+    this.onRestoreVehicles,
     super.key,
   });
 
@@ -430,6 +435,7 @@ class RawatinAccountMenu extends StatelessWidget {
   final VoidCallback? onEditProfile;
   final VoidCallback? onSignOut;
   final VoidCallback? onBackupVehicles;
+  final VoidCallback? onRestoreVehicles;
 
   @override
   Widget build(BuildContext context) {
@@ -451,6 +457,7 @@ class RawatinAccountMenu extends StatelessWidget {
         if (value == 'edit') onEditProfile?.call();
         if (value == 'signout') onSignOut?.call();
         if (value == 'backup') onBackupVehicles?.call();
+        if (value == 'restore') onRestoreVehicles?.call();
       },
       itemBuilder: (context) => [
         if (onEditProfile != null)
@@ -459,6 +466,11 @@ class RawatinAccountMenu extends StatelessWidget {
           const PopupMenuItem(
             value: 'backup',
             child: Text('Cadangkan ke cloud'),
+          ),
+        if (onRestoreVehicles != null)
+          const PopupMenuItem(
+            value: 'restore',
+            child: Text('Pulihkan dari cloud'),
           ),
         if (onSignOut != null)
           const PopupMenuItem(value: 'signout', child: Text('Keluar')),

@@ -2,7 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rawatin/features/maintenance/domain/entities/motor_data.dart';
 import 'package:rawatin/features/maintenance/domain/entities/service_record.dart';
 import 'package:rawatin/features/profile/data/services/cloud_vehicle_backup_service.dart';
+import 'package:rawatin/features/profile/data/repositories/local_profile_repository.dart';
 import 'package:rawatin/features/profile/domain/entities/driver_motor_profile.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
   test('profil untuk cloud tidak menyertakan path foto lokal', () {
@@ -50,4 +54,86 @@ void main() {
   test('maintenance kosong tetap null', () {
     expect(maintenanceForCloudBackup(null), isNull);
   });
+
+  test('cloud JSON memulihkan profil dan mengabaikan path file lokal', () {
+    final record = cloudBackupRecordFromJson({
+      'local_id': 'vehicle-cloud-1',
+      'profile': {
+        'id': 'stale-id',
+        'driverName': 'Irvan',
+        'brand': 'Yamaha',
+        'model': 'Gear',
+        'year': 2024,
+        'photoPath': r'C:\old-device\photo.png',
+      },
+      'maintenance': {
+        'currentOdometer': 12000,
+        'lastOilOdometer': 10000,
+        'oilInterval': 3000,
+        'serviceHistory': [
+          {
+            'date': '2026-01-01T00:00:00.000',
+            'odometer': 10000,
+            'item': 'Oli mesin',
+            'receiptPath': r'C:\old-device\receipt.png',
+          },
+        ],
+      },
+    });
+
+    expect(record.profile.id, 'vehicle-cloud-1');
+    expect(record.profile.photoPath, isNull);
+    expect(record.maintenance!.currentOdometer, 12000);
+    expect(record.maintenance!.serviceHistory.single.receiptPath, isNull);
+  });
+
+  test('cloud JSON invalid ditolak agar tidak menulis profil parsial', () {
+    expect(
+      () => cloudBackupRecordFromJson({
+        'local_id': 'vehicle-bad',
+        'profile': {'driverName': 'Irvan'},
+        'maintenance': null,
+      }),
+      throwsFormatException,
+    );
+  });
+
+  test(
+    'import menambahkan profil baru tanpa menimpa profil lokal yang sama',
+    () async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'rawatin.profiles.v1': '[{"id":"vehicle-local","driverName":"Nama lokal","brand":"Honda","model":"BeAT","year":2022}]',
+            'rawatin.selected_profile.v1': 'vehicle-local',
+          });
+      final repository = LocalProfileRepository(SharedPreferencesAsync());
+
+      final vehicles = await repository.importVehiclesIfMissing([
+        const DriverMotorProfile(
+          id: 'vehicle-local',
+          driverName: 'Nama dari cloud',
+          brand: 'Yamaha',
+          model: 'Gear',
+          year: 2025,
+        ),
+        const DriverMotorProfile(
+          id: 'vehicle-new',
+          driverName: 'Irvan',
+          brand: 'Yamaha',
+          model: 'Gear',
+          year: 2024,
+        ),
+      ]);
+
+      expect(vehicles, hasLength(2));
+      expect(
+        vehicles
+            .firstWhere((vehicle) => vehicle.id == 'vehicle-local')
+            .driverName,
+        'Nama lokal',
+      );
+      expect(await repository.loadSelectedProfileId(), 'vehicle-local');
+      expect(vehicles.any((vehicle) => vehicle.id == 'vehicle-new'), isTrue);
+    },
+  );
 }

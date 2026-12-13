@@ -67,6 +67,27 @@ class LocalProfileRepository {
     await _saveLegacyProfile(normalized);
   }
 
+  /// Adds imported cloud profiles without changing any profile already local.
+  Future<List<DriverMotorProfile>> importVehiclesIfMissing(
+    List<DriverMotorProfile> imported,
+  ) async {
+    final vehicles = List<DriverMotorProfile>.from(await loadAll());
+    final wasEmpty = vehicles.isEmpty;
+    final ids = vehicles.map((vehicle) => vehicle.id).toSet();
+    final added = imported
+        .where((vehicle) => !ids.contains(vehicle.id))
+        .toList(growable: false);
+    vehicles.addAll(added);
+    if (added.isNotEmpty) {
+      await saveAll(vehicles);
+      if (wasEmpty) {
+        await setSelectedProfileId(vehicles.first.id);
+        await _saveLegacyProfile(vehicles.first);
+      }
+    }
+    return vehicles;
+  }
+
   Future<DriverMotorProfile?> deleteVehicle(String id) async {
     final vehicles = await loadAll();
     final removed = vehicles.where((item) => item.id == id).firstOrNull;

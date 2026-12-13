@@ -22,21 +22,21 @@ Android membutuhkan Android Studio/Android SDK yang terpasang dan dikonfigurasi.
 
 ## Catatan implementasi
 
-- Data akun demo, profil kendaraan, odometer, pengingat, dan riwayat tetap disimpan lokal menggunakan `shared_preferences`. Dengan Supabase Auth, pengguna dapat membuat cadangan satu arah profil kendaraan dan data perawatan melalui menu akun **Cadangkan ke cloud** setelah menjalankan `backend/supabase/001_initial_schema.sql`. Backup tidak menghapus data lokal, tidak menimpa row cloud yang sudah ada, dan tidak menyinkronkan foto, perjalanan, atau kredensial lokal. Ini belum merupakan restore atau sinkronisasi dua arah.
+- Data akun demo, profil kendaraan, odometer, pengingat, dan riwayat tetap disimpan lokal menggunakan `shared_preferences`. Dengan Supabase Auth, pengguna dapat membuat cadangan satu arah dari menu akun dan memilih **Pulihkan dari cloud** untuk menambahkan kendaraan cloud yang belum ada di perangkat. Pemulihan tidak menimpa profil lokal dengan ID sama; data lokal tetap dipertahankan. Path foto/nota, perjalanan, dan kredensial lokal tidak ikut backup/restore. Ini belum merupakan sinkronisasi otomatis atau dua arah.
 - Supabase Auth email/password tahap awal tersedia bila aplikasi dijalankan dengan Project URL dan publishable key:
 
   ```powershell
   flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
   ```
 
-  Ambil kedua nilai dari Project Settings → API Keys. Publishable key memang untuk client app; jangan memakai database password atau `service_role` key di Flutter. Tanpa konfigurasi, mode akun lokal demo tetap berjalan. Auth cloud tidak otomatis menyinkronkan profil/perawatan dan tidak menghapus data lokal; cadangan cloud dilakukan manual dari menu akun.
+  Ambil kedua nilai dari Project Settings → API Keys. Publishable key memang untuk client app; jangan memakai database password atau `service_role` key di Flutter. Tanpa konfigurasi, mode akun lokal demo tetap berjalan. Data cloud tidak otomatis disinkronkan; backup dan pemulihan kendaraan dilakukan manual dari menu akun/halaman setup.
 - Supabase Auth opsional untuk pengembangan. Berikan Project URL dan publishable key saat menjalankan aplikasi:
 
   ```powershell
   flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
   ```
 
-  Nilainya ada di Project Settings → API Keys pada dashboard Supabase. Publishable key memang untuk client app; jangan gunakan database password atau `service_role` key di Flutter. Tanpa konfigurasi tersebut, alur akun lokal demo tetap digunakan. Auth tidak otomatis menyinkronkan data atau menghapus data lokal; cadangan cloud dilakukan manual dari menu akun.
+  Nilainya ada di Project Settings → API Keys pada dashboard Supabase. Publishable key memang untuk client app; jangan gunakan database password atau `service_role` key di Flutter. Tanpa konfigurasi tersebut, alur akun lokal demo tetap digunakan. Data cloud tidak otomatis disinkronkan; backup dan pemulihan kendaraan dilakukan manual dari menu akun/halaman setup.
 - **Menjalankan Windows dengan Supabase dari VS Code:** atur environment variable pengguna Windows dari PowerShell (ganti contoh dengan nilai proyekmu):
 
   ```powershell

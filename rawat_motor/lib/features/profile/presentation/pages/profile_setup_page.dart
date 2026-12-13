@@ -30,12 +30,14 @@ Map<String, String> brakeSystemOptionsForBrand(String? brand) {
 class ProfileSetupPage extends StatefulWidget {
   const ProfileSetupPage({
     required this.onSave,
+    this.onRestoreFromCloud,
     this.initialProfile,
     this.catalog,
     this.photoService,
     super.key,
   });
   final Future<void> Function(DriverMotorProfile profile) onSave;
+  final Future<void> Function()? onRestoreFromCloud;
   final DriverMotorProfile? initialProfile;
   final MotorModelCatalog? catalog;
   final VehiclePhotoService? photoService;
@@ -309,6 +311,16 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                       ),
                     ],
                   ),
+                  if (widget.onRestoreFromCloud != null) ...[
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: widget.onRestoreFromCloud,
+                        icon: const Icon(Icons.cloud_download_outlined),
+                        label: const Text('Pulihkan kendaraan dari cloud'),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 26),
                   Container(
                     padding: const EdgeInsets.all(24),

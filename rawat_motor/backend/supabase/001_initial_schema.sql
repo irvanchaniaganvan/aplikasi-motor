@@ -24,6 +24,10 @@ create index if not exists vehicles_user_updated_at_idx
 
 alter table public.vehicles enable row level security;
 
+-- Table privileges and RLS are separate: authenticated users may read and
+-- insert, while the policies below restrict rows to the signed-in owner.
+grant select, insert on table public.vehicles to authenticated;
+
 drop policy if exists "Users can read their own vehicles" on public.vehicles;
 create policy "Users can read their own vehicles"
   on public.vehicles for select

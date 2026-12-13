@@ -287,6 +287,83 @@ Widget _buildProfileSetupPage({
   required LocalMotorDataRepository motorDataRepository,
 }) {
   return ProfileSetupPage(
+    onRestoreFromCloud: SupabaseConfig.isConfigured
+        ? () async {
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('Pulihkan kendaraan dari cloud?'),
+                content: const Text(
+                  'Cadangan akan diunduh ke perangkat ini. Data profil dan perawatan lokal yang sudah ada tidak akan ditimpa. Path foto dan nota tidak dapat dipulihkan.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('Batal'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    child: const Text('Pulihkan'),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed != true || !context.mounted) return;
+            try {
+              final result = await CloudVehicleBackupService(
+                Supabase.instance.client,
+              ).restore(localVehicleIds: const {});
+              if (result.restored.isEmpty) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      result.alreadyOnDevice == 0
+                          ? 'Belum ada kendaraan di cadangan cloud akun ini.'
+                          : 'Semua kendaraan dari cloud sudah ada di perangkat.',
+                    ),
+                  ),
+                );
+                return;
+              }
+              for (final record in result.restored) {
+                final maintenance = record.maintenance;
+                if (maintenance == null) continue;
+                await LocalMotorDataRepository(
+                  SharedPreferencesAsync(),
+                  vehicleId: record.profile.id,
+                ).save(maintenance);
+              }
+              final allProfiles = await profileRepository
+                  .importVehiclesIfMissing(
+                    result.restored.map((record) => record.profile).toList(),
+                  );
+              final selected = result.restored.first.profile;
+              await profileRepository.setSelectedProfileId(selected.id);
+              if (!context.mounted) return;
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (destinationContext) => _buildDashboard(
+                    context: destinationContext,
+                    profileRepository: profileRepository,
+                    motorDataRepository: motorDataRepository,
+                    profile: selected,
+                    vehicles: allProfiles,
+                  ),
+                ),
+              );
+            } catch (_) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Pemulihan gagal. Data lokal tetap aman. Periksa koneksi dan skema Supabase, lalu coba lagi.',
+                  ),
+                ),
+              );
+            }
+          }
+        : null,
     onSave: (profile) async {
       await profileRepository.saveVehicle(profile);
       if (!context.mounted) return;
@@ -371,6 +448,104 @@ Widget _buildDashboard({
                   const SnackBar(
                     content: Text(
                       'Cadangan gagal. Data di perangkat tetap aman. Pastikan skema Supabase sudah disiapkan lalu coba lagi.',
+                    ),
+                  ),
+                );
+            }
+          },
+    onRestoreVehicles: cloudBackup == null
+        ? null
+        : () async {
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('Pulihkan kendaraan dari cloud?'),
+                content: const Text(
+                  'Kendaraan cloud yang belum ada di perangkat akan ditambahkan. Data lokal dengan ID sama tidak akan diubah. Pemulihan tidak mengunduh foto motor atau nota, dan tidak menghapus data cloud.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('Batal'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    child: const Text('Pulihkan'),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed != true || !context.mounted) return;
+            try {
+              final existingProfiles = await profileRepository.loadAll();
+              final result = await cloudBackup.restore(
+                localVehicleIds: existingProfiles
+                    .map((vehicle) => vehicle.id)
+                    .toSet(),
+              );
+              for (final record in result.restored) {
+                final maintenance = record.maintenance;
+                if (maintenance == null) continue;
+                await LocalMotorDataRepository(
+                  SharedPreferencesAsync(),
+                  vehicleId: record.profile.id,
+                ).save(maintenance);
+              }
+              final allProfiles = await profileRepository
+                  .importVehiclesIfMissing(
+                    result.restored.map((record) => record.profile).toList(),
+                  );
+              if (!context.mounted) return;
+              if (result.restored.isEmpty) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        result.alreadyOnDevice == 0
+                            ? 'Belum ada kendaraan di cadangan cloud akun ini.'
+                            : '${result.alreadyOnDevice} kendaraan sudah ada di perangkat; tidak ada data yang diubah.',
+                      ),
+                    ),
+                  );
+                return;
+              }
+              final preferredId = existingProfiles.isEmpty
+                  ? result.restored.first.profile.id
+                  : profile.id;
+              await profileRepository.setSelectedProfileId(preferredId);
+              if (!context.mounted) return;
+              final selected = allProfiles.firstWhere(
+                (vehicle) => vehicle.id == preferredId,
+              );
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      '${result.restored.length} kendaraan dipulihkan. ${result.alreadyOnDevice} yang sudah ada di perangkat tidak diubah.',
+                    ),
+                  ),
+                );
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (destinationContext) => _buildDashboard(
+                    context: destinationContext,
+                    profileRepository: profileRepository,
+                    motorDataRepository: motorDataRepository,
+                    profile: selected,
+                    vehicles: allProfiles,
+                  ),
+                ),
+              );
+            } catch (_) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Pemulihan gagal. Data lokal tetap aman. Pastikan skema Supabase tersedia lalu coba lagi.',
                     ),
                   ),
                 );

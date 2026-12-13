@@ -1,9 +1,9 @@
 # Supabase setup for Rawatin
 
 This folder contains the first cloud-data schema for account-based vehicle
-backup. Flutter can use Supabase Auth when configured. The app currently offers
-an explicit, one-way backup action; it does not download cloud data or overwrite
-existing cloud rows.
+backup. Flutter can use Supabase Auth when configured. The app offers explicit
+backup and restore actions; it does not sync automatically or overwrite
+conflicting local/cloud vehicle IDs.
 
 ## What the initial schema stores
 
@@ -19,7 +19,8 @@ The `public.vehicles` table stores one row per vehicle and account:
 Profile photos and trip route files currently live as local files, so they are
 not transferred. Local photo paths and account demo credentials are excluded.
 If a vehicle's `local_id` already exists in the account, its cloud row is left
-unchanged. This is a backup foundation, not full synchronization or restore.
+unchanged by backup. Restore adds only IDs not already on device. This is not
+full or automatic synchronization.
 
 ## Initial project setup
 
@@ -27,7 +28,8 @@ unchanged. This is a backup foundation, not full synchronization or restore.
 2. In **Authentication → Providers**, enable Email. For production, keep email
    confirmation enabled and configure the project's email delivery settings.
 3. Open **SQL Editor → New query**, paste the contents of
-   `001_initial_schema.sql`, and run it.
+   `001_initial_schema.sql`, and run it. The script grants the authenticated
+   role read/insert privileges; RLS policies still scope rows to each user.
 4. In **Project Settings → API**, note the project URL and the public
    `anon`/publishable key. These are client configuration values, not the
    database password or `service_role` key. Never put a `service_role` key in
@@ -40,8 +42,9 @@ flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-de
 ```
 
 Without these values, Flutter keeps using the existing local demo account.
-After applying `001_initial_schema.sql`, sign in to Rawatin, open the account
-menu, and choose **Cadangkan ke cloud**. If the schema is missing or a request
-fails, the app reports failure and leaves device data untouched. Do not delete
-or reset local app data; cloud restore, conflict resolution, photo storage, and
-trip synchronization are not implemented yet.
+After applying `001_initial_schema.sql`, sign in to Rawatin. Use **Cadangkan ke
+cloud** from the account menu to upload missing vehicle IDs, or **Pulihkan dari
+cloud** to add cloud vehicles not present on the device. A failed request leaves
+local data untouched. Restore does not download photo/receipt files or trips;
+automatic sync and conflict merging are not implemented. Do not delete or reset
+local app data.
