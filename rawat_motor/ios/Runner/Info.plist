@@ -8,6 +8,19 @@
 	<string>Rawatin mengirim pengingat lokal agar kamu tidak melewatkan jadwal perawatan motor.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>io.rawatin.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>io.rawatin.app</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
