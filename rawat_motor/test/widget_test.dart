@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rawatin/main.dart' show ManageVehiclesDialog;
@@ -647,6 +648,41 @@ void main() {
     await tester.ensureVisible(
       find.textContaining('Mode demo: akun dan data hanya tersimpan'),
     );
+  });
+
+  testWidgets('halaman akun menampilkan error dan mencegah submit ganda', (
+    tester,
+  ) async {
+    final completer = Completer<String?>();
+    var submitCount = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocalAccountPage(
+          initialEmail: 'irvan@example.com',
+          onSubmit: (mode, email, password) {
+            submitCount++;
+            return completer.future;
+          },
+        ),
+      ),
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey('account-password-input')),
+      'sandi123',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.pump();
+    expect(find.text('Memproses…'), findsOneWidget);
+    expect(submitCount, 1);
+
+    await tester.tap(find.text('Memproses…'));
+    await tester.pump();
+    expect(submitCount, 1);
+
+    completer.complete('Email atau kata sandi tidak cocok.');
+    await tester.pumpAndSettle();
+    expect(find.text('Email atau kata sandi tidak cocok.'), findsOneWidget);
   });
 
   testWidgets('halaman akun cloud menjelaskan login lintas perangkat', (
