@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum CloudAuthResult { signedIn, emailConfirmationRequired }
 
+enum CloudIdentityProvider { google, apple }
+
 class CloudAuthService {
   CloudAuthService(this._client);
+
+  static const redirectUrl = 'io.rawatin.app://login-callback';
 
   final SupabaseClient _client;
 
@@ -31,6 +37,47 @@ class CloudAuthService {
   }
 
   Future<void> signOut() => _client.auth.signOut();
+
+  Stream<AuthState> get authStateChanges => _client.auth.onAuthStateChange;
+
+  Future<void> signInWithProvider(CloudIdentityProvider provider) async {
+    final authenticated = _waitForAuthEvent(AuthChangeEvent.signedIn);
+    final launched = await _client.auth.signInWithOAuth(
+      _oauthProvider(provider),
+      redirectTo: redirectUrl,
+    );
+    if (!launched) throw StateError('Browser login tidak dapat dibuka.');
+    await authenticated;
+  }
+
+  Future<void> linkProvider(CloudIdentityProvider provider) {
+    if (_client.auth.currentUser == null) {
+      throw StateError('Masuk ke akun Rawatin sebelum menghubungkan provider.');
+    }
+    return _linkProvider(provider);
+  }
+
+  Future<void> _linkProvider(CloudIdentityProvider provider) async {
+    final linked = _waitForAuthEvent(AuthChangeEvent.userUpdated);
+    final launched = await _client.auth.linkIdentity(
+      _oauthProvider(provider),
+      redirectTo: redirectUrl,
+    );
+    if (!launched) throw StateError('Browser login tidak dapat dibuka.');
+    await linked;
+  }
+
+  Future<void> _waitForAuthEvent(AuthChangeEvent expected) async {
+    await _client.auth.onAuthStateChange
+        .firstWhere((state) => state.event == expected)
+        .timeout(const Duration(minutes: 3));
+  }
+
+  bool hasProvider(CloudIdentityProvider provider) =>
+      _client.auth.currentUser?.identities?.any(
+        (identity) => identity.provider == provider.name,
+      ) ??
+      false;
 
   Future<void> requestPasswordReset(String email) =>
       _client.auth.resetPasswordForEmail(normalizeCloudEmail(email));
@@ -105,6 +152,12 @@ class CloudAuthService {
   String? get currentUserId => _client.auth.currentUser?.id;
   String? get currentUserEmail => _client.auth.currentUser?.email;
 }
+
+OAuthProvider _oauthProvider(CloudIdentityProvider provider) =>
+    switch (provider) {
+      CloudIdentityProvider.google => OAuthProvider.google,
+      CloudIdentityProvider.apple => OAuthProvider.apple,
+    };
 
 String normalizeCloudEmail(String email) => email.trim().toLowerCase();
 
