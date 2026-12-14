@@ -1,5 +1,4 @@
 import '../../domain/services/ai_service.dart';
-import 'fake_ai_service.dart';
 import 'http_ai_service.dart';
 
 abstract final class AiServiceFactory {
@@ -19,12 +18,23 @@ abstract final class AiServiceFactory {
 
   /// Membuat instance [AiService] aktif.
   ///
-  /// Menggunakan [FakeAiService] secara default jika URL backend kosong,
-  /// sehingga aplikasi tetap dapat berjalan penuh tanpa dependensi backend.
+  /// Menampilkan layanan belum dikonfigurasi jika URL backend kosong.
   static AiService createDefault() {
     if (backendUrl.trim().isNotEmpty) {
       return HttpAiService(baseUrl: backendUrl.trim());
     }
-    return const FakeAiService();
+    return const _UnconfiguredAiService();
+  }
+}
+
+class _UnconfiguredAiService implements AiService {
+  const _UnconfiguredAiService();
+
+  @override
+  Future<AiOilResponse> askOilGuide(AiOilRequest request) async {
+    throw const AiServiceException(
+      code: 'ai_unconfigured',
+      message: 'PitMate belum tersedia karena backend AI belum dikonfigurasi.',
+    );
   }
 }
