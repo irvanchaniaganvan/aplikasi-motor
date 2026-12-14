@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/rawatin_logo.dart';
+import '../../data/services/cloud_auth_service.dart';
 
 enum LocalAccountMode { signIn, create }
 
@@ -11,6 +12,7 @@ class LocalAccountPage extends StatefulWidget {
     this.initialMode = LocalAccountMode.signIn,
     this.initialEmail,
     this.cloudAuthEnabled = false,
+    this.onOAuthSignIn,
     this.onRequestPasswordReset,
     this.onCompletePasswordReset,
     super.key,
@@ -25,6 +27,7 @@ class LocalAccountPage extends StatefulWidget {
   final LocalAccountMode initialMode;
   final String? initialEmail;
   final bool cloudAuthEnabled;
+  final Future<String?> Function(CloudIdentityProvider provider)? onOAuthSignIn;
   final Future<String?> Function(String email)? onRequestPasswordReset;
   final Future<String?> Function(
     String email,
@@ -88,6 +91,29 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
       setState(() {
         _busy = false;
         _error = 'Terjadi kesalahan. Coba lagi.';
+      });
+    }
+  }
+
+  Future<void> _submitOAuth(CloudIdentityProvider provider) async {
+    final callback = widget.onOAuthSignIn;
+    if (callback == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final error = await callback(provider);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = 'Tidak dapat memulai login. Coba lagi.';
       });
     }
   }
@@ -530,6 +556,73 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                                               : 'Masuk',
                                         ),
                                       ),
+                                      if (widget.cloudAuthEnabled &&
+                                          widget.onOAuthSignIn != null) ...[
+                                        const SizedBox(height: AppSpacing.md),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Divider(
+                                                color: colors.line,
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: AppSpacing.md,
+                                                  ),
+                                              child: Text(
+                                                'atau lanjutkan dengan',
+                                                style: TextStyle(
+                                                  color: colors.muted,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: Divider(
+                                                color: colors.line,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: AppSpacing.sm),
+                                        OutlinedButton.icon(
+                                          onPressed: _busy
+                                              ? null
+                                              : () => _submitOAuth(
+                                                  CloudIdentityProvider.google,
+                                                ),
+                                          icon: const Icon(
+                                            Icons.g_mobiledata_rounded,
+                                          ),
+                                          label: const Text(
+                                            'Lanjutkan dengan Google',
+                                          ),
+                                          style: OutlinedButton.styleFrom(
+                                            minimumSize: const Size.fromHeight(
+                                              48,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: AppSpacing.sm),
+                                        OutlinedButton.icon(
+                                          onPressed: _busy
+                                              ? null
+                                              : () => _submitOAuth(
+                                                  CloudIdentityProvider.apple,
+                                                ),
+                                          icon: const Icon(Icons.apple_rounded),
+                                          label: const Text(
+                                            'Lanjutkan dengan Apple',
+                                          ),
+                                          style: OutlinedButton.styleFrom(
+                                            minimumSize: const Size.fromHeight(
+                                              48,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                       if (widget.cloudAuthEnabled &&
                                           !isCreating) ...[
                                         const SizedBox(height: AppSpacing.sm),
