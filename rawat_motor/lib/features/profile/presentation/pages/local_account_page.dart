@@ -46,6 +46,7 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
   final _newPassword = TextEditingController();
   late LocalAccountMode _mode;
   bool _busy = false;
+  bool _passwordVisible = false;
   String? _error;
 
   @override
@@ -409,14 +410,32 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                                 ),
                                 const SizedBox(height: AppSpacing.md),
                                 TextFormField(
+                                  key: const ValueKey('account-password-input'),
                                   controller: _password,
-                                  obscureText: true,
+                                  obscureText: !_passwordVisible,
                                   decoration: InputDecoration(
                                     labelText: 'Kata sandi',
                                     prefixIcon: Icon(
                                       AppIcons.lock,
                                       color: colors.muted,
                                       size: 20,
+                                    ),
+                                    suffixIcon: IconButton(
+                                      key: const ValueKey(
+                                        'toggle-account-password-visibility',
+                                      ),
+                                      tooltip: _passwordVisible
+                                          ? 'Sembunyikan kata sandi'
+                                          : 'Tampilkan kata sandi',
+                                      onPressed: () => setState(
+                                        () => _passwordVisible =
+                                            !_passwordVisible,
+                                      ),
+                                      icon: Icon(
+                                        _passwordVisible
+                                            ? Icons.visibility_off_rounded
+                                            : AppIcons.visibility,
+                                      ),
                                     ),
                                     helperText: isCreating
                                         ? widget.cloudAuthEnabled

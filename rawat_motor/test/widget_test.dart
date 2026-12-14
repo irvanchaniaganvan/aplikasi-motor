@@ -593,6 +593,39 @@ void main() {
     expect(submittedMode, LocalAccountMode.create);
   });
 
+  testWidgets('kata sandi akun dapat ditampilkan dan disembunyikan', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocalAccountPage(
+          initialEmail: 'irvan@example.com',
+          onSubmit: (mode, email, password) async => null,
+        ),
+      ),
+    );
+
+    EditableText passwordEditor() => tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const ValueKey('account-password-input')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(passwordEditor().obscureText, isTrue);
+
+    await tester.tap(
+      find.byKey(const ValueKey('toggle-account-password-visibility')),
+    );
+    await tester.pumpAndSettle();
+    expect(passwordEditor().obscureText, isFalse);
+
+    await tester.tap(
+      find.byKey(const ValueKey('toggle-account-password-visibility')),
+    );
+    await tester.pumpAndSettle();
+    expect(passwordEditor().obscureText, isTrue);
+  });
+
   testWidgets('halaman akun cloud menjelaskan login lintas perangkat', (
     tester,
   ) async {
@@ -619,7 +652,9 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('Foto dan nota hanya diunggah setelah persetujuanmu.'),
+      find.textContaining(
+        'Foto dan nota hanya diunggah setelah persetujuanmu.',
+      ),
       findsOneWidget,
     );
   });
