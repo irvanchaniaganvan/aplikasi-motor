@@ -346,6 +346,32 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                               children: [
                                 SegmentedButton<LocalAccountMode>(
                                   showSelectedIcon: false,
+                                  style: ButtonStyle(
+                                    backgroundColor:
+                                        WidgetStateProperty.resolveWith(
+                                          (states) =>
+                                              states.contains(
+                                                WidgetState.selected,
+                                              )
+                                              ? colors.accent
+                                              : colors.surface,
+                                        ),
+                                    foregroundColor:
+                                        WidgetStateProperty.resolveWith(
+                                          (states) =>
+                                              states.contains(
+                                                WidgetState.selected,
+                                              )
+                                              ? colors.onAccent
+                                              : colors.inkSoft,
+                                        ),
+                                    side: WidgetStatePropertyAll(
+                                      BorderSide(color: colors.line),
+                                    ),
+                                    textStyle: const WidgetStatePropertyAll(
+                                      AppType.button,
+                                    ),
+                                  ),
                                   segments: const [
                                     ButtonSegment(
                                       value: LocalAccountMode.signIn,
