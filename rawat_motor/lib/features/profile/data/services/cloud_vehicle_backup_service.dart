@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../maintenance/domain/entities/motor_data.dart';
@@ -23,6 +25,19 @@ class CloudVehicleRestoreResult {
   final int alreadyOnDevice;
 }
 
+class CloudVehicleSyncResult {
+  const CloudVehicleSyncResult({
+    required this.importedRecords,
+    required this.uploaded,
+    required this.conflicts,
+  });
+
+  final List<CloudVehicleBackupRecord> importedRecords;
+  int get imported => importedRecords.length;
+  final int uploaded;
+  final int conflicts;
+}
+
 class CloudVehicleBackupRecord {
   const CloudVehicleBackupRecord({
     required this.profile,
@@ -38,6 +53,71 @@ class CloudVehicleBackupService {
   CloudVehicleBackupService(this._client);
 
   final SupabaseClient _client;
+
+  /// Merges records that exist on only one side; equal IDs with different
+  /// content are reported, never overwritten in either direction.
+  Future<CloudVehicleSyncResult> syncMissingRecords({
+    required List<DriverMotorProfile> localVehicles,
+    required Future<MotorData?> Function(String vehicleId) loadMaintenance,
+  }) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw StateError('Masuk ke akun Rawatin sebelum menyinkronkan data.');
+    }
+
+    final rows = await _client
+        .from('vehicles')
+        .select('local_id, profile, maintenance')
+        .eq('user_id', userId);
+    final cloudById = <String, Map<String, dynamic>>{
+      for (final row in rows)
+        if (row['local_id'] is String) row['local_id'] as String: row,
+    };
+    final localById = {
+      for (final vehicle in localVehicles) vehicle.id: vehicle,
+    };
+    final cloudOnly = <CloudVehicleBackupRecord>[];
+    final localOnly = <DriverMotorProfile>[];
+    var conflicts = 0;
+
+    for (final vehicle in localVehicles) {
+      final cloudRow = cloudById.remove(vehicle.id);
+      if (cloudRow == null) {
+        localOnly.add(vehicle);
+        continue;
+      }
+      final cloudRecord = cloudBackupRecordFromJson(cloudRow);
+      final localMaintenance = await loadMaintenance(vehicle.id);
+      if (!cloudBackupJsonEquals(
+            profileForCloudBackup(vehicle),
+            profileForCloudBackup(cloudRecord.profile),
+          ) ||
+          !cloudBackupJsonEquals(
+            maintenanceForCloudBackup(localMaintenance),
+            maintenanceForCloudBackup(cloudRecord.maintenance),
+          )) {
+        conflicts++;
+      }
+    }
+
+    for (final entry in cloudById.entries) {
+      if (!localById.containsKey(entry.key)) {
+        cloudOnly.add(cloudBackupRecordFromJson(entry.value));
+      }
+    }
+
+    // Inserts only missing rows. Existing cloud data is deliberately immutable
+    // in this automatic flow until conflict resolution is designed.
+    if (localOnly.isNotEmpty) {
+      await backup(vehicles: localOnly, loadMaintenance: loadMaintenance);
+    }
+
+    return CloudVehicleSyncResult(
+      importedRecords: cloudOnly,
+      uploaded: localOnly.length,
+      conflicts: conflicts,
+    );
+  }
 
   Future<CloudVehicleBackupResult> backup({
     required List<DriverMotorProfile> vehicles,
@@ -111,6 +191,18 @@ class CloudVehicleBackupService {
       alreadyOnDevice: alreadyOnDevice,
     );
   }
+}
+
+bool cloudBackupJsonEquals(Object? left, Object? right) =>
+    jsonEncode(_canonicalize(left)) == jsonEncode(_canonicalize(right));
+
+Object? _canonicalize(Object? value) {
+  if (value is Map) {
+    final keys = value.keys.map((key) => key.toString()).toList()..sort();
+    return {for (final key in keys) key: _canonicalize(value[key])};
+  }
+  if (value is List) return value.map(_canonicalize).toList(growable: false);
+  return value;
 }
 
 CloudVehicleBackupRecord cloudBackupRecordFromJson(Map<String, dynamic> row) {

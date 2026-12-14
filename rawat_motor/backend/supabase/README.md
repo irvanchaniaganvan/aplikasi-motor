@@ -42,9 +42,11 @@ flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-de
 ```
 
 Without these values, Flutter keeps using the existing local demo account.
-After applying `001_initial_schema.sql`, sign in to Rawatin. Use **Cadangkan ke
-cloud** from the account menu to upload missing vehicle IDs, or **Pulihkan dari
-cloud** to add cloud vehicles not present on the device. A failed request leaves
-local data untouched. Restore does not download photo/receipt files or trips;
-automatic sync and conflict merging are not implemented. Do not delete or reset
-local app data.
+After applying `001_initial_schema.sql`, sign in to Rawatin. The app syncs
+vehicle and maintenance records at login: it uploads local-only IDs and imports
+cloud-only IDs. If an ID exists on both sides with different content, it is
+reported and left unchanged. Manual **Cadangkan ke cloud** and **Pulihkan dari
+cloud** remain available. Sync is not real-time after each edit. Photos/receipts
+and trips remain local; private Storage with explicit photo-upload consent is
+not implemented yet. A failed request leaves local data untouched. Do not
+delete or reset local app data.

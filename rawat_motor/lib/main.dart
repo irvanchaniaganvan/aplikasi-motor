@@ -254,7 +254,13 @@ Future<String?> _finishSignIn({
   required LocalProfileRepository profileRepository,
   required LocalMotorDataRepository motorDataRepository,
 }) async {
+  final messenger = ScaffoldMessenger.of(context);
   await profileRepository.setSignedIn(true);
+  String? syncMessage;
+  if (SupabaseConfig.isConfigured &&
+      Supabase.instance.client.auth.currentUser != null) {
+    syncMessage = await _syncAccountData(profileRepository: profileRepository);
+  }
   final profiles = await profileRepository.loadAll();
   final selectedId = await profileRepository.loadSelectedProfileId();
   final profile =
@@ -278,7 +284,56 @@ Future<String?> _finishSignIn({
             ),
     ),
   );
+  if (syncMessage != null) {
+    messenger.showSnackBar(SnackBar(content: Text(syncMessage)));
+  }
   return null;
+}
+
+Future<String?> _syncAccountData({
+  required LocalProfileRepository profileRepository,
+}) async {
+  try {
+    final preferences = SharedPreferencesAsync();
+    final localProfiles = await profileRepository.loadAll();
+    final result = await CloudVehicleBackupService(Supabase.instance.client)
+        .syncMissingRecords(
+          localVehicles: localProfiles,
+          loadMaintenance: (vehicleId) => LocalMotorDataRepository(
+            preferences,
+            vehicleId: vehicleId,
+          ).load(),
+        );
+    for (final record in result.importedRecords) {
+      final maintenance = record.maintenance;
+      if (maintenance == null) continue;
+      await LocalMotorDataRepository(
+        preferences,
+        vehicleId: record.profile.id,
+      ).save(maintenance);
+    }
+    final allProfiles = await profileRepository.importVehiclesIfMissing(
+      result.importedRecords.map((record) => record.profile).toList(),
+    );
+    if (localProfiles.isEmpty && allProfiles.isNotEmpty) {
+      await profileRepository.setSelectedProfileId(allProfiles.first.id);
+    }
+    final details = <String>[];
+    if (result.imported > 0) {
+      details.add('${result.imported} kendaraan diunduh');
+    }
+    if (result.uploaded > 0) {
+      details.add('${result.uploaded} kendaraan dicadangkan');
+    }
+    if (result.conflicts > 0) {
+      details.add('${result.conflicts} konflik dilewati tanpa perubahan');
+    }
+    return details.isEmpty
+        ? 'Data kendaraan dan perawatan sudah tersinkron.'
+        : 'Sinkronisasi selesai: ${details.join('; ')}.';
+  } catch (_) {
+    return 'Sinkronisasi cloud belum berhasil. Data di perangkat tetap aman; coba lagi saat koneksi tersedia.';
+  }
 }
 
 Widget _buildProfileSetupPage({

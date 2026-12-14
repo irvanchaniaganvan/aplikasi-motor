@@ -22,7 +22,7 @@ Android membutuhkan Android Studio/Android SDK yang terpasang dan dikonfigurasi.
 
 ## Catatan implementasi
 
-- Data akun demo, profil kendaraan, odometer, pengingat, dan riwayat tetap disimpan lokal menggunakan `shared_preferences`. Dengan Supabase Auth, pengguna dapat membuat cadangan satu arah dari menu akun dan memilih **Pulihkan dari cloud** untuk menambahkan kendaraan cloud yang belum ada di perangkat. Pemulihan tidak menimpa profil lokal dengan ID sama; data lokal tetap dipertahankan. Path foto/nota, perjalanan, dan kredensial lokal tidak ikut backup/restore. Ini belum merupakan sinkronisasi otomatis atau dua arah.
+- Profil kendaraan, odometer, pengingat, dan riwayat tetap tersimpan lokal menggunakan `shared_preferences`. Setelah login Supabase, aplikasi menggabungkan kendaraan yang hanya ada di salah satu sisi: data lokal yang belum ada di cloud diunggah dan data cloud yang belum ada lokal diunduh. ID yang ada di kedua sisi tetapi isinya berbeda dilaporkan sebagai konflik dan tidak ditimpa. Backup/pemulihan manual tetap tersedia. Sinkronisasi saat ini berjalan saat login, bukan real-time setelah setiap edit. Foto motor, nota, perjalanan, dan kredensial lokal masih dikecualikan; sinkron foto privat dengan persetujuan eksplisit belum diimplementasikan.
 - Supabase Auth email/password tahap awal tersedia bila aplikasi dijalankan dengan Project URL dan publishable key:
 
   ```powershell

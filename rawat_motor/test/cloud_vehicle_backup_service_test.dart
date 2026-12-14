@@ -55,6 +55,26 @@ void main() {
     expect(maintenanceForCloudBackup(null), isNull);
   });
 
+  test('serialisasi cloud stabil untuk perbandingan konflik', () {
+    final first = profileForCloudBackup(
+      const DriverMotorProfile(
+        id: 'vehicle-1',
+        driverName: 'Irvan',
+        brand: 'Honda',
+        model: 'BeAT',
+        year: 2024,
+      ),
+    );
+    final reordered = <String, Object?>{};
+    for (final key in first.keys.toList().reversed) {
+      reordered[key] = first[key];
+    }
+
+    expect(cloudBackupJsonEquals(first, reordered), isTrue);
+    reordered['year'] = 2025;
+    expect(cloudBackupJsonEquals(first, reordered), isFalse);
+  });
+
   test('cloud JSON memulihkan profil dan mengabaikan path file lokal', () {
     final record = cloudBackupRecordFromJson({
       'local_id': 'vehicle-cloud-1',
