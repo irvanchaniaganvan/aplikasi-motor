@@ -1,39 +1,101 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../data/services/cloud_auth_service.dart';
+
+const rawatinPrivacyPolicyUrl = 'TODO_PRIVACY_POLICY_URL';
+const rawatinTermsUrl = 'TODO_TERMS_URL';
 
 class AccountProfilePage extends StatefulWidget {
   const AccountProfilePage({
     required this.email,
-    required this.googleConnected,
-    required this.appleConnected,
-    required this.onLinkGoogle,
-    required this.onLinkApple,
+    this.googleConnected = false,
+    this.appleConnected = false,
+    this.googleEmail,
+    this.appleEmail,
+    this.displayName,
+    this.emailVerified = false,
+    this.supportsGoogle = true,
+    this.supportsApple = true,
+    this.passwordSignInAvailable = true,
+    this.signInMethodCount = 1,
+    this.onLinkGoogle = _unavailableAction,
+    this.onLinkApple = _unavailableAction,
+    this.onUnlinkGoogle = _unavailableAction,
+    this.onUnlinkApple = _unavailableAction,
+    this.onSaveDisplayName = _unavailableNameAction,
+    this.onChangePassword = _unavailableNameAction,
+    this.onSignOut = _unavailableAction,
+    this.onReauthenticate = _unavailableNameAction,
+    this.onOpenPrivacyPolicy,
+    this.onOpenTerms,
+    this.accountDeletionAvailable = false,
+    this.onDeleteAccount,
     super.key,
   });
 
   final String email;
+  final String? displayName;
+  final bool emailVerified;
   final bool googleConnected;
   final bool appleConnected;
+  final String? googleEmail;
+  final String? appleEmail;
+  final bool supportsGoogle;
+  final bool supportsApple;
+  final bool passwordSignInAvailable;
+  final int signInMethodCount;
   final Future<bool> Function() onLinkGoogle;
   final Future<bool> Function() onLinkApple;
+  final Future<bool> Function() onUnlinkGoogle;
+  final Future<bool> Function() onUnlinkApple;
+  final Future<bool> Function(String name) onSaveDisplayName;
+  final Future<bool> Function(String password) onChangePassword;
+  final Future<bool> Function() onSignOut;
+  final Future<bool> Function(String password) onReauthenticate;
+  final VoidCallback? onOpenPrivacyPolicy;
+  final VoidCallback? onOpenTerms;
+  final bool accountDeletionAvailable;
+  final Future<bool> Function()? onDeleteAccount;
 
   @override
   State<AccountProfilePage> createState() => _AccountProfilePageState();
 }
 
+Future<bool> _unavailableAction() async => false;
+Future<bool> _unavailableNameAction(String _) async => false;
+
 class _AccountProfilePageState extends State<AccountProfilePage> {
   late bool _googleConnected = widget.googleConnected;
   late bool _appleConnected = widget.appleConnected;
+  late String? _displayName = widget.displayName;
+  bool _busy = false;
 
-  Future<void> _linkProvider({required bool google}) async {
-    final linked = await (google
-        ? widget.onLinkGoogle()
-        : widget.onLinkApple());
-    if (!mounted) return;
-    if (!linked) return;
+  Future<void> _runAction(Future<bool> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final succeeded = await action();
+      if (!mounted) return;
+      if (!succeeded) return;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _link(CloudIdentityProvider provider) async {
+    final callback = provider == CloudIdentityProvider.google
+        ? widget.onLinkGoogle
+        : widget.onLinkApple;
+    var linked = false;
+    await _runAction(() async {
+      linked = await callback();
+      return linked;
+    });
+    if (!mounted || !linked) return;
     setState(() {
-      if (google) {
+      if (provider == CloudIdentityProvider.google) {
         _googleConnected = true;
       } else {
         _appleConnected = true;
@@ -41,80 +103,579 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
     });
   }
 
+  Future<void> _unlink(CloudIdentityProvider provider) async {
+    final providerName = provider == CloudIdentityProvider.google
+        ? 'Google'
+        : 'Apple';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Putuskan $providerName?'),
+        content: Text(
+          'Kamu tidak bisa lagi masuk dengan $providerName. Akun Rawatin dan data kendaraan tidak dihapus.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Putuskan'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final unlink = provider == CloudIdentityProvider.google
+        ? widget.onUnlinkGoogle
+        : widget.onUnlinkApple;
+    var unlinked = false;
+    await _runAction(() async {
+      unlinked = await unlink();
+      return unlinked;
+    });
+    if (!mounted || !unlinked) return;
+    setState(() {
+      if (provider == CloudIdentityProvider.google) {
+        _googleConnected = false;
+      } else {
+        _appleConnected = false;
+      }
+    });
+  }
+
+  Future<void> _editName() async {
+    final controller = TextEditingController(text: _displayName ?? '');
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => _NameDialog(controller: controller),
+    );
+    controller.dispose();
+    if (name == null || !mounted) return;
+    var saved = false;
+    await _runAction(() async {
+      saved = await widget.onSaveDisplayName(name);
+      return saved;
+    });
+    if (mounted && saved) setState(() => _displayName = name);
+  }
+
+  Future<void> _changePassword() async {
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) => const _PasswordDialog(
+        title: 'Ubah kata sandi',
+        confirmLabel: 'Simpan',
+      ),
+    );
+    if (password == null || !mounted) return;
+    await _runAction(() => widget.onChangePassword(password));
+  }
+
+  Future<void> _signOut() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Keluar dari akun?'),
+        content: const Text(
+          'Data lokal tetap tersimpan di perangkat ini. Kamu bisa masuk kembali nanti.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _runAction(widget.onSignOut);
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) =>
+          _DeleteAccountDialog(onReauthenticate: widget.onReauthenticate),
+    );
+    if (confirmed == true && mounted) {
+      if (!widget.accountDeletionAvailable || widget.onDeleteAccount == null) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Penghapusan belum tersedia'),
+            content: const Text(
+              'Layanan backend penghapusan akun belum tersedia. Akun dan data kamu tidak dihapus.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Mengerti'),
+              ),
+            ],
+          ),
+        );
+      } else {
+        await _runAction(widget.onDeleteAccount!);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = RawatinColors.of(context);
+    final name = _displayName?.trim().isNotEmpty == true
+        ? _displayName!.trim()
+        : 'Nama belum diatur';
+    final initials = name == 'Nama belum diatur'
+        ? (widget.email.isNotEmpty ? widget.email[0].toUpperCase() : 'R')
+        : name.characters.first.toUpperCase();
     return Scaffold(
       appBar: AppBar(title: const Text('Profil & akun')),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 25,
-                      backgroundColor: colors.primarySoft,
-                      foregroundColor: colors.primaryDark,
-                      child: const Icon(AppIcons.person),
+        child: LayoutBuilder(
+          builder: (context, constraints) => Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.screen),
+                children: [
+                  _sectionCard(
+                    context,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CircleAvatar(
+                          radius: 26,
+                          backgroundColor: colors.primarySoft,
+                          foregroundColor: colors.primaryDark,
+                          child: Text(
+                            initials,
+                            style: AppType.cardTitle.copyWith(fontSize: 20),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(name, style: AppType.cardTitle),
+                              TextButton.icon(
+                                onPressed: _busy ? null : _editName,
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(48, 48),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.xs,
+                                  ),
+                                  alignment: Alignment.centerLeft,
+                                ),
+                                icon: const Icon(AppIcons.edit, size: 16),
+                                label: const Text('Ubah nama'),
+                              ),
+                              SelectableText(
+                                widget.email,
+                                style: TextStyle(
+                                  color: colors.inkSoft,
+                                  fontSize: 15.5,
+                                  height: 1.35,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Semantics(
+                                label: widget.emailVerified
+                                    ? 'Email terverifikasi'
+                                    : 'Email belum terverifikasi',
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      widget.emailVerified
+                                          ? AppIcons.verified
+                                          : AppIcons.warning,
+                                      size: 18,
+                                      color: widget.emailVerified
+                                          ? colors.safe
+                                          : colors.soon,
+                                    ),
+                                    const SizedBox(width: AppSpacing.xs),
+                                    Flexible(
+                                      child: Text(
+                                        widget.emailVerified
+                                            ? 'Email terverifikasi'
+                                            : 'Email belum terverifikasi',
+                                        style: TextStyle(
+                                          color: colors.inkSoft,
+                                          fontSize: 15,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Akun Rawatin',
-                            style: AppType.cardTitle.copyWith(
-                              color: colors.ink,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            widget.email,
-                            style: TextStyle(color: colors.muted),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  _sectionHeading(context, 'Cara masuk'),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Text(
+                      'Tambahkan cara masuk lain supaya kamu tetap bisa masuk kalau lupa kata sandi.',
+                      style: TextStyle(
+                        color: colors.inkSoft,
+                        fontSize: 15.5,
+                        height: 1.4,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  _sectionCard(
+                    context,
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        _MethodRow(
+                          icon: const Icon(Icons.mail_outline_rounded),
+                          title: 'Email dan kata sandi',
+                          detail: widget.email,
+                          stackTrailing: true,
+                          trailing: TextButton(
+                            onPressed: _busy || !widget.passwordSignInAvailable
+                                ? null
+                                : _changePassword,
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            child: const Text('Ubah kata sandi'),
+                          ),
+                        ),
+                        Divider(height: 1, color: colors.line),
+                        if (widget.supportsGoogle) ...[
+                          _MethodRow(
+                            icon: const _GoogleMark(),
+                            title: 'Google',
+                            detail: _googleConnected
+                                ? widget.googleEmail ?? 'Email Google'
+                                : 'Belum terhubung',
+                            connected: _googleConnected,
+                            busy: _busy,
+                            canUnlink: _canUnlink(_googleConnected),
+                            lastMethodHint: _lastMethodHint(_googleConnected),
+                            onConnect: () =>
+                                _link(CloudIdentityProvider.google),
+                            onUnlink: () =>
+                                _unlink(CloudIdentityProvider.google),
+                          ),
+                        ] else ...[
+                          const _UnavailableRow(name: 'Google'),
+                        ],
+                        Divider(height: 1, color: colors.line),
+                        if (widget.supportsApple) ...[
+                          _MethodRow(
+                            icon: const Icon(Icons.apple_rounded, size: 25),
+                            title: 'Apple',
+                            detail: _appleConnected
+                                ? widget.appleEmail ?? 'Email Apple'
+                                : 'Belum terhubung',
+                            connected: _appleConnected,
+                            busy: _busy,
+                            canUnlink: _canUnlink(_appleConnected),
+                            lastMethodHint: _lastMethodHint(_appleConnected),
+                            onConnect: () => _link(CloudIdentityProvider.apple),
+                            onUnlink: () =>
+                                _unlink(CloudIdentityProvider.apple),
+                          ),
+                        ] else ...[
+                          const _UnavailableRow(name: 'Apple'),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Semua cara masuk membuka akun yang sama, jadi data motor dan riwayat perawatanmu tetap sama.',
+                    style: TextStyle(
+                      color: colors.inkSoft,
+                      fontSize: 15.5,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  _sectionHeading(context, 'Akun'),
+                  _sectionCard(
+                    context,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _busy ? null : _signOut,
+                        icon: const Icon(Icons.logout_rounded),
+                        label: const Text('Keluar'),
+                        style: _uniformButtonStyle(context),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  _sectionHeading(context, 'Zona berbahaya'),
+                  _sectionCard(
+                    context,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Hapus akun', style: AppType.cardTitle),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'Menghapus profil, data motor, riwayat servis, perjalanan, dan data lokal dari perangkat ini.',
+                          style: TextStyle(
+                            color: colors.inkSoft,
+                            fontSize: 15.5,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: _busy ? null : _deleteAccount,
+                            icon: const Icon(AppIcons.delete),
+                            label: const Text('Hapus akun'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: colors.due,
+                              minimumSize: const Size.fromHeight(48),
+                            ),
+                          ),
+                        ),
+                        if (!widget.accountDeletionAvailable) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            'Belum tersedia: perlu layanan backend untuk menghapus akun dan data cloud dengan aman.',
+                            style: TextStyle(color: colors.inkSoft),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  _sectionHeading(context, 'Privasi'),
+                  _sectionCard(
+                    context,
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        _LinkRow(
+                          label: 'Kebijakan Privasi',
+                          onPressed: rawatinPrivacyPolicyUrl.startsWith('TODO_')
+                              ? null
+                              : widget.onOpenPrivacyPolicy ??
+                                    () => _openExternalUrl(
+                                      rawatinPrivacyPolicyUrl,
+                                    ),
+                          disabledHint:
+                              rawatinPrivacyPolicyUrl.startsWith('TODO_')
+                              ? 'Tautan belum dikonfigurasi'
+                              : null,
+                        ),
+                        Divider(height: 1, color: colors.line),
+                        _LinkRow(
+                          label: 'Ketentuan Layanan',
+                          onPressed: rawatinTermsUrl.startsWith('TODO_')
+                              ? null
+                              : widget.onOpenTerms ??
+                                    () => _openExternalUrl(rawatinTermsUrl),
+                          disabledHint: rawatinTermsUrl.startsWith('TODO_')
+                              ? 'Tautan belum dikonfigurasi'
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxxl),
+                ],
               ),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'METODE MASUK',
-              style: AppType.eyebrow.copyWith(color: colors.muted),
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool _canUnlink(bool connected) => connected && widget.signInMethodCount > 1;
+
+  String? _lastMethodHint(bool connected) =>
+      connected && widget.signInMethodCount <= 1
+      ? 'Tambahkan cara masuk lain sebelum memutuskan cara masuk terakhir.'
+      : null;
+
+  Widget _sectionHeading(BuildContext context, String title) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    child: Text(
+      title.toUpperCase(),
+      style: AppType.eyebrow.copyWith(fontSize: 12, letterSpacing: 0.9),
+    ),
+  );
+
+  Widget _sectionCard(
+    BuildContext context, {
+    required Widget child,
+    EdgeInsetsGeometry? padding,
+  }) => Card(
+    child: Padding(
+      padding: padding ?? const EdgeInsets.all(AppSpacing.lg),
+      child: child,
+    ),
+  );
+
+  ButtonStyle _uniformButtonStyle(BuildContext context) =>
+      OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48));
+}
+
+Future<void> _openExternalUrl(String value) async {
+  final uri = Uri.parse(value);
+  if (await canLaunchUrl(uri)) await launchUrl(uri);
+}
+
+class _MethodRow extends StatelessWidget {
+  const _MethodRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    this.connected = false,
+    this.busy = false,
+    this.canUnlink = false,
+    this.lastMethodHint,
+    this.stackTrailing = false,
+    this.onConnect,
+    this.onUnlink,
+    this.trailing,
+  });
+
+  final Widget icon;
+  final String title;
+  final String detail;
+  final bool connected;
+  final bool busy;
+  final bool canUnlink;
+  final String? lastMethodHint;
+  final bool stackTrailing;
+  final VoidCallback? onConnect;
+  final VoidCallback? onUnlink;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = RawatinColors.of(context);
+    final Widget action =
+        trailing ??
+        (connected
+            ? OutlinedButton(
+                onPressed: busy || !canUnlink ? null : onUnlink,
+                key: ValueKey('disconnect-$title'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                ),
+                child: const Text('Putuskan'),
+              )
+            : OutlinedButton(
+                onPressed: busy ? null : onConnect,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(116, 48),
+                ),
+                key: ValueKey('connect-$title'),
+                child: busy
+                    ? SizedBox(
+                        key: ValueKey('loading-$title'),
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Hubungkan'),
+              ));
+    return Semantics(
+      container: true,
+      label: '$title. ${connected ? 'Terhubung' : detail}',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: Center(child: icon),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(title, style: AppType.cardTitle),
+                                Text(
+                                  connected ? 'Terhubung' : detail,
+                                  style: TextStyle(
+                                    color: colors.inkSoft,
+                                    fontSize: 15.5,
+                                    height: 1.35,
+                                  ),
+                                ),
+                                if (connected && detail.isNotEmpty)
+                                  Text(
+                                    detail,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: colors.muted,
+                                      fontSize: 14.5,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (!stackTrailing) ...[
+                            const SizedBox(width: AppSpacing.sm),
+                            action,
+                          ],
+                        ],
+                      ),
+                      if (stackTrailing)
+                        Align(alignment: Alignment.centerRight, child: action),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Hubungkan provider agar bisa masuk ke akun Rawatin yang sama dengan cara lain.',
-              style: TextStyle(color: colors.muted, height: 1.45),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            _ProviderTile(
-              name: 'Google',
-              icon: Icons.g_mobiledata_rounded,
-              connected: _googleConnected,
-              onConnect: () => _linkProvider(google: true),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _ProviderTile(
-              name: 'Apple',
-              icon: Icons.apple_rounded,
-              connected: _appleConnected,
-              onConnect: () => _linkProvider(google: false),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'Provider yang dihubungkan akan membuka akun Rawatin ini, sehingga data kendaraan dan perawatan tetap sama.',
-              style: TextStyle(color: colors.muted, fontSize: 12, height: 1.45),
-            ),
+            if (connected && lastMethodHint != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 44, top: AppSpacing.xs),
+                child: Text(
+                  lastMethodHint!,
+                  style: TextStyle(color: colors.inkSoft),
+                ),
+              ),
           ],
         ),
       ),
@@ -122,34 +683,287 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
   }
 }
 
-class _ProviderTile extends StatelessWidget {
-  const _ProviderTile({
-    required this.name,
-    required this.icon,
-    required this.connected,
-    required this.onConnect,
-  });
-
+class _UnavailableRow extends StatelessWidget {
+  const _UnavailableRow({required this.name});
   final String name;
-  final IconData icon;
-  final bool connected;
-  final Future<void> Function() onConnect;
 
   @override
   Widget build(BuildContext context) {
     final colors = RawatinColors.of(context);
-    return Card(
+    return Semantics(
+      label: '$name belum tersedia di perangkat ini',
       child: ListTile(
-        leading: Icon(icon, size: 30, color: colors.inkSoft),
-        title: Text(name, style: AppType.cardTitle.copyWith(color: colors.ink)),
-        subtitle: Text(connected ? 'Terhubung ke akun ini' : 'Belum terhubung'),
-        trailing: connected
-            ? Icon(Icons.check_circle_rounded, color: colors.safe)
-            : OutlinedButton(
-                onPressed: onConnect,
-                child: const Text('Hubungkan'),
-              ),
+        minVerticalPadding: AppSpacing.md,
+        leading: SizedBox(
+          width: 32,
+          height: 32,
+          child: Icon(Icons.block_rounded, color: colors.muted),
+        ),
+        title: Text(name, style: AppType.cardTitle),
+        subtitle: const Text('Belum tersedia di perangkat ini'),
       ),
     );
   }
+}
+
+class _GoogleMark extends StatelessWidget {
+  const _GoogleMark();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 24,
+    height: 24,
+    child: CustomPaint(painter: _GoogleGMarkPainter()),
+  );
+}
+
+class _GoogleGMarkPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final center = rect.center;
+    final radius = size.shortestSide * .38;
+    final stroke = size.shortestSide * .19;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.butt;
+    const start = -2.55;
+    for (final segment in <(double, double, Color)>[
+      (start, 1.12, const Color(0xFF4285F4)),
+      (start + 1.12, 1.08, const Color(0xFF34A853)),
+      (start + 2.20, 1.05, const Color(0xFFFBBC05)),
+      (start + 3.25, 1.04, const Color(0xFFEA4335)),
+    ]) {
+      paint.color = segment.$3;
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        segment.$1,
+        segment.$2,
+        false,
+        paint,
+      );
+    }
+    paint
+      ..style = PaintingStyle.fill
+      ..color = const Color(0xFF4285F4);
+    canvas.drawRect(
+      Rect.fromLTWH(
+        center.dx + radius * .05,
+        center.dy - stroke * .42,
+        radius * .95,
+        stroke * .84,
+      ),
+      paint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(
+        center.dx + radius * .62,
+        center.dy - stroke * .42,
+        radius * .55,
+        stroke * .84,
+      ),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.label, this.onPressed, this.disabledHint});
+  final String label;
+  final VoidCallback? onPressed;
+  final String? disabledHint;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    minVerticalPadding: AppSpacing.sm,
+    title: Text(label),
+    subtitle: disabledHint == null ? null : Text(disabledHint!),
+    trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+    onTap: onPressed,
+  );
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.controller});
+  final TextEditingController controller;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  String? _error;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Nama tampilan'),
+    content: TextField(
+      controller: widget.controller,
+      autofocus: true,
+      maxLength: 40,
+      textCapitalization: TextCapitalization.words,
+      decoration: InputDecoration(
+        labelText: 'Nama',
+        errorText: _error,
+        counterText: '',
+      ),
+      onChanged: (_) => setState(() => _error = null),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Batal'),
+      ),
+      FilledButton(
+        onPressed: () {
+          final value = widget.controller.text.trim();
+          if (value.isEmpty) {
+            setState(() => _error = 'Isi nama tampilan kamu.');
+          } else if (value.characters.length > 40) {
+            setState(() => _error = 'Nama maksimal 40 karakter.');
+          } else {
+            Navigator.pop(context, value);
+          }
+        },
+        child: const Text('Simpan'),
+      ),
+    ],
+  );
+}
+
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog({required this.title, required this.confirmLabel});
+  final String title;
+  final String confirmLabel;
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _controller = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      obscureText: true,
+      decoration: InputDecoration(
+        labelText: 'Kata sandi baru',
+        errorText: _error,
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Batal'),
+      ),
+      FilledButton(
+        onPressed: () {
+          if (_controller.text.length < 6) {
+            setState(() => _error = 'Gunakan minimal 6 karakter.');
+          } else {
+            Navigator.pop(context, _controller.text);
+          }
+        },
+        child: Text(widget.confirmLabel),
+      ),
+    ],
+  );
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({required this.onReauthenticate});
+  final Future<bool> Function(String password) onReauthenticate;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  final _confirmation = TextEditingController();
+  bool _reauthenticating = false;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _confirmation.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Hapus akun Rawatin?'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Tindakan ini menghapus profil, motor, riwayat servis, perjalanan, data lokal, dan data cloud secara permanen.',
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Kata sandi untuk masuk ulang',
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _confirmation,
+            decoration: const InputDecoration(
+              labelText: 'Ketik HAPUS untuk mengonfirmasi',
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context, false),
+        child: const Text('Batal'),
+      ),
+      FilledButton(
+        onPressed:
+            !_reauthenticating &&
+                _confirmation.text == 'HAPUS' &&
+                _password.text.isNotEmpty
+            ? () async {
+                setState(() => _reauthenticating = true);
+                try {
+                  final valid = await widget.onReauthenticate(_password.text);
+                  if (context.mounted) Navigator.pop(context, valid);
+                } finally {
+                  if (mounted) setState(() => _reauthenticating = false);
+                }
+              }
+            : null,
+        child: _reauthenticating
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Text('Hapus akun'),
+      ),
+    ],
+  );
 }
