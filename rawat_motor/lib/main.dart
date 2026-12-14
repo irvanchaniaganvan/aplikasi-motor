@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'dart:io';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -13,6 +16,7 @@ import 'features/maintenance/domain/use_cases/save_motor_data.dart';
 import 'features/maintenance/presentation/pages/oil_reminder_page.dart';
 import 'features/profile/data/repositories/local_profile_repository.dart';
 import 'features/profile/data/services/cloud_auth_service.dart';
+import 'features/profile/data/services/cloud_attachment_service.dart';
 import 'features/profile/data/services/cloud_vehicle_backup_service.dart';
 import 'features/profile/data/services/supabase_config.dart';
 import 'features/profile/domain/entities/driver_motor_profile.dart';
@@ -336,6 +340,150 @@ Future<String?> _syncAccountData({
   }
 }
 
+Future<void> _confirmAndUploadAttachments({
+  required BuildContext context,
+  required List<DriverMotorProfile> profiles,
+}) async {
+  final client = Supabase.instance.client;
+  if (client.auth.currentUser == null) return;
+  final attachments =
+      <
+        ({
+          File file,
+          String vehicleId,
+          CloudAttachmentType type,
+          String key,
+          String label,
+        })
+      >[];
+  for (final profile in profiles) {
+    final photoPath = profile.photoPath;
+    if (photoPath != null && photoPath.isNotEmpty) {
+      final photo = File(photoPath);
+      if (await photo.exists()) {
+        attachments.add((
+          file: photo,
+          vehicleId: profile.id,
+          type: CloudAttachmentType.vehiclePhoto,
+          key: 'profile_photo',
+          label: 'Foto motor — ${profile.nickname ?? profile.model}',
+        ));
+      }
+    }
+    final data = await LocalMotorDataRepository(
+      SharedPreferencesAsync(),
+      vehicleId: profile.id,
+    ).load();
+    for (var i = 0; i < (data?.serviceHistory.length ?? 0); i++) {
+      final service = data!.serviceHistory[i];
+      final receiptPath = service.receiptPath;
+      if (receiptPath == null || receiptPath.isEmpty) continue;
+      final receipt = File(receiptPath);
+      if (!await receipt.exists()) continue;
+      attachments.add((
+        file: receipt,
+        vehicleId: profile.id,
+        type: CloudAttachmentType.serviceReceipt,
+        key: '${service.date.millisecondsSinceEpoch}_${service.odometer}_$i',
+        label:
+            'Nota servis — ${profile.nickname ?? profile.model}, ${service.item}',
+      ));
+    }
+  }
+
+  if (!context.mounted) return;
+  if (attachments.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Tidak ada foto atau nota lokal yang siap diunggah.'),
+      ),
+    );
+    return;
+  }
+  final consent = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Izinkan unggah foto dan nota?'),
+      content: SizedBox(
+        width: 440,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${attachments.length} file akan diunggah ke penyimpanan privat akun Supabase ini. File tetap tersimpan di perangkat. Persetujuan ini hanya berlaku untuk daftar berikut:',
+              ),
+              const SizedBox(height: 12),
+              ...attachments.map(
+                (attachment) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text('• ${attachment.label}'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('Izinkan dan unggah'),
+        ),
+      ],
+    ),
+  );
+  if (consent != true || !context.mounted) return;
+
+  try {
+    final service = CloudAttachmentService(client);
+    var uploaded = 0;
+    var alreadyInCloud = 0;
+    for (final profile in profiles) {
+      final remote = await service.listForVehicle(profile.id);
+      final remoteKeys = remote
+          .map((item) => '${item.type.name}:${item.key}')
+          .toSet();
+      for (final attachment in attachments.where(
+        (item) => item.vehicleId == profile.id,
+      )) {
+        if (remoteKeys.contains('${attachment.type.name}:${attachment.key}')) {
+          alreadyInCloud++;
+          continue;
+        }
+        await service.uploadFile(
+          file: attachment.file,
+          vehicleId: attachment.vehicleId,
+          type: attachment.type,
+          key: attachment.key,
+        );
+        uploaded++;
+      }
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '$uploaded file diunggah. $alreadyInCloud sudah ada di cloud.',
+        ),
+      ),
+    );
+  } catch (_) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Unggah tidak selesai. File lokal tetap aman; periksa koneksi dan konfigurasi Supabase Storage.',
+        ),
+      ),
+    );
+  }
+}
+
 Widget _buildProfileSetupPage({
   required BuildContext context,
   required LocalProfileRepository profileRepository,
@@ -606,6 +754,12 @@ Widget _buildDashboard({
                 );
             }
           },
+    onUploadAttachments: SupabaseConfig.isConfigured
+        ? () => _confirmAndUploadAttachments(
+            context: context,
+            profiles: vehicles.isEmpty ? [profile] : vehicles,
+          )
+        : null,
     onSelectVehicle: (selected) async {
       await profileRepository.setSelectedProfileId(selected.id);
       if (!context.mounted) return;
