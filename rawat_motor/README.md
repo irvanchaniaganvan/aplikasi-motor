@@ -20,6 +20,41 @@ flutter test
 
 Android membutuhkan Android Studio/Android SDK yang terpasang dan dikonfigurasi. Build iOS membutuhkan macOS dan Xcode.
 
+## Build APK Android untuk dipakai tanpa USB
+
+`flutter run` adalah alur debug yang membutuhkan komputer dan koneksi ke HP. Untuk penggunaan mandiri, buat APK release, pasang APK satu kali, lalu Rawatin bisa dibuka dari ikon aplikasi tanpa USB atau laptop. HP tetap memerlukan internet untuk layanan cloud seperti Supabase dan backend AI.
+
+Dari PowerShell, pindah ke folder `rawat_motor` lalu jalankan perintah berikut. Ganti placeholder Supabase dengan Project URL dan Publishable key milikmu. Publishable key boleh ada di aplikasi klien; jangan pernah memakai `service_role` atau secret key.
+
+```powershell
+flutter build apk --release `
+  --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co `
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+APK universal akan dibuat di:
+
+```text
+build\app\outputs\flutter-apk\app-release.apk
+```
+
+Pindahkan APK ke HP (misalnya lewat kabel USB, penyimpanan cloud, atau transfer file), buka file itu di HP, dan izinkan pemasangan dari sumber tersebut jika Android memintanya. Setelah terpasang, USB tidak diperlukan untuk membuka Rawatin. Untuk memasang pembaruan manual, gunakan signing key yang sama dengan build sebelumnya; jangan uninstall aplikasi lebih dulu bila ingin mempertahankan data lokal.
+
+Konfigurasi release Android saat ini menandatangani APK dengan debug key agar sideload/pengujian mudah. Itu bukan konfigurasi untuk publikasi ke Play Store atau distribusi produksi; siapkan signing key privat dan simpan aman sebelum distribusi publik. Jangan commit signing key atau password-nya.
+
+### Mengaktifkan PitMate AI pada APK
+
+Tanpa backend AI, PitMate tidak memberikan jawaban tiruan; UI menyatakan layanan belum dikonfigurasi. Untuk mengaktifkannya, deploy Worker sesuai `backend/ai-worker/README.md`, simpan `GEMINI_API_KEY` sebagai secret di Cloudflare, lalu tambahkan URL Worker ke build:
+
+```powershell
+flutter build apk --release `
+  --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co `
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_... `
+  --dart-define=AI_BACKEND_URL=https://URL-WORKER-MU
+```
+
+Jangan masukkan Gemini API key ke `--dart-define`, kode Flutter, APK, atau repository. Hanya URL Worker yang menjadi konfigurasi klien; secret tetap berada di Cloudflare.
+
 ## Catatan implementasi
 
 - Profil kendaraan, odometer, pengingat, dan riwayat tetap tersimpan lokal menggunakan `shared_preferences`. Setelah login Supabase, aplikasi menggabungkan kendaraan yang hanya ada di salah satu sisi: data lokal yang belum ada di cloud diunggah dan data cloud yang belum ada lokal diunduh. ID yang ada di kedua sisi tetapi isinya berbeda dilaporkan sebagai konflik dan tidak ditimpa. Untuk foto motor/nota, gunakan **Unggah foto & nota ke cloud** di menu akun; aplikasi meminta persetujuan untuk daftar file spesifik setiap sesi. File di bucket privat, dan unduhan tidak menimpa file lokal yang sudah ada. Sinkron data berlangsung saat login, bukan real-time setelah setiap edit. Perjalanan dan kredensial lokal masih dikecualikan.
