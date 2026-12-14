@@ -162,6 +162,8 @@ Widget _buildAccountPage({
 }) {
   return LocalAccountPage(
     cloudAuthEnabled: cloudAuth != null,
+    supportsGoogleOAuth: supportsCloudIdentity(CloudIdentityProvider.google),
+    supportsAppleOAuth: supportsCloudIdentity(CloudIdentityProvider.apple),
     onOAuthSignIn: cloudAuth == null
         ? null
         : (provider) async {
@@ -175,7 +177,8 @@ Widget _buildAccountPage({
               );
               return null;
             } catch (error) {
-              return cloudAuthErrorMessage(error);
+              cloudAuth.logIdentityLinkFailure(error);
+              return socialSignInFailureMessage(error, provider: provider);
             }
           },
     onRequestPasswordReset: cloudAuth == null
@@ -873,18 +876,68 @@ Widget _buildDashboard({
               MaterialPageRoute(
                 builder: (_) => AccountProfilePage(
                   email: auth.currentUserEmail ?? 'Akun Rawatin',
+                  displayName: auth.displayName,
+                  emailVerified: auth.isEmailVerified,
                   googleConnected: auth.hasProvider(
                     CloudIdentityProvider.google,
                   ),
                   appleConnected: auth.hasProvider(CloudIdentityProvider.apple),
+                  googleEmail: auth.identityEmail(CloudIdentityProvider.google),
+                  appleEmail: auth.identityEmail(CloudIdentityProvider.apple),
+                  supportsGoogle: supportsCloudIdentity(
+                    CloudIdentityProvider.google,
+                  ),
+                  supportsApple: supportsCloudIdentity(
+                    CloudIdentityProvider.apple,
+                  ),
+                  passwordSignInAvailable: auth.hasEmailPasswordIdentity,
+                  signInMethodCount: auth.signInMethodCount,
                   onLinkGoogle: () => _performLinkCloudIdentity(
                     context: context,
+                    auth: auth,
                     provider: CloudIdentityProvider.google,
                   ),
                   onLinkApple: () => _performLinkCloudIdentity(
                     context: context,
+                    auth: auth,
                     provider: CloudIdentityProvider.apple,
                   ),
+                  onUnlinkGoogle: () => _performUnlinkCloudIdentity(
+                    context: context,
+                    auth: auth,
+                    provider: CloudIdentityProvider.google,
+                  ),
+                  onUnlinkApple: () => _performUnlinkCloudIdentity(
+                    context: context,
+                    auth: auth,
+                    provider: CloudIdentityProvider.apple,
+                  ),
+                  onSaveDisplayName: (name) => _updateAccountDisplayName(
+                    context: context,
+                    auth: auth,
+                    name: name,
+                  ),
+                  onChangePassword: (password) => _changeAccountPassword(
+                    context: context,
+                    auth: auth,
+                    password: password,
+                  ),
+                  onSignOut: () async {
+                    await _signOut(
+                      context: context,
+                      profileRepository: profileRepository,
+                      motorDataRepository: motorDataRepository,
+                      cloudAuth: auth,
+                    );
+                    return true;
+                  },
+                  onReauthenticate: (password) => _reauthenticateAccount(
+                    context: context,
+                    auth: auth,
+                    password: password,
+                  ),
+                  onDeleteAccount: null,
+                  accountDeletionAvailable: false,
                 ),
               ),
             );
@@ -1046,11 +1099,19 @@ Widget _buildDashboard({
 
 Future<bool> _performLinkCloudIdentity({
   required BuildContext context,
+  required CloudAuthService auth,
   required CloudIdentityProvider provider,
 }) async {
   final providerName = provider == CloudIdentityProvider.google
       ? 'Google'
       : 'Apple';
+  if (!supportsCloudIdentity(provider)) {
+    _showIdentityMessage(
+      context,
+      '$providerName belum tersedia di perangkat ini.',
+    );
+    return false;
+  }
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
@@ -1072,7 +1133,6 @@ Future<bool> _performLinkCloudIdentity({
   );
   if (confirmed != true || !context.mounted) return false;
   try {
-    final auth = CloudAuthService(Supabase.instance.client);
     if (auth.hasProvider(provider)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('$providerName sudah terhubung ke akun ini.')),
@@ -1090,9 +1150,105 @@ Future<bool> _performLinkCloudIdentity({
     );
     return true;
   } catch (error) {
+    auth.logIdentityLinkFailure(error);
     if (!context.mounted) return false;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(cloudAuthErrorMessage(error))));
+    final message = identityLinkFailureMessage(error, provider: provider);
+    if (message != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: 'Coba lagi',
+            onPressed: () => _performLinkCloudIdentity(
+              context: context,
+              auth: auth,
+              provider: provider,
+            ),
+          ),
+        ),
+      );
+    }
+    return false;
+  }
+}
+
+void _showIdentityMessage(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+Future<bool> _performUnlinkCloudIdentity({
+  required BuildContext context,
+  required CloudAuthService auth,
+  required CloudIdentityProvider provider,
+}) async {
+  try {
+    await auth.unlinkProvider(provider);
+    return true;
+  } catch (error) {
+    auth.logIdentityLinkFailure(error);
+    if (context.mounted) {
+      _showIdentityMessage(
+        context,
+        'Tidak dapat memutuskan cara masuk ini. Pastikan kamu masih punya cara masuk lain lalu coba lagi.',
+      );
+    }
+    return false;
+  }
+}
+
+Future<bool> _updateAccountDisplayName({
+  required BuildContext context,
+  required CloudAuthService auth,
+  required String name,
+}) async {
+  try {
+    await auth.updateDisplayName(name);
+    return true;
+  } catch (error) {
+    auth.logIdentityLinkFailure(error);
+    if (context.mounted) {
+      _showIdentityMessage(context, 'Nama belum tersimpan. Coba lagi.');
+    }
+    return false;
+  }
+}
+
+Future<bool> _changeAccountPassword({
+  required BuildContext context,
+  required CloudAuthService auth,
+  required String password,
+}) async {
+  try {
+    await auth.changePassword(password);
+    if (context.mounted) {
+      _showIdentityMessage(context, 'Kata sandi berhasil diubah.');
+    }
+    return true;
+  } catch (error) {
+    auth.logIdentityLinkFailure(error);
+    if (context.mounted) {
+      _showIdentityMessage(context, 'Kata sandi belum berubah. Coba lagi.');
+    }
+    return false;
+  }
+}
+
+Future<bool> _reauthenticateAccount({
+  required BuildContext context,
+  required CloudAuthService auth,
+  required String password,
+}) async {
+  try {
+    await auth.reauthenticateWithPassword(password);
+    return true;
+  } catch (error) {
+    auth.logIdentityLinkFailure(error);
+    if (context.mounted) {
+      _showIdentityMessage(
+        context,
+        'Masuk ulang gagal. Periksa kata sandi lalu coba lagi.',
+      );
+    }
     return false;
   }
 }
