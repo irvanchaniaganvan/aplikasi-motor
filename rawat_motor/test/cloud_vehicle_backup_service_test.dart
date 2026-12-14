@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rawatin/features/maintenance/domain/entities/motor_data.dart';
 import 'package:rawatin/features/maintenance/domain/entities/service_record.dart';
 import 'package:rawatin/features/profile/data/services/cloud_vehicle_backup_service.dart';
+import 'package:rawatin/features/profile/data/services/cloud_attachment_service.dart';
 import 'package:rawatin/features/profile/data/repositories/local_profile_repository.dart';
 import 'package:rawatin/features/profile/domain/entities/driver_motor_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +10,29 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
+  test('metadata lampiran privat membaca jenis file yang dikenal', () {
+    final attachment = CloudAttachment.fromJson({
+      'local_id': 'vehicle-1',
+      'attachment_type': 'vehicle_photo',
+      'attachment_key': 'profile_photo',
+      'object_path': 'user-1/vehicle-1/vehiclePhoto/profile_photo.jpg',
+      'content_type': 'image/jpeg',
+    });
+
+    expect(attachment.type, CloudAttachmentType.vehiclePhoto);
+    expect(attachment.vehicleId, 'vehicle-1');
+    expect(
+      () => CloudAttachment.fromJson({
+        'local_id': 'vehicle-1',
+        'attachment_type': 'unknown',
+        'attachment_key': 'x',
+        'object_path': 'x',
+        'content_type': 'image/jpeg',
+      }),
+      throwsFormatException,
+    );
+  });
+
   test('profil untuk cloud tidak menyertakan path foto lokal', () {
     final profile = DriverMotorProfile(
       id: 'vehicle-1',
