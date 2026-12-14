@@ -9,6 +9,11 @@ void main() {
     );
   });
 
+  test('OAuth menyediakan provider Google, Apple, dan callback aplikasi', () {
+    expect(CloudIdentityProvider.values, hasLength(2));
+    expect(CloudAuthService.redirectUrl, 'io.rawatin.app://login-callback');
+  });
+
   test('pesan pemulihan tidak membocorkan detail auth internal', () {
     expect(
       cloudAuthErrorMessage(Exception('internal test error')),

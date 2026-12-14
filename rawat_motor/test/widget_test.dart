@@ -31,6 +31,7 @@ import 'package:rawatin/features/maintenance/presentation/widgets/rawatin_floati
 import 'package:rawatin/features/profile/domain/entities/driver_motor_profile.dart';
 import 'package:rawatin/features/profile/domain/entities/motor_model_catalog.dart';
 import 'package:rawatin/features/profile/presentation/pages/local_account_page.dart';
+import 'package:rawatin/features/profile/data/services/cloud_auth_service.dart';
 import 'package:rawatin/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:rawatin/features/profile/data/repositories/local_profile_repository.dart';
 import 'package:rawatin/features/maintenance/data/repositories/local_motor_data_repository.dart';
@@ -772,6 +773,38 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('halaman akun cloud menawarkan login Google dan Apple', (
+    tester,
+  ) async {
+    final selectedProviders = <CloudIdentityProvider>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocalAccountPage(
+          cloudAuthEnabled: true,
+          onSubmit: (mode, email, password) async => null,
+          onOAuthSignIn: (provider) async {
+            selectedProviders.add(provider);
+            return null;
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('Lanjutkan dengan Google'), findsOneWidget);
+    expect(find.text('Lanjutkan dengan Apple'), findsOneWidget);
+    await tester.ensureVisible(find.text('Lanjutkan dengan Google'));
+    await tester.tap(find.text('Lanjutkan dengan Google'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Lanjutkan dengan Apple'));
+    await tester.tap(find.text('Lanjutkan dengan Apple'));
+    await tester.pumpAndSettle();
+
+    expect(selectedProviders, [
+      CloudIdentityProvider.google,
+      CloudIdentityProvider.apple,
+    ]);
   });
 
   testWidgets('meminta biodata pengendara dan detail motor', (tester) async {

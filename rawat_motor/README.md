@@ -23,13 +23,13 @@ Android membutuhkan Android Studio/Android SDK yang terpasang dan dikonfigurasi.
 ## Catatan implementasi
 
 - Profil kendaraan, odometer, pengingat, dan riwayat tetap tersimpan lokal menggunakan `shared_preferences`. Setelah login Supabase, aplikasi menggabungkan kendaraan yang hanya ada di salah satu sisi: data lokal yang belum ada di cloud diunggah dan data cloud yang belum ada lokal diunduh. ID yang ada di kedua sisi tetapi isinya berbeda dilaporkan sebagai konflik dan tidak ditimpa. Untuk foto motor/nota, gunakan **Unggah foto & nota ke cloud** di menu akun; aplikasi meminta persetujuan untuk daftar file spesifik setiap sesi. File di bucket privat, dan unduhan tidak menimpa file lokal yang sudah ada. Sinkron data berlangsung saat login, bukan real-time setelah setiap edit. Perjalanan dan kredensial lokal masih dikecualikan.
-- Supabase Auth email/password tahap awal tersedia bila aplikasi dijalankan dengan Project URL dan publishable key:
+- Supabase Auth email/password dan OAuth Google/Apple tersedia pada UI bila aplikasi dijalankan dengan Project URL dan publishable key. Provider Google/Apple tetap harus diaktifkan dan kredensial OAuth disiapkan di Supabase dashboard. OAuth callback aplikasi adalah `io.rawatin.app://login-callback`; tambahkan URL ini pada **Authentication → URL Configuration → Redirect URLs**. Login provider tersedia di halaman akun, sedangkan penautan ke akun aktif tersedia dari menu akun setelah login agar data tetap berada pada user Supabase yang sama:
 
   ```powershell
   flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
   ```
 
-  Ambil kedua nilai dari Project Settings → API Keys. Publishable key memang untuk client app; jangan memakai database password atau `service_role` key di Flutter. Tanpa konfigurasi, mode akun lokal demo tetap berjalan. Jalankan `rawat_motor/backend/supabase/001_initial_schema.sql` agar bucket privat dan policy Storage siap.
+  Ambil kedua nilai dari Project Settings → API Keys. Ikuti panduan Supabase untuk membuat OAuth client Google dan Apple, lalu masukkan client credentials hanya ke dashboard Supabase (jangan commit secret). Publishable key memang untuk client app; jangan memakai database password atau `service_role` key di Flutter. Tanpa konfigurasi, mode akun lokal demo tetap berjalan. Jalankan `rawat_motor/backend/supabase/001_initial_schema.sql` agar bucket privat dan policy Storage siap.
 - Supabase Auth opsional untuk pengembangan. Berikan Project URL dan publishable key saat menjalankan aplikasi:
 
   ```powershell
