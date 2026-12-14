@@ -24,6 +24,7 @@ import 'features/profile/data/services/cloud_vehicle_backup_service.dart';
 import 'features/profile/data/services/supabase_config.dart';
 import 'features/profile/domain/entities/driver_motor_profile.dart';
 import 'features/profile/presentation/pages/local_account_page.dart';
+import 'features/profile/presentation/pages/account_profile_page.dart';
 import 'features/profile/presentation/pages/profile_setup_page.dart';
 import 'features/trips/data/services/android_trip_foreground_service.dart';
 
@@ -865,17 +866,29 @@ Widget _buildDashboard({
             profiles: vehicles.isEmpty ? [profile] : vehicles,
           )
         : null,
-    onLinkGoogle: SupabaseConfig.isConfigured
-        ? () => _confirmAndLinkCloudIdentity(
-            context: context,
-            provider: CloudIdentityProvider.google,
-          )
-        : null,
-    onLinkApple: SupabaseConfig.isConfigured
-        ? () => _confirmAndLinkCloudIdentity(
-            context: context,
-            provider: CloudIdentityProvider.apple,
-          )
+    onOpenAccountProfile: SupabaseConfig.isConfigured
+        ? () {
+            final auth = CloudAuthService(Supabase.instance.client);
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => AccountProfilePage(
+                  email: auth.currentUserEmail ?? 'Akun Rawatin',
+                  googleConnected: auth.hasProvider(
+                    CloudIdentityProvider.google,
+                  ),
+                  appleConnected: auth.hasProvider(CloudIdentityProvider.apple),
+                  onLinkGoogle: () => _performLinkCloudIdentity(
+                    context: context,
+                    provider: CloudIdentityProvider.google,
+                  ),
+                  onLinkApple: () => _performLinkCloudIdentity(
+                    context: context,
+                    provider: CloudIdentityProvider.apple,
+                  ),
+                ),
+              ),
+            );
+          }
         : null,
     onSelectVehicle: (selected) async {
       await profileRepository.setSelectedProfileId(selected.id);
@@ -1031,7 +1044,7 @@ Widget _buildDashboard({
   );
 }
 
-Future<void> _confirmAndLinkCloudIdentity({
+Future<bool> _performLinkCloudIdentity({
   required BuildContext context,
   required CloudIdentityProvider provider,
 }) async {
@@ -1057,17 +1070,17 @@ Future<void> _confirmAndLinkCloudIdentity({
       ],
     ),
   );
-  if (confirmed != true || !context.mounted) return;
+  if (confirmed != true || !context.mounted) return false;
   try {
     final auth = CloudAuthService(Supabase.instance.client);
     if (auth.hasProvider(provider)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('$providerName sudah terhubung ke akun ini.')),
       );
-      return;
+      return true;
     }
     await auth.linkProvider(provider);
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -1075,10 +1088,12 @@ Future<void> _confirmAndLinkCloudIdentity({
         ),
       ),
     );
+    return true;
   } catch (error) {
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(cloudAuthErrorMessage(error))));
+    return false;
   }
 }
 
