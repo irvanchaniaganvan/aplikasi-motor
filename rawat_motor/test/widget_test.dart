@@ -816,12 +816,26 @@ void main() {
       MaterialApp(
         home: AccountProfilePage(
           email: 'irvanchaniagan11@gmail.com',
+          displayName: 'Irvan',
+          emailVerified: true,
           googleConnected: false,
           appleConnected: true,
+          googleEmail: null,
+          appleEmail: 'private@appleid.com',
+          supportsGoogle: true,
+          supportsApple: true,
+          passwordSignInAvailable: true,
+          signInMethodCount: 2,
           onLinkGoogle: () async {
             linkedGoogle = true;
             return true;
           },
+          onUnlinkGoogle: () async => true,
+          onUnlinkApple: () async => true,
+          onSaveDisplayName: (_) async => true,
+          onChangePassword: (_) async => true,
+          onSignOut: () async => true,
+          onReauthenticate: (_) async => true,
           onLinkApple: () async {
             return false;
           },
@@ -829,16 +843,164 @@ void main() {
       ),
     );
 
-    expect(find.text('irvanchaniagan11@gmail.com'), findsOneWidget);
-    expect(find.text('Terhubung ke akun ini'), findsOneWidget);
+    expect(find.text('irvanchaniagan11@gmail.com'), findsNWidgets(2));
+    expect(find.text('Terhubung'), findsOneWidget);
     expect(find.text('Belum terhubung'), findsOneWidget);
     expect(find.text('Hubungkan'), findsOneWidget);
 
     await tester.tap(find.text('Hubungkan'));
     await tester.pumpAndSettle();
     expect(linkedGoogle, isTrue);
-    expect(find.text('Terhubung ke akun ini'), findsNWidgets(2));
+    expect(find.text('Terhubung'), findsNWidgets(2));
   });
+
+  testWidgets('cara masuk terakhir tidak bisa diputuskan', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AccountProfilePage(
+          email: 'akun@example.com',
+          googleConnected: true,
+          supportsGoogle: true,
+          supportsApple: false,
+          passwordSignInAvailable: false,
+          signInMethodCount: 1,
+        ),
+      ),
+    );
+
+    final disconnect = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Putuskan'),
+    );
+    expect(disconnect.onPressed, isNull);
+    expect(find.textContaining('cara masuk terakhir'), findsOneWidget);
+  });
+
+  testWidgets('platform tidak didukung menampilkan keterangan nonaktif', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AccountProfilePage(
+          email: 'akun@example.com',
+          supportsGoogle: false,
+          supportsApple: false,
+        ),
+      ),
+    );
+    expect(find.text('Belum tersedia di perangkat ini'), findsNWidgets(2));
+    expect(find.text('Hubungkan'), findsNothing);
+  });
+
+  testWidgets('konfirmasi hapus akun mensyaratkan HAPUS dan kata sandi', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var reauthenticated = false;
+    var deleted = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AccountProfilePage(
+          email: 'akun@example.com',
+          accountDeletionAvailable: true,
+          onReauthenticate: (password) async {
+            reauthenticated = password == 'secret123';
+            return reauthenticated;
+          },
+          onDeleteAccount: () async {
+            deleted = true;
+            return true;
+          },
+        ),
+      ),
+    );
+    final deleteAction = find.widgetWithText(OutlinedButton, 'Hapus akun');
+    await tester.ensureVisible(deleteAction);
+    await tester.tap(deleteAction);
+    await tester.pumpAndSettle();
+    final confirmButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Hapus akun').last,
+    );
+    expect(confirmButton.onPressed, isNull);
+    await tester.enterText(find.byType(TextField).at(0), 'secret123');
+    await tester.enterText(find.byType(TextField).at(1), 'HAPUS');
+    await tester.pumpAndSettle();
+    final enabledButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Hapus akun').last,
+    );
+    expect(enabledButton.onPressed, isNotNull);
+    await tester.tap(find.widgetWithText(FilledButton, 'Hapus akun').last);
+    await tester.pumpAndSettle();
+    expect(reauthenticated, isTrue);
+    expect(deleted, isTrue);
+  });
+
+  testWidgets('Hubungkan nonaktif dan menampilkan spinner saat memuat', (
+    tester,
+  ) async {
+    var completeLink = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AccountProfilePage(
+          email: 'akun@example.com',
+          supportsGoogle: true,
+          supportsApple: false,
+          onLinkGoogle: () async {
+            await Future<void>.delayed(const Duration(seconds: 1));
+            completeLink = true;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.text('Hubungkan'));
+    await tester.pump();
+    final button = tester.widget<OutlinedButton>(
+      find.byKey(const ValueKey('connect-Google')),
+    );
+    expect(button.onPressed, isNull);
+    expect(find.byKey(const ValueKey('loading-Google')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(completeLink, isTrue);
+  });
+
+  testWidgets(
+    'hapus akun menjelaskan backend belum tersedia setelah konfirmasi',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AccountProfilePage(
+            email: 'akun@example.com',
+            onReauthenticate: (_) async => true,
+          ),
+        ),
+      );
+      final deleteAction = find.widgetWithText(OutlinedButton, 'Hapus akun');
+      await tester.dragUntilVisible(
+        deleteAction,
+        find.byType(ListView),
+        const Offset(0, -350),
+      );
+      await tester.tap(deleteAction, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
+      expect(find.text('Hapus akun Rawatin?'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).at(0), 'kata-sandi-uji');
+      await tester.enterText(find.byType(TextField).at(1), 'HAPUS');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Hapus akun'));
+      await tester.pumpAndSettle();
+      expect(find.text('Penghapusan belum tersedia'), findsOneWidget);
+      expect(find.textContaining('data kamu tidak dihapus'), findsOneWidget);
+    },
+  );
 
   testWidgets('menu akun membuka Profil & akun tanpa item provider lama', (
     tester,
