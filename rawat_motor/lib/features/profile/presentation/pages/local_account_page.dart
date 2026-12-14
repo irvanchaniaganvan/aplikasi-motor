@@ -13,6 +13,8 @@ class LocalAccountPage extends StatefulWidget {
     this.initialEmail,
     this.cloudAuthEnabled = false,
     this.onOAuthSignIn,
+    this.supportsGoogleOAuth = true,
+    this.supportsAppleOAuth = true,
     this.onRequestPasswordReset,
     this.onCompletePasswordReset,
     super.key,
@@ -28,6 +30,8 @@ class LocalAccountPage extends StatefulWidget {
   final String? initialEmail;
   final bool cloudAuthEnabled;
   final Future<String?> Function(CloudIdentityProvider provider)? onOAuthSignIn;
+  final bool supportsGoogleOAuth;
+  final bool supportsAppleOAuth;
   final Future<String?> Function(String email)? onRequestPasswordReset;
   final Future<String?> Function(
     String email,
@@ -557,7 +561,9 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                                         ),
                                       ),
                                       if (widget.cloudAuthEnabled &&
-                                          widget.onOAuthSignIn != null) ...[
+                                          widget.onOAuthSignIn != null &&
+                                          (widget.supportsGoogleOAuth ||
+                                              widget.supportsAppleOAuth)) ...[
                                         const SizedBox(height: AppSpacing.md),
                                         Row(
                                           children: [
@@ -587,41 +593,43 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                                           ],
                                         ),
                                         const SizedBox(height: AppSpacing.sm),
-                                        OutlinedButton.icon(
-                                          onPressed: _busy
-                                              ? null
-                                              : () => _submitOAuth(
-                                                  CloudIdentityProvider.google,
-                                                ),
-                                          icon: const Icon(
-                                            Icons.g_mobiledata_rounded,
-                                          ),
-                                          label: const Text(
-                                            'Lanjutkan dengan Google',
-                                          ),
-                                          style: OutlinedButton.styleFrom(
-                                            minimumSize: const Size.fromHeight(
-                                              48,
+                                        if (widget.supportsGoogleOAuth)
+                                          OutlinedButton.icon(
+                                            onPressed: _busy
+                                                ? null
+                                                : () => _submitOAuth(
+                                                    CloudIdentityProvider
+                                                        .google,
+                                                  ),
+                                            icon: const _GoogleBrandMark(),
+                                            label: const Text(
+                                              'Lanjutkan dengan Google',
+                                            ),
+                                            style: OutlinedButton.styleFrom(
+                                              minimumSize:
+                                                  const Size.fromHeight(48),
                                             ),
                                           ),
-                                        ),
-                                        const SizedBox(height: AppSpacing.sm),
-                                        OutlinedButton.icon(
-                                          onPressed: _busy
-                                              ? null
-                                              : () => _submitOAuth(
-                                                  CloudIdentityProvider.apple,
-                                                ),
-                                          icon: const Icon(Icons.apple_rounded),
-                                          label: const Text(
-                                            'Lanjutkan dengan Apple',
-                                          ),
-                                          style: OutlinedButton.styleFrom(
-                                            minimumSize: const Size.fromHeight(
-                                              48,
+                                        if (widget.supportsAppleOAuth)
+                                          const SizedBox(height: AppSpacing.sm),
+                                        if (widget.supportsAppleOAuth)
+                                          OutlinedButton.icon(
+                                            onPressed: _busy
+                                                ? null
+                                                : () => _submitOAuth(
+                                                    CloudIdentityProvider.apple,
+                                                  ),
+                                            icon: const Icon(
+                                              Icons.apple_rounded,
+                                            ),
+                                            label: const Text(
+                                              'Lanjutkan dengan Apple',
+                                            ),
+                                            style: OutlinedButton.styleFrom(
+                                              minimumSize:
+                                                  const Size.fromHeight(48),
                                             ),
                                           ),
-                                        ),
                                       ],
                                       if (widget.cloudAuthEnabled &&
                                           !isCreating) ...[
@@ -676,6 +684,21 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
       ),
     );
   }
+}
+
+class _GoogleBrandMark extends StatelessWidget {
+  const _GoogleBrandMark();
+
+  @override
+  Widget build(BuildContext context) => const Text(
+    'G',
+    style: TextStyle(
+      fontFamily: 'Arial',
+      fontSize: 22,
+      fontWeight: FontWeight.w700,
+      color: Color(0xFF4285F4),
+    ),
+  );
 }
 
 class _Note extends StatelessWidget {
