@@ -615,7 +615,11 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('Data kendaraan masih tersimpan lokal'),
+      find.textContaining('Kendaraan dan perawatan disinkronkan saat login.'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Foto dan nota hanya diunggah setelah persetujuanmu.'),
       findsOneWidget,
     );
   });

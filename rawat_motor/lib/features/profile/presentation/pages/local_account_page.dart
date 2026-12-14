@@ -481,7 +481,7 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
                         Flexible(
                           child: Text(
                             widget.cloudAuthEnabled
-                                ? 'Akun memakai Supabase Auth. Data kendaraan masih tersimpan lokal dan belum tersinkron ke cloud.'
+                                ? 'Kendaraan dan perawatan disinkronkan saat login. Foto dan nota hanya diunggah setelah persetujuanmu.'
                                 : 'Mode demo: akun dan data hanya tersimpan di perangkat ini. Ini belum merupakan autentikasi sungguhan.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
