@@ -626,6 +626,29 @@ void main() {
     expect(passwordEditor().obscureText, isTrue);
   });
 
+  testWidgets('halaman akun tetap bisa digulir pada layar pendek', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 520);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocalAccountPage(
+          initialEmail: 'irvan@example.com',
+          onSubmit: (mode, email, password) async => null,
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(
+      find.textContaining('Mode demo: akun dan data hanya tersimpan'),
+    );
+  });
+
   testWidgets('halaman akun cloud menjelaskan login lintas perangkat', (
     tester,
   ) async {

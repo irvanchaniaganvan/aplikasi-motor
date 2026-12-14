@@ -242,307 +242,343 @@ class _LocalAccountPageState extends State<LocalAccountPage> {
     final colors = RawatinColors.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xxl),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        const RawatinLogo(size: 48),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final horizontalPadding = constraints.maxWidth < 380
+                ? AppSpacing.md
+                : AppSpacing.xxl;
+            final verticalPadding = constraints.maxHeight < 560
+                ? AppSpacing.md
+                : AppSpacing.xxl;
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+                vertical: verticalPadding,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (constraints.maxHeight - verticalPadding * 2)
+                      .clamp(0, double.infinity),
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
                             children: [
-                              Text(
-                                'RAWATIN',
-                                style: AppType.eyebrow.copyWith(
-                                  color: colors.primaryDark,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Kamu yang gas, Rawatin yang ingat.',
-                                style: TextStyle(
-                                  color: colors.muted,
-                                  fontSize: 12,
+                              const RawatinLogo(size: 48),
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'RAWATIN',
+                                      style: AppType.eyebrow.copyWith(
+                                        color: colors.primaryDark,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Kamu yang gas, Rawatin yang ingat.',
+                                      style: TextStyle(
+                                        color: colors.muted,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxl),
-                    Text(
-                      isCreating
-                          ? 'Buat akun baru.'
-                          : 'Selamat datang kembali.',
-                      style: AppType.km.copyWith(
-                        color: colors.ink,
-                        fontSize: 34,
-                        height: 1.02,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      isCreating
-                          ? widget.cloudAuthEnabled
-                                ? 'Buat akun Rawatin untuk masuk dari perangkat lain.'
-                                : 'Akun demo lokal untuk menyimpan profil dan jadwal perawatan motormu.'
-                          : widget.cloudAuthEnabled
-                          ? 'Masuk dengan akun Rawatin kamu.'
-                          : 'Masuk dengan akun yang sudah terdaftar di perangkat ini.',
-                      style: TextStyle(
-                        color: colors.muted,
-                        height: 1.45,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    if (isCreating) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      _Note(
-                        icon: AppIcons.infoOutline,
-                        text: widget.cloudAuthEnabled
-                            ? 'Kamu bisa masuk di perangkat lain dengan akun ini. Konfirmasi email mungkin diperlukan.'
-                            : 'Satu akun lokal didukung per perangkat. Jika pernah mendaftar di sini, pilih Masuk.',
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.xl),
-                    Container(
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(AppRadii.xl),
-                        border: Border.all(color: colors.line),
-                        boxShadow: [
-                          BoxShadow(
-                            color: colors.shadow,
-                            blurRadius: 24,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Container(
-                            height: 5,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [colors.primary, colors.accent],
-                              ),
+                          const SizedBox(height: AppSpacing.xxl),
+                          Text(
+                            isCreating
+                                ? 'Buat akun baru.'
+                                : 'Selamat datang kembali.',
+                            style: AppType.km.copyWith(
+                              color: colors.ink,
+                              fontSize: 34,
+                              height: 1.02,
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.all(AppSpacing.xxl),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            isCreating
+                                ? widget.cloudAuthEnabled
+                                      ? 'Buat akun Rawatin untuk masuk dari perangkat lain.'
+                                      : 'Akun demo lokal untuk menyimpan profil dan jadwal perawatan motormu.'
+                                : widget.cloudAuthEnabled
+                                ? 'Masuk dengan akun Rawatin kamu.'
+                                : 'Masuk dengan akun yang sudah terdaftar di perangkat ini.',
+                            style: TextStyle(
+                              color: colors.muted,
+                              height: 1.45,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          if (isCreating) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            _Note(
+                              icon: AppIcons.infoOutline,
+                              text: widget.cloudAuthEnabled
+                                  ? 'Kamu bisa masuk di perangkat lain dengan akun ini. Konfirmasi email mungkin diperlukan.'
+                                  : 'Satu akun lokal didukung per perangkat. Jika pernah mendaftar di sini, pilih Masuk.',
+                            ),
+                          ],
+                          const SizedBox(height: AppSpacing.xl),
+                          Container(
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: BorderRadius.circular(AppRadii.xl),
+                              border: Border.all(color: colors.line),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: colors.shadow,
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                SegmentedButton<LocalAccountMode>(
-                                  showSelectedIcon: false,
-                                  style: ButtonStyle(
-                                    backgroundColor:
-                                        WidgetStateProperty.resolveWith(
-                                          (states) =>
-                                              states.contains(
-                                                WidgetState.selected,
-                                              )
-                                              ? colors.accent
-                                              : colors.surface,
-                                        ),
-                                    foregroundColor:
-                                        WidgetStateProperty.resolveWith(
-                                          (states) =>
-                                              states.contains(
-                                                WidgetState.selected,
-                                              )
-                                              ? colors.onAccent
-                                              : colors.inkSoft,
-                                        ),
-                                    side: WidgetStatePropertyAll(
-                                      BorderSide(color: colors.line),
-                                    ),
-                                    textStyle: const WidgetStatePropertyAll(
-                                      AppType.button,
+                                Container(
+                                  height: 5,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [colors.primary, colors.accent],
                                     ),
                                   ),
-                                  segments: const [
-                                    ButtonSegment(
-                                      value: LocalAccountMode.signIn,
-                                      label: Text('Masuk'),
-                                    ),
-                                    ButtonSegment(
-                                      value: LocalAccountMode.create,
-                                      label: Text('Buat akun'),
-                                    ),
-                                  ],
-                                  selected: {_mode},
-                                  onSelectionChanged: (selection) {
-                                    setState(() {
-                                      _mode = selection.first;
-                                      _error = null;
-                                    });
-                                  },
                                 ),
-                                const SizedBox(height: AppSpacing.xl),
-                                TextFormField(
-                                  controller: _email,
-                                  keyboardType: TextInputType.emailAddress,
-                                  decoration: InputDecoration(
-                                    labelText: 'Email',
-                                    prefixIcon: Icon(
-                                      AppIcons.mail,
-                                      color: colors.muted,
-                                      size: 20,
-                                    ),
-                                  ),
-                                  validator: (value) =>
-                                      value == null || !value.contains('@')
-                                      ? 'Masukkan email yang valid.'
-                                      : null,
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                                TextFormField(
-                                  key: const ValueKey('account-password-input'),
-                                  controller: _password,
-                                  obscureText: !_passwordVisible,
-                                  decoration: InputDecoration(
-                                    labelText: 'Kata sandi',
-                                    prefixIcon: Icon(
-                                      AppIcons.lock,
-                                      color: colors.muted,
-                                      size: 20,
-                                    ),
-                                    suffixIcon: IconButton(
-                                      key: const ValueKey(
-                                        'toggle-account-password-visibility',
-                                      ),
-                                      tooltip: _passwordVisible
-                                          ? 'Sembunyikan kata sandi'
-                                          : 'Tampilkan kata sandi',
-                                      onPressed: () => setState(
-                                        () => _passwordVisible =
-                                            !_passwordVisible,
-                                      ),
-                                      icon: Icon(
-                                        _passwordVisible
-                                            ? Icons.visibility_off_rounded
-                                            : AppIcons.visibility,
-                                      ),
-                                    ),
-                                    helperText: isCreating
-                                        ? widget.cloudAuthEnabled
-                                              ? 'Minimal 6 karakter.'
-                                              : 'Minimal 4 karakter.'
-                                        : null,
-                                  ),
-                                  validator: (value) =>
-                                      value == null ||
-                                          value.trim().length <
-                                              (widget.cloudAuthEnabled ? 6 : 4)
-                                      ? widget.cloudAuthEnabled
-                                            ? 'Gunakan minimal 6 karakter.'
-                                            : 'Gunakan minimal 4 karakter untuk demo.'
-                                      : null,
-                                ),
-                                if (_error != null) ...[
-                                  const SizedBox(height: AppSpacing.md),
-                                  Container(
-                                    padding: const EdgeInsets.all(
-                                      AppSpacing.md,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: colors.dueSoft,
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadii.md,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Icon(
-                                          AppIcons.warning,
-                                          color: colors.due,
-                                          size: 18,
+                                Padding(
+                                  padding: const EdgeInsets.all(AppSpacing.xxl),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      SegmentedButton<LocalAccountMode>(
+                                        showSelectedIcon: false,
+                                        style: ButtonStyle(
+                                          backgroundColor:
+                                              WidgetStateProperty.resolveWith(
+                                                (states) =>
+                                                    states.contains(
+                                                      WidgetState.selected,
+                                                    )
+                                                    ? colors.accent
+                                                    : colors.surface,
+                                              ),
+                                          foregroundColor:
+                                              WidgetStateProperty.resolveWith(
+                                                (states) =>
+                                                    states.contains(
+                                                      WidgetState.selected,
+                                                    )
+                                                    ? colors.onAccent
+                                                    : colors.inkSoft,
+                                              ),
+                                          side: WidgetStatePropertyAll(
+                                            BorderSide(color: colors.line),
+                                          ),
+                                          textStyle:
+                                              const WidgetStatePropertyAll(
+                                                AppType.button,
+                                              ),
                                         ),
-                                        const SizedBox(width: AppSpacing.sm),
-                                        Expanded(
-                                          child: Text(
-                                            _error!,
-                                            style: TextStyle(
-                                              color: colors.due,
-                                              fontSize: 12,
-                                              height: 1.4,
+                                        segments: const [
+                                          ButtonSegment(
+                                            value: LocalAccountMode.signIn,
+                                            label: Text('Masuk'),
+                                          ),
+                                          ButtonSegment(
+                                            value: LocalAccountMode.create,
+                                            label: Text('Buat akun'),
+                                          ),
+                                        ],
+                                        selected: {_mode},
+                                        onSelectionChanged: (selection) {
+                                          setState(() {
+                                            _mode = selection.first;
+                                            _error = null;
+                                          });
+                                        },
+                                      ),
+                                      const SizedBox(height: AppSpacing.xl),
+                                      TextFormField(
+                                        controller: _email,
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                        decoration: InputDecoration(
+                                          labelText: 'Email',
+                                          prefixIcon: Icon(
+                                            AppIcons.mail,
+                                            color: colors.muted,
+                                            size: 20,
+                                          ),
+                                        ),
+                                        validator: (value) =>
+                                            value == null ||
+                                                !value.contains('@')
+                                            ? 'Masukkan email yang valid.'
+                                            : null,
+                                      ),
+                                      const SizedBox(height: AppSpacing.md),
+                                      TextFormField(
+                                        key: const ValueKey(
+                                          'account-password-input',
+                                        ),
+                                        controller: _password,
+                                        obscureText: !_passwordVisible,
+                                        decoration: InputDecoration(
+                                          labelText: 'Kata sandi',
+                                          prefixIcon: Icon(
+                                            AppIcons.lock,
+                                            color: colors.muted,
+                                            size: 20,
+                                          ),
+                                          suffixIcon: IconButton(
+                                            key: const ValueKey(
+                                              'toggle-account-password-visibility',
                                             ),
+                                            tooltip: _passwordVisible
+                                                ? 'Sembunyikan kata sandi'
+                                                : 'Tampilkan kata sandi',
+                                            onPressed: () => setState(
+                                              () => _passwordVisible =
+                                                  !_passwordVisible,
+                                            ),
+                                            icon: Icon(
+                                              _passwordVisible
+                                                  ? Icons.visibility_off_rounded
+                                                  : AppIcons.visibility,
+                                            ),
+                                          ),
+                                          helperText: isCreating
+                                              ? widget.cloudAuthEnabled
+                                                    ? 'Minimal 6 karakter.'
+                                                    : 'Minimal 4 karakter.'
+                                              : null,
+                                        ),
+                                        validator: (value) =>
+                                            value == null ||
+                                                value.trim().length <
+                                                    (widget.cloudAuthEnabled
+                                                        ? 6
+                                                        : 4)
+                                            ? widget.cloudAuthEnabled
+                                                  ? 'Gunakan minimal 6 karakter.'
+                                                  : 'Gunakan minimal 4 karakter untuk demo.'
+                                            : null,
+                                      ),
+                                      if (_error != null) ...[
+                                        const SizedBox(height: AppSpacing.md),
+                                        Container(
+                                          padding: const EdgeInsets.all(
+                                            AppSpacing.md,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: colors.dueSoft,
+                                            borderRadius: BorderRadius.circular(
+                                              AppRadii.md,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Icon(
+                                                AppIcons.warning,
+                                                color: colors.due,
+                                                size: 18,
+                                              ),
+                                              const SizedBox(
+                                                width: AppSpacing.sm,
+                                              ),
+                                              Expanded(
+                                                child: Text(
+                                                  _error!,
+                                                  style: TextStyle(
+                                                    color: colors.due,
+                                                    fontSize: 12,
+                                                    height: 1.4,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ],
-                                    ),
-                                  ),
-                                ],
-                                const SizedBox(height: AppSpacing.xl),
-                                FilledButton(
-                                  onPressed: _busy ? null : _submit,
-                                  style: FilledButton.styleFrom(
-                                    minimumSize: const Size.fromHeight(52),
-                                  ),
-                                  child: Text(
-                                    _busy
-                                        ? 'Memproses…'
-                                        : isCreating
-                                        ? 'Buat akun'
-                                        : 'Masuk',
+                                      const SizedBox(height: AppSpacing.xl),
+                                      FilledButton(
+                                        onPressed: _busy ? null : _submit,
+                                        style: FilledButton.styleFrom(
+                                          minimumSize: const Size.fromHeight(
+                                            52,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          _busy
+                                              ? 'Memproses…'
+                                              : isCreating
+                                              ? 'Buat akun'
+                                              : 'Masuk',
+                                        ),
+                                      ),
+                                      if (widget.cloudAuthEnabled &&
+                                          !isCreating) ...[
+                                        const SizedBox(height: AppSpacing.sm),
+                                        TextButton(
+                                          onPressed: _busy
+                                              ? null
+                                              : _showPasswordReset,
+                                          child: const Text('Lupa kata sandi?'),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
-                                if (widget.cloudAuthEnabled && !isCreating) ...[
-                                  const SizedBox(height: AppSpacing.sm),
-                                  TextButton(
-                                    onPressed: _busy
-                                        ? null
-                                        : _showPasswordReset,
-                                    child: const Text('Lupa kata sandi?'),
-                                  ),
-                                ],
                               ],
                             ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                AppIcons.lock,
+                                color: colors.muted,
+                                size: 14,
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  widget.cloudAuthEnabled
+                                      ? 'Kendaraan dan perawatan disinkronkan saat login. Foto dan nota hanya diunggah setelah persetujuanmu.'
+                                      : 'Mode demo: akun dan data hanya tersimpan di perangkat ini. Ini belum merupakan autentikasi sungguhan.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: colors.muted,
+                                    fontSize: 11.5,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(AppIcons.lock, color: colors.muted, size: 14),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            widget.cloudAuthEnabled
-                                ? 'Kendaraan dan perawatan disinkronkan saat login. Foto dan nota hanya diunggah setelah persetujuanmu.'
-                                : 'Mode demo: akun dan data hanya tersimpan di perangkat ini. Ini belum merupakan autentikasi sungguhan.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: colors.muted,
-                              fontSize: 11.5,
-                              height: 1.45,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
