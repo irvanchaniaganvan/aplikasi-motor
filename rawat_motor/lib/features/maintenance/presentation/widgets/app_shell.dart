@@ -240,8 +240,7 @@ class RawatinTopBar extends StatelessWidget {
     this.onBackupVehicles,
     this.onRestoreVehicles,
     this.onUploadAttachments,
-    this.onLinkGoogle,
-    this.onLinkApple,
+    this.onOpenAccountProfile,
     this.vehicleCount = 1,
     this.onSelectVehicle,
     this.onAddVehicle,
@@ -257,8 +256,7 @@ class RawatinTopBar extends StatelessWidget {
   final VoidCallback? onBackupVehicles;
   final VoidCallback? onRestoreVehicles;
   final VoidCallback? onUploadAttachments;
-  final VoidCallback? onLinkGoogle;
-  final VoidCallback? onLinkApple;
+  final VoidCallback? onOpenAccountProfile;
   final int vehicleCount;
   final ValueChanged<DriverMotorProfile>? onSelectVehicle;
   final VoidCallback? onAddVehicle;
@@ -411,8 +409,7 @@ class RawatinTopBar extends StatelessWidget {
                   onBackupVehicles: onBackupVehicles,
                   onRestoreVehicles: onRestoreVehicles,
                   onUploadAttachments: onUploadAttachments,
-                  onLinkGoogle: onLinkGoogle,
-                  onLinkApple: onLinkApple,
+                  onOpenAccountProfile: onOpenAccountProfile,
                 ),
               ] else
                 RawatinAccountMenu(
@@ -422,8 +419,7 @@ class RawatinTopBar extends StatelessWidget {
                   onBackupVehicles: onBackupVehicles,
                   onRestoreVehicles: onRestoreVehicles,
                   onUploadAttachments: onUploadAttachments,
-                  onLinkGoogle: onLinkGoogle,
-                  onLinkApple: onLinkApple,
+                  onOpenAccountProfile: onOpenAccountProfile,
                 ),
             ],
           ),
@@ -441,8 +437,7 @@ class RawatinAccountMenu extends StatelessWidget {
     this.onBackupVehicles,
     this.onRestoreVehicles,
     this.onUploadAttachments,
-    this.onLinkGoogle,
-    this.onLinkApple,
+    this.onOpenAccountProfile,
     super.key,
   });
 
@@ -452,8 +447,7 @@ class RawatinAccountMenu extends StatelessWidget {
   final VoidCallback? onBackupVehicles;
   final VoidCallback? onRestoreVehicles;
   final VoidCallback? onUploadAttachments;
-  final VoidCallback? onLinkGoogle;
-  final VoidCallback? onLinkApple;
+  final VoidCallback? onOpenAccountProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -477,12 +471,16 @@ class RawatinAccountMenu extends StatelessWidget {
         if (value == 'backup') onBackupVehicles?.call();
         if (value == 'restore') onRestoreVehicles?.call();
         if (value == 'attachments') onUploadAttachments?.call();
-        if (value == 'link_google') onLinkGoogle?.call();
-        if (value == 'link_apple') onLinkApple?.call();
+        if (value == 'account_profile') onOpenAccountProfile?.call();
       },
       itemBuilder: (context) => [
         if (onEditProfile != null)
           const PopupMenuItem(value: 'edit', child: Text('Edit profil')),
+        if (onOpenAccountProfile != null)
+          const PopupMenuItem(
+            value: 'account_profile',
+            child: Text('Profil & akun'),
+          ),
         if (onBackupVehicles != null)
           const PopupMenuItem(
             value: 'backup',
@@ -497,16 +495,6 @@ class RawatinAccountMenu extends StatelessWidget {
           const PopupMenuItem(
             value: 'attachments',
             child: Text('Unggah foto & nota ke cloud'),
-          ),
-        if (onLinkGoogle != null)
-          const PopupMenuItem(
-            value: 'link_google',
-            child: Text('Hubungkan Google ke akun ini'),
-          ),
-        if (onLinkApple != null)
-          const PopupMenuItem(
-            value: 'link_apple',
-            child: Text('Hubungkan Apple ke akun ini'),
           ),
         if (onSignOut != null)
           const PopupMenuItem(value: 'signout', child: Text('Keluar')),
