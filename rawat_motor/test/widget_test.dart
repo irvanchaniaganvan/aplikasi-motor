@@ -31,6 +31,7 @@ import 'package:rawatin/features/maintenance/presentation/widgets/rawatin_floati
 import 'package:rawatin/features/profile/domain/entities/driver_motor_profile.dart';
 import 'package:rawatin/features/profile/domain/entities/motor_model_catalog.dart';
 import 'package:rawatin/features/profile/presentation/pages/local_account_page.dart';
+import 'package:rawatin/features/profile/presentation/pages/account_profile_page.dart';
 import 'package:rawatin/features/profile/data/services/cloud_auth_service.dart';
 import 'package:rawatin/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:rawatin/features/profile/data/repositories/local_profile_repository.dart';
@@ -805,6 +806,68 @@ void main() {
       CloudIdentityProvider.google,
       CloudIdentityProvider.apple,
     ]);
+  });
+
+  testWidgets('halaman Profil & akun menampilkan email dan status provider', (
+    tester,
+  ) async {
+    var linkedGoogle = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AccountProfilePage(
+          email: 'irvanchaniagan11@gmail.com',
+          googleConnected: false,
+          appleConnected: true,
+          onLinkGoogle: () async {
+            linkedGoogle = true;
+            return true;
+          },
+          onLinkApple: () async {
+            return false;
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('irvanchaniagan11@gmail.com'), findsOneWidget);
+    expect(find.text('Terhubung ke akun ini'), findsOneWidget);
+    expect(find.text('Belum terhubung'), findsOneWidget);
+    expect(find.text('Hubungkan'), findsOneWidget);
+
+    await tester.tap(find.text('Hubungkan'));
+    await tester.pumpAndSettle();
+    expect(linkedGoogle, isTrue);
+    expect(find.text('Terhubung ke akun ini'), findsNWidgets(2));
+  });
+
+  testWidgets('menu akun membuka Profil & akun tanpa item provider lama', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RawatinAccountMenu(
+            profile: null,
+            onOpenAccountProfile: () {},
+            onBackupVehicles: () {},
+            onRestoreVehicles: () {},
+            onUploadAttachments: () {},
+            onSignOut: () {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Menu akun'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profil & akun'), findsOneWidget);
+    expect(find.text('Cadangkan ke cloud'), findsOneWidget);
+    expect(find.text('Pulihkan dari cloud'), findsOneWidget);
+    expect(find.text('Unggah foto & nota ke cloud'), findsOneWidget);
+    expect(find.text('Keluar'), findsOneWidget);
+    expect(find.textContaining('Hubungkan Google'), findsNothing);
+    expect(find.textContaining('Hubungkan Apple'), findsNothing);
   });
 
   testWidgets('meminta biodata pengendara dan detail motor', (tester) async {
