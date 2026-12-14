@@ -161,6 +161,22 @@ Widget _buildAccountPage({
 }) {
   return LocalAccountPage(
     cloudAuthEnabled: cloudAuth != null,
+    onOAuthSignIn: cloudAuth == null
+        ? null
+        : (provider) async {
+            try {
+              await cloudAuth.signInWithProvider(provider);
+              if (!context.mounted) return null;
+              await _finishSignIn(
+                context: context,
+                profileRepository: profileRepository,
+                motorDataRepository: motorDataRepository,
+              );
+              return null;
+            } catch (error) {
+              return cloudAuthErrorMessage(error);
+            }
+          },
     onRequestPasswordReset: cloudAuth == null
         ? null
         : (email) async {
@@ -849,6 +865,18 @@ Widget _buildDashboard({
             profiles: vehicles.isEmpty ? [profile] : vehicles,
           )
         : null,
+    onLinkGoogle: SupabaseConfig.isConfigured
+        ? () => _confirmAndLinkCloudIdentity(
+            context: context,
+            provider: CloudIdentityProvider.google,
+          )
+        : null,
+    onLinkApple: SupabaseConfig.isConfigured
+        ? () => _confirmAndLinkCloudIdentity(
+            context: context,
+            provider: CloudIdentityProvider.apple,
+          )
+        : null,
     onSelectVehicle: (selected) async {
       await profileRepository.setSelectedProfileId(selected.id);
       if (!context.mounted) return;
@@ -1001,6 +1029,57 @@ Widget _buildDashboard({
           : null,
     ),
   );
+}
+
+Future<void> _confirmAndLinkCloudIdentity({
+  required BuildContext context,
+  required CloudIdentityProvider provider,
+}) async {
+  final providerName = provider == CloudIdentityProvider.google
+      ? 'Google'
+      : 'Apple';
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text('Hubungkan $providerName ke akun ini?'),
+      content: Text(
+        'Setelah berhasil, $providerName akan menjadi cara masuk tambahan ke akun Rawatin yang sedang aktif ini. Data kendaraan dan perawatan tetap berada di akun yang sama.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('Lanjutkan'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  try {
+    final auth = CloudAuthService(Supabase.instance.client);
+    if (auth.hasProvider(provider)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$providerName sudah terhubung ke akun ini.')),
+      );
+      return;
+    }
+    await auth.linkProvider(provider);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${provider == CloudIdentityProvider.google ? 'Google' : 'Apple'} sudah dihubungkan ke akun Rawatin ini.',
+        ),
+      ),
+    );
+  } catch (error) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(cloudAuthErrorMessage(error))));
+  }
 }
 
 class ManageVehiclesDialog extends StatelessWidget {
