@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,6 +12,7 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/rawatin_intro_page.dart';
 import 'core/widgets/rawatin_page_transition.dart';
 import 'features/maintenance/data/repositories/local_motor_data_repository.dart';
+import 'features/maintenance/domain/entities/service_record.dart';
 import 'features/trips/data/repositories/local_trip_repository.dart';
 import 'features/maintenance/domain/use_cases/load_motor_data.dart';
 import 'features/maintenance/domain/use_cases/save_motor_data.dart';
@@ -322,6 +325,15 @@ Future<String?> _syncAccountData({
     if (localProfiles.isEmpty && allProfiles.isNotEmpty) {
       await profileRepository.setSelectedProfileId(allProfiles.first.id);
     }
+    final attachmentService = CloudAttachmentService(Supabase.instance.client);
+    var downloadedAttachments = 0;
+    for (final profile in allProfiles) {
+      downloadedAttachments += await _downloadAttachmentsForVehicle(
+        service: attachmentService,
+        profileRepository: profileRepository,
+        profile: profile,
+      );
+    }
     final details = <String>[];
     if (result.imported > 0) {
       details.add('${result.imported} kendaraan diunduh');
@@ -332,12 +344,89 @@ Future<String?> _syncAccountData({
     if (result.conflicts > 0) {
       details.add('${result.conflicts} konflik dilewati tanpa perubahan');
     }
+    if (downloadedAttachments > 0) {
+      details.add('$downloadedAttachments foto/nota diunduh');
+    }
     return details.isEmpty
         ? 'Data kendaraan dan perawatan sudah tersinkron.'
         : 'Sinkronisasi selesai: ${details.join('; ')}.';
   } catch (_) {
     return 'Sinkronisasi cloud belum berhasil. Data di perangkat tetap aman; coba lagi saat koneksi tersedia.';
   }
+}
+
+Future<int> _downloadAttachmentsForVehicle({
+  required CloudAttachmentService service,
+  required LocalProfileRepository profileRepository,
+  required DriverMotorProfile profile,
+}) async {
+  final attachments = await service.listForVehicle(profile.id);
+  if (attachments.isEmpty) return 0;
+  final root = await getApplicationDocumentsDirectory();
+  final photoService = VehiclePhotoService();
+  var downloaded = 0;
+  var updatedProfile = profile;
+  var data = await LocalMotorDataRepository(
+    SharedPreferencesAsync(),
+    vehicleId: profile.id,
+  ).load();
+  for (final attachment in attachments) {
+    if (attachment.type == CloudAttachmentType.vehiclePhoto &&
+        (updatedProfile.photoPath == null ||
+            updatedProfile.photoPath!.isEmpty)) {
+      final path = await photoService.savePhotoBytes(
+        bytes: Uint8List.fromList(await service.download(attachment)),
+        profileId: profile.id,
+        extension: attachment.objectPath.split('.').last,
+      );
+      updatedProfile = updatedProfile.copyWith(photoPath: path);
+      downloaded++;
+    } else if (attachment.type == CloudAttachmentType.serviceReceipt &&
+        data != null) {
+      final motorData = data;
+      for (var i = 0; i < motorData.serviceHistory.length; i++) {
+        final serviceRecord = motorData.serviceHistory[i];
+        final expectedKey =
+            '${serviceRecord.date.millisecondsSinceEpoch}_${serviceRecord.odometer}_$i';
+        if (attachment.key != expectedKey ||
+            (serviceRecord.receiptPath?.isNotEmpty ?? false)) {
+          continue;
+        }
+        final receiptDirectory = Directory('${root.path}/service_receipts');
+        await receiptDirectory.create(recursive: true);
+        final extension = attachment.objectPath.split('.').last;
+        final path =
+            '${receiptDirectory.path}/${profile.id}_${attachment.key}.$extension';
+        final file = File(path);
+        if (!await file.exists()) {
+          await file.writeAsBytes(
+            await service.download(attachment),
+            flush: true,
+          );
+        }
+        final history = List<ServiceRecord>.from(motorData.serviceHistory);
+        history[i] = serviceRecord.copyWith(receiptPath: path);
+        data = motorData.copyWith(serviceHistory: history);
+        downloaded++;
+        break;
+      }
+    }
+  }
+  if (updatedProfile.photoPath != profile.photoPath) {
+    final profiles = await profileRepository.loadAll();
+    await profileRepository.saveAll(
+      profiles
+          .map((item) => item.id == profile.id ? updatedProfile : item)
+          .toList(growable: false),
+    );
+  }
+  if (data != null) {
+    await LocalMotorDataRepository(
+      SharedPreferencesAsync(),
+      vehicleId: profile.id,
+    ).save(data);
+  }
+  return downloaded;
 }
 
 Future<void> _confirmAndUploadAttachments({

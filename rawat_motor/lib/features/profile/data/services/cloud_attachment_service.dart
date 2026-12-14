@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -146,6 +147,18 @@ class CloudAttachmentService {
       throw StateError('Lampiran bukan milik akun yang sedang masuk.');
     }
     return _client.storage.from(bucket).download(attachment.objectPath);
+  }
+
+  Future<String> downloadToFile({
+    required CloudAttachment attachment,
+    required String destinationPath,
+  }) async {
+    final file = File(destinationPath);
+    if (await file.exists()) return destinationPath;
+    final bytes = await download(attachment);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(Uint8List.fromList(bytes), flush: true);
+    return destinationPath;
   }
 
   Future<void> delete(CloudAttachment attachment) async {
