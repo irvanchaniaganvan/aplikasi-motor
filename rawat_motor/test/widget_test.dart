@@ -895,6 +895,13 @@ void main() {
     );
 
     expect(tester.getSize(find.byType(ListView)).width, 320);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is SizedBox && widget.width == 96 && widget.height == 96,
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
