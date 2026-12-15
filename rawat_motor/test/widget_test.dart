@@ -967,7 +967,7 @@ void main() {
     expect(find.textContaining('cara masuk terakhir'), findsOneWidget);
   });
 
-  testWidgets('provider yang tidak didukung ditandai sebagai nonaktif', (
+  testWidgets('provider desktop menjelaskan ketersediaan Android dan iOS', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -1009,7 +1009,6 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(ListView), findsOneWidget);
       expect(find.text('Zona berbahaya'), findsNothing);
-
       await tester.drag(find.byType(ListView), const Offset(0, -1800));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
