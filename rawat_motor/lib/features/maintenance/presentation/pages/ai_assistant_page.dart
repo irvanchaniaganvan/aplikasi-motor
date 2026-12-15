@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../../../../core/brand/brand.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../domain/entities/ai_personalization.dart';
+import '../../data/services/account_ai_personalization_repository.dart';
 import '../../../profile/domain/entities/driver_motor_profile.dart';
 import '../../../profile/domain/entities/motor_model_catalog.dart';
 import '../../data/services/ai_consent_storage.dart';
@@ -25,6 +27,8 @@ class AiAssistantPage extends StatefulWidget {
     this.consentStorage,
     this.modelCatalog,
     this.initialOilSpecification,
+    this.personalizationRepository,
+    this.accountUserId,
   });
 
   final MaintenanceMotor? motor;
@@ -33,6 +37,8 @@ class AiAssistantPage extends StatefulWidget {
   final AiConsentStorage? consentStorage;
   final MotorModelCatalog? modelCatalog;
   final OilSpecification? initialOilSpecification;
+  final AccountAiPersonalizationRepository? personalizationRepository;
+  final String? accountUserId;
 
   @override
   State<AiAssistantPage> createState() => _AiAssistantPageState();
@@ -118,6 +124,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
   bool _showLatestButton = false;
 
   OilSpecification? _oilSpecification;
+  AiPersonalization _personalization = AiPersonalization.defaults;
 
   @override
   void initState() {
@@ -126,6 +133,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     _consentStorage = widget.consentStorage ?? const LocalAiConsentStorage();
     _oilSpecResolver = MotorOilSpecResolver(catalog: widget.modelCatalog);
     _scrollController.addListener(_handleScroll);
+    _loadPersonalization();
 
     final motorSpec = widget.motor?.oilSpec;
     _oilSpecification =
@@ -134,6 +142,126 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
 
     if (_oilSpecification == null && widget.profile != null) {
       _resolveOilSpecification();
+    }
+  }
+
+  Future<void> _loadPersonalization() async {
+    final repository = widget.personalizationRepository;
+    final userId = widget.accountUserId;
+    if (repository == null || userId == null) return;
+    try {
+      final preferences = await repository.load(userId);
+      if (mounted) setState(() => _personalization = preferences);
+    } catch (_) {
+      // AI tetap bisa dipakai dengan preferensi default jika cloud gagal.
+    }
+  }
+
+  Future<void> _showPersonalizationDialog() async {
+    final repository = widget.personalizationRepository;
+    final userId = widget.accountUserId;
+    if (repository == null || userId == null) {
+      _showSnackbar(
+        'Personalisasi tersimpan lintas perangkat hanya tersedia saat masuk ke akun.',
+      );
+      return;
+    }
+    final nameController = TextEditingController(
+      text: _personalization.assistantName,
+    );
+    var style = _personalization.style;
+    var length = _personalization.responseLength;
+    final action = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Personalisasi PitMate'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                maxLength: 24,
+                decoration: const InputDecoration(labelText: 'Nama asisten'),
+              ),
+              DropdownButtonFormField<AiResponseStyle>(
+                initialValue: style,
+                decoration: const InputDecoration(labelText: 'Gaya bicara'),
+                items: const [
+                  DropdownMenuItem(
+                    value: AiResponseStyle.casual,
+                    child: Text('Santai'),
+                  ),
+                  DropdownMenuItem(
+                    value: AiResponseStyle.formal,
+                    child: Text('Formal'),
+                  ),
+                ],
+                onChanged: (value) =>
+                    setDialogState(() => style = value ?? style),
+              ),
+              DropdownButtonFormField<AiResponseLength>(
+                initialValue: length,
+                decoration: const InputDecoration(labelText: 'Panjang jawaban'),
+                items: const [
+                  DropdownMenuItem(
+                    value: AiResponseLength.concise,
+                    child: Text('Ringkas'),
+                  ),
+                  DropdownMenuItem(
+                    value: AiResponseLength.detailed,
+                    child: Text('Lebih terperinci'),
+                  ),
+                ],
+                onChanged: (value) =>
+                    setDialogState(() => length = value ?? length),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'reset'),
+              child: const Text('Hapus personalisasi'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, 'save'),
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final enteredName = nameController.text.trim();
+    nameController.dispose();
+    if (!mounted || action == null) return;
+    try {
+      if (action == 'reset') {
+        await repository.reset(userId);
+        if (mounted) {
+          setState(() => _personalization = AiPersonalization.defaults);
+        }
+      } else {
+        final name = enteredName;
+        if (name.isEmpty) {
+          _showSnackbar('Nama asisten tidak boleh kosong.');
+          return;
+        }
+        final updated = AiPersonalization(
+          assistantName: name.length > 24 ? name.substring(0, 24) : name,
+          style: style,
+          responseLength: length,
+        );
+        await repository.save(userId, updated);
+        if (mounted) setState(() => _personalization = updated);
+      }
+    } catch (_) {
+      _showSnackbar(
+        'Personalisasi gagal disimpan. Periksa koneksi lalu coba lagi.',
+      );
     }
   }
 
@@ -275,6 +403,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         ),
         history: historyBefore,
         reference: MotorCareContent.aiReferenceText,
+        personalization: _personalization,
       );
 
       final response = await _aiService.askOilGuide(request);
@@ -323,13 +452,13 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: colors.surface,
         title: Semantics(
-          label: Brand.assistantAvatarLabel,
+          label: '${_personalization.assistantName}, asisten AI Rawatin',
           header: true,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Semantics(
-                label: Brand.assistantAvatarLabel,
+                label: '${_personalization.assistantName}, asisten AI Rawatin',
                 image: true,
                 child: AiOrb(size: 32),
               ),
@@ -418,12 +547,12 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         ),
         titleSpacing: 0,
         title: Semantics(
-          label: Brand.assistantAvatarLabel,
+          label: '${_personalization.assistantName}, asisten AI Rawatin',
           header: true,
           child: Row(
             children: [
               Semantics(
-                label: Brand.assistantAvatarLabel,
+                label: '${_personalization.assistantName}, asisten AI Rawatin',
                 image: true,
                 child: const AiOrb(size: 40),
               ),
@@ -433,8 +562,8 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      Brand.assistantName,
+                    Text(
+                      _personalization.assistantName,
                       overflow: TextOverflow.ellipsis,
                       style: AppType.cardTitle,
                     ),
@@ -459,11 +588,16 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
             tooltip: 'Menu percakapan',
             onSelected: (value) {
               if (value == 'restart') _restartConversation();
+              if (value == 'personalize') _showPersonalizationDialog();
             },
             itemBuilder: (context) => const [
               PopupMenuItem(
                 value: 'restart',
                 child: Text('Mulai ulang percakapan'),
+              ),
+              PopupMenuItem(
+                value: 'personalize',
+                child: Text('Personalisasi PitMate'),
               ),
             ],
           ),
@@ -550,7 +684,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Semantics(
-              label: Brand.assistantAvatarLabel,
+              label: '${_personalization.assistantName}, asisten AI Rawatin',
               image: true,
               child: AiOrb(size: 48),
             ),
@@ -581,7 +715,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 8),
           child: Text(
-            Brand.assistantGreeting,
+            'Halo, aku ${_personalization.assistantName}, asisten AI Rawatin. Tanya apa saja soal perawatan motormu.',
             style: AppType.chatBody.copyWith(
               color: colors.ink,
               height: 1.4,
@@ -972,7 +1106,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           ),
           const SizedBox(width: 9),
           Text(
-            '${Brand.assistantName} sedang menyiapkan jawaban...',
+            '${_personalization.assistantName} sedang menyiapkan jawaban...',
             style: TextStyle(color: colors.muted, fontSize: 12),
           ),
         ],

@@ -1,4 +1,5 @@
 import '../entities/oil_specification.dart';
+import '../entities/ai_personalization.dart';
 
 /// Peran pengirim pesan dalam riwayat percakapan AI.
 enum AiChatRole {
@@ -89,6 +90,7 @@ class AiOilRequest {
     required this.motor,
     this.history = const [],
     required this.reference,
+    this.personalization = AiPersonalization.defaults,
   });
 
   final String installId;
@@ -96,6 +98,7 @@ class AiOilRequest {
   final AiMotorContext motor;
   final List<AiChatMessage> history;
   final String reference;
+  final AiPersonalization personalization;
 
   Map<String, dynamic> toJson() => {
     'install_id': installId,
@@ -103,6 +106,7 @@ class AiOilRequest {
     'motor': motor.toJson(),
     'history': history.map((item) => item.toJson()).toList(growable: false),
     'reference': reference,
+    'personalization': personalization.toJson(),
   };
 }
 

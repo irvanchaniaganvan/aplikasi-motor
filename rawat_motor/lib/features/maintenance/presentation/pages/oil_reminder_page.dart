@@ -24,6 +24,7 @@ import '../../domain/services/oil_schedule_calculator.dart';
 import '../../domain/use_cases/load_motor_data.dart';
 import '../../domain/use_cases/save_motor_data.dart';
 import '../../../profile/domain/entities/driver_motor_profile.dart';
+import '../../../profile/data/services/supabase_config.dart';
 import '../../../profile/presentation/widgets/vehicle_avatar.dart';
 import '../../../profile/presentation/widgets/vehicle_photo_viewer.dart';
 import '../../../../core/services/vehicle_photo_service.dart';
@@ -33,6 +34,10 @@ import 'history_view.dart';
 import 'oil_guide_page.dart';
 import './ai_assistant_page.dart';
 import '../../data/services/ai_service_factory.dart';
+import '../../data/services/account_ai_personalization_repository.dart';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../widgets/ai_assistant_card.dart';
 import '../widgets/ai_orb.dart';
 import '../widgets/common_widgets.dart';
@@ -2349,7 +2354,16 @@ class _OilReminderPageState extends State<OilReminderPage> {
     final motor = _selectedMaintenanceMotor;
     Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => AiAssistantPage(motor: motor, profile: widget.profile),
+        builder: (_) => AiAssistantPage(
+          motor: motor,
+          profile: widget.profile,
+          accountUserId: SupabaseConfig.isConfigured
+              ? Supabase.instance.client.auth.currentUser?.id
+              : null,
+          personalizationRepository: SupabaseConfig.isConfigured
+              ? AccountAiPersonalizationRepository(Supabase.instance.client)
+              : null,
+        ),
       ),
     );
   }
