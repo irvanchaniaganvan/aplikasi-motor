@@ -933,7 +933,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(savedName, 'Nama baru');
-    expect(find.text('Nama baru'), findsOneWidget);
+    expect(find.textContaining('Halo, Nama baru'), findsOneWidget);
   });
 
   testWidgets(
@@ -1045,6 +1045,10 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(ListView), findsOneWidget);
       expect(find.text('Zona berbahaya'), findsNothing);
+      expect(
+        find.text('Halo, Nama pengguna Rawatin yang cukup panjang'),
+        findsOneWidget,
+      );
       await tester.drag(find.byType(ListView), const Offset(0, -1800));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -1127,7 +1131,9 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Hubungkan'));
+    await tester.drag(find.byType(ListView), const Offset(0, -420));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Hubungkan'));
     await tester.pump();
     final button = tester.widget<OutlinedButton>(
       find.byKey(const ValueKey('connect-Google')),
