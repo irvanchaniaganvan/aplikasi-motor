@@ -160,12 +160,10 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
   }
 
   Future<void> _editName() async {
-    final controller = TextEditingController(text: _displayName ?? '');
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => _NameDialog(controller: controller),
+      builder: (context) => _NameDialog(initialName: _displayName ?? ''),
     );
-    controller.dispose();
     if (name == null || !mounted) return;
     var saved = false;
     await _runAction(() async {
@@ -952,21 +950,30 @@ class _LinkRow extends StatelessWidget {
 }
 
 class _NameDialog extends StatefulWidget {
-  const _NameDialog({required this.controller});
-  final TextEditingController controller;
+  const _NameDialog({required this.initialName});
+  final String initialName;
 
   @override
   State<_NameDialog> createState() => _NameDialogState();
 }
 
 class _NameDialogState extends State<_NameDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialName,
+  );
   String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Nama tampilan'),
     content: TextField(
-      controller: widget.controller,
+      controller: _controller,
       autofocus: true,
       maxLength: 40,
       textCapitalization: TextCapitalization.words,
@@ -984,7 +991,7 @@ class _NameDialogState extends State<_NameDialog> {
       ),
       FilledButton(
         onPressed: () {
-          final value = widget.controller.text.trim();
+          final value = _controller.text.trim();
           if (value.isEmpty) {
             setState(() => _error = 'Isi nama tampilan kamu.');
           } else if (value.characters.length > 40) {
