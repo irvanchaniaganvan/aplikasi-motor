@@ -8,17 +8,17 @@ const rawatinPrivacyPolicyUrl = 'TODO_PRIVACY_POLICY_URL';
 const rawatinTermsUrl = 'TODO_TERMS_URL';
 
 abstract final class _AccountPalette {
-  static const charcoal = Color(0xFF1B1D22);
+  static const charcoal = Color(0xFF101114);
+  static const panel = Color(0xFF1B1D22);
+  static const panelSoft = Color(0xFF24262B);
   static const orange = Color(0xFFFF5A1F);
   static const amber = Color(0xFFFFC83D);
   static const ivory = Color(0xFFF7F6F1);
-  static const slate = Color(0xFF2E3138);
-  static const gray = Color(0xFF6B7280);
+  static const gray = Color(0xFFB7B8BC);
   static const lightGray = Color(0xFF9CA3AF);
   static const white = Color(0xFFFFFFFF);
-  static const success = Color(0xFF16845B);
-  static const danger = Color(0xFFB42318);
-  static const divider = Color(0xFFE5E3DC);
+  static const danger = Color(0xFFFF7770);
+  static const divider = Color(0xFF34363B);
 }
 
 class AccountProfilePage extends StatefulWidget {
