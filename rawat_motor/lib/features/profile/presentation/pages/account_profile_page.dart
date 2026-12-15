@@ -298,14 +298,21 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
                               ? 'Aktif'
                               : 'Tidak aktif',
                           stackTrailing: true,
-                          trailing: TextButton(
+                          trailing: OutlinedButton.icon(
                             onPressed: _busy || !widget.passwordSignInAvailable
                                 ? null
                                 : _changePassword,
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(48, 48),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _AccountPalette.orange,
+                              minimumSize: const Size(48, 44),
+                              side: const BorderSide(color: Color(0xFFFFC5AE)),
+                              shape: const StadiumBorder(),
                             ),
-                            child: const Text('Ubah kata sandi'),
+                            icon: const Icon(
+                              Icons.lock_reset_rounded,
+                              size: 16,
+                            ),
+                            label: const Text('Ubah kata sandi'),
                           ),
                         ),
                         Divider(height: 1, color: _AccountPalette.divider),

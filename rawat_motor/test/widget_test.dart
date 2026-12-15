@@ -979,7 +979,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Tidak didukung pada platform ini'), findsNWidgets(2));
+    expect(find.text('Tersedia di perangkat Android & iOS'), findsNWidgets(2));
     expect(find.text('Hubungkan'), findsNothing);
   });
 
