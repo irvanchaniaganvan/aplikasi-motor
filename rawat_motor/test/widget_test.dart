@@ -1015,6 +1015,18 @@ void main() {
     },
   );
 
+  testWidgets(
+    'halaman Profil & akun menyediakan ruang scroll di bagian bawah',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: AccountProfilePage(email: 'akun@example.com')),
+      );
+
+      final list = tester.widget<ListView>(find.byType(ListView));
+      expect(list.padding, const EdgeInsets.fromLTRB(20, 20, 20, 40));
+    },
+  );
+
   testWidgets('konfirmasi hapus akun mensyaratkan HAPUS dan kata sandi', (
     tester,
   ) async {
