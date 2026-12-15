@@ -875,7 +875,7 @@ void main() {
     expect(find.textContaining('cara masuk terakhir'), findsOneWidget);
   });
 
-  testWidgets('platform tidak didukung menampilkan keterangan nonaktif', (
+  testWidgets('provider yang tidak didukung ditandai sebagai nonaktif', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -887,9 +887,42 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Belum tersedia di perangkat ini'), findsNWidgets(2));
+    expect(find.text('Tidak didukung pada platform ini'), findsNWidgets(2));
     expect(find.text('Hubungkan'), findsNothing);
   });
+
+  testWidgets(
+    'Profil & akun tetap dapat digulir pada layar sempit dan teks besar',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        const MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(1.8)),
+          child: MaterialApp(
+            home: AccountProfilePage(
+              email: 'nama.pengguna.dengan.alamat.email.panjang@example.com',
+              displayName: 'Nama pengguna Rawatin yang cukup panjang',
+              supportsGoogle: true,
+              supportsApple: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ListView), findsOneWidget);
+      expect(find.text('Zona berbahaya'), findsNothing);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -1800));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('konfirmasi hapus akun mensyaratkan HAPUS dan kata sandi', (
     tester,
