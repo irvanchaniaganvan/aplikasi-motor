@@ -431,6 +431,32 @@ void main() {
   });
 
   group('Widget ProfileSetupPage – Bagian Kendaraanku', () {
+    testWidgets('mode edit memakai judul dan aksi simpan yang sesuai', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: ProfileSetupPage(
+            initialProfile: const DriverMotorProfile(
+              driverName: 'Irvan',
+              brand: 'Yamaha',
+              model: 'Gear 125',
+              year: 2024,
+            ),
+            onSave: (_) async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit profil'), findsOneWidget);
+      expect(find.text('Simpan perubahan'), findsOneWidget);
+      expect(find.text('Kenalan dulu,\nyuk.'), findsNothing);
+      expect(find.text('Kendaraanku'), findsOneWidget);
+      expect(find.text('Nama panggilan motor'), findsOneWidget);
+    });
+
     testWidgets('dapat mengisi nama panggilan motor dan menyimpannya', (
       tester,
     ) async {
@@ -500,9 +526,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.ensureVisible(find.text('Detail tambahan'));
-        await tester.tap(find.text('Detail tambahan'));
-        await tester.pumpAndSettle();
         expect(find.text('Model: Yamaha Gear 125'), findsOneWidget);
         expect(find.text('Si Merah'), findsOneWidget);
       },
@@ -535,9 +558,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.ensureVisible(find.text('Detail tambahan'));
-        await tester.tap(find.text('Detail tambahan'));
-        await tester.pumpAndSettle();
         expect(find.textContaining('Umur kendaraan: 2 tahun'), findsOneWidget);
 
         // Scroll dan hapus tanggal beli dengan tombol hapus

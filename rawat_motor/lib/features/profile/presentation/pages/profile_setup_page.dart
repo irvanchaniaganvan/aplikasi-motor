@@ -88,6 +88,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
   @override
   void initState() {
     super.initState();
+    _showOptionalDetails = _isEditing;
     _photoService = widget.photoService ?? VehiclePhotoService();
     _loadCatalog();
     _loadMaintenanceMotors();
@@ -286,10 +287,19 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppPalette.canvas,
+    appBar: _isEditing
+        ? AppBar(
+            backgroundColor: AppPalette.canvas,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            title: const Text('Edit profil'),
+          )
+        : null,
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
+          padding: EdgeInsets.fromLTRB(20, _isEditing ? 12 : 24, 20, 28),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: Form(
@@ -297,20 +307,21 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      const RawatinLogo(size: 42),
-                      const SizedBox(width: 11),
-                      const Text(
-                        'Rawatin',
-                        style: TextStyle(
-                          color: ink,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                  if (!_isEditing)
+                    const Row(
+                      children: [
+                        RawatinLogo(size: 42),
+                        SizedBox(width: 11),
+                        Text(
+                          'Rawatin',
+                          style: TextStyle(
+                            color: ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
                   if (widget.onRestoreFromCloud != null) ...[
                     Align(
                       alignment: Alignment.centerRight,
@@ -323,7 +334,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                   ],
                   const SizedBox(height: 26),
                   Container(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(_isEditing ? 20 : 24),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFFE9EFE3), Color(0xFFF7F2E9)],
@@ -338,8 +349,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'MULAI PERJALANAN',
+                              Text(
+                                _isEditing
+                                    ? 'PROFIL PENGENDARA'
+                                    : 'MULAI PERJALANAN',
                                 style: TextStyle(
                                   color: green,
                                   letterSpacing: 1.2,
@@ -348,8 +361,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                                 ),
                               ),
                               const SizedBox(height: 9),
-                              const Text(
-                                'Kenalan dulu,\nyuk.',
+                              Text(
+                                _isEditing
+                                    ? 'Perbarui\nprofilmu.'
+                                    : 'Kenalan dulu,\nyuk.',
                                 style: TextStyle(
                                   color: ink,
                                   fontSize: 30,
@@ -359,7 +374,9 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                'Biar pengingat perawatan lebih pas untuk kamu dan motor kesayanganmu.',
+                                _isEditing
+                                    ? 'Sesuaikan data pengendara dan motor agar Rawatin tetap relevan.'
+                                    : 'Biar pengingat perawatan lebih pas untuk kamu dan motor kesayanganmu.',
                                 style: TextStyle(
                                   color: ink.withValues(alpha: 0.72),
                                   height: 1.45,
@@ -379,7 +396,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                   ),
                   const SizedBox(height: 24),
                   Container(
-                    padding: const EdgeInsets.all(22),
+                    padding: EdgeInsets.all(_isEditing ? 18 : 22),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
@@ -388,7 +405,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const _StepLabel(),
+                        _StepLabel(isEditing: _isEditing),
                         const SizedBox(height: 18),
                         _field(
                           _name,
@@ -731,9 +748,17 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Icon(Icons.arrow_forward_rounded),
+                              : Icon(
+                                  _isEditing
+                                      ? Icons.save_outlined
+                                      : Icons.arrow_forward_rounded,
+                                ),
                           label: Text(
-                            _saving ? 'Menyimpan…' : 'Simpan dan lanjutkan',
+                            _saving
+                                ? 'Menyimpan…'
+                                : _isEditing
+                                ? 'Simpan perubahan'
+                                : 'Simpan dan lanjutkan',
                           ),
                           style: FilledButton.styleFrom(
                             backgroundColor: green,
@@ -1280,25 +1305,32 @@ class _SearchOptionDialogState extends State<_SearchOptionDialog> {
 }
 
 class _StepLabel extends StatelessWidget {
-  const _StepLabel();
+  const _StepLabel({required this.isEditing});
+
+  final bool isEditing;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Container(
-        width: 27,
-        height: 27,
-        alignment: Alignment.center,
-        decoration: const BoxDecoration(color: sage, shape: BoxShape.circle),
-        child: const Text(
-          '1',
-          style: TextStyle(color: green, fontWeight: FontWeight.w800),
+      if (!isEditing)
+        Container(
+          width: 27,
+          height: 27,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: sage, shape: BoxShape.circle),
+          child: const Text(
+            '1',
+            style: TextStyle(color: green, fontWeight: FontWeight.w800),
+          ),
         ),
-      ),
-      const SizedBox(width: 10),
-      const Text(
-        'Profil pengendara & motor',
-        style: TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w800),
+      if (!isEditing) const SizedBox(width: 10),
+      Text(
+        isEditing ? 'Data profil' : 'Profil pengendara & motor',
+        style: const TextStyle(
+          color: ink,
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     ],
   );
