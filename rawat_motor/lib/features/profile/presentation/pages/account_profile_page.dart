@@ -492,122 +492,133 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
 
   bool _canUnlink(bool connected) => connected && widget.signInMethodCount > 1;
 
-  Widget _buildHeroIdentity({
-    required String name,
-    required String initials,
-  }) => Container(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [_AccountPalette.panelSoft, _AccountPalette.charcoal],
+  Widget _buildHeroIdentity({required String name, required String initials}) {
+    final compact = MediaQuery.sizeOf(context).width < 360;
+    final avatarSize = compact ? 96.0 : 112.0;
+    final avatarInset = compact ? 4.0 : 2.0;
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_AccountPalette.panelSoft, _AccountPalette.charcoal],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
       ),
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-    ),
-    padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-    child: Column(
-      children: [
-        SizedBox(
-          width: 112,
-          height: 112,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 108,
-                height: 108,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFFFF934F), _AccountPalette.orange],
+      padding: EdgeInsets.fromLTRB(
+        compact ? 12 : 20,
+        24,
+        compact ? 12 : 20,
+        28,
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            width: avatarSize,
+            height: avatarSize,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: avatarSize - 4,
+                  height: avatarSize - 4,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFFF934F), _AccountPalette.orange],
+                    ),
+                    border: Border.all(color: _AccountPalette.ivory, width: 3),
                   ),
-                  border: Border.all(color: _AccountPalette.ivory, width: 3),
-                ),
-                child: Center(
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      color: _AccountPalette.white,
-                      fontSize: 42,
-                      fontWeight: FontWeight.w800,
+                  child: Center(
+                    child: Text(
+                      initials,
+                      style: const TextStyle(
+                        color: _AccountPalette.white,
+                        fontSize: 42,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Positioned(
-                right: 2,
-                bottom: 1,
-                child: Semantics(
-                  label: 'Informasi foto profil',
-                  button: true,
-                  child: Material(
-                    color: _AccountPalette.panel,
-                    shape: const CircleBorder(
-                      side: BorderSide(color: _AccountPalette.ivory, width: 2),
-                    ),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: _showAvatarInfo,
-                      child: const SizedBox(
-                        width: 34,
-                        height: 34,
-                        child: Icon(
-                          Icons.photo_camera_outlined,
-                          color: _AccountPalette.white,
-                          size: 17,
+                Positioned(
+                  right: avatarInset,
+                  bottom: avatarInset,
+                  child: Semantics(
+                    label: 'Informasi foto profil',
+                    button: true,
+                    child: Material(
+                      color: _AccountPalette.panel,
+                      shape: const CircleBorder(
+                        side: BorderSide(
+                          color: _AccountPalette.ivory,
+                          width: 2,
+                        ),
+                      ),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: _showAvatarInfo,
+                        child: const SizedBox(
+                          width: 34,
+                          height: 34,
+                          child: Icon(
+                            Icons.photo_camera_outlined,
+                            color: _AccountPalette.white,
+                            size: 17,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'Halo, $name',
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: _AccountPalette.white,
-            fontSize: 25,
-            height: 1.15,
-            fontWeight: FontWeight.w800,
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Halo, $name',
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: _AccountPalette.white,
+              fontSize: compact ? 22 : 25,
+              height: 1.15,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SelectableText(
-          widget.email,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Color(0xFFD0D0D2), fontSize: 14),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Semantics(
-          label: widget.emailVerified
-              ? 'Email terverifikasi'
-              : 'Email belum terverifikasi',
-          child: _ProfileStatusPill(verified: widget.emailVerified),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        TextButton.icon(
-          onPressed: _busy ? null : _editName,
-          style: TextButton.styleFrom(
-            foregroundColor: _AccountPalette.orange,
-            backgroundColor: const Color(0x1AFF5A1F),
-            minimumSize: const Size(44, 40),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            shape: const StadiumBorder(),
+          const SizedBox(height: AppSpacing.xs),
+          SelectableText(
+            widget.email,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFD0D0D2), fontSize: 14),
           ),
-          icon: const Icon(AppIcons.edit, size: 16),
-          label: const Text('Ubah nama'),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: AppSpacing.sm),
+          Semantics(
+            label: widget.emailVerified
+                ? 'Email terverifikasi'
+                : 'Email belum terverifikasi',
+            child: _ProfileStatusPill(verified: widget.emailVerified),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextButton.icon(
+            onPressed: _busy ? null : _editName,
+            style: TextButton.styleFrom(
+              foregroundColor: _AccountPalette.orange,
+              backgroundColor: const Color(0x1AFF5A1F),
+              minimumSize: const Size(44, 40),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              shape: const StadiumBorder(),
+            ),
+            icon: const Icon(AppIcons.edit, size: 16),
+            label: const Text('Ubah nama'),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _showAvatarInfo() => showDialog<void>(
     context: context,
@@ -741,6 +752,7 @@ class _MethodRow extends StatelessWidget {
     return Semantics(
       container: true,
       label: '$title. ${connected ? 'Terhubung' : detail}',
+      liveRegion: connected,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,

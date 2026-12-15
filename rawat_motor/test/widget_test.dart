@@ -877,6 +877,27 @@ void main() {
     expect(find.text('Ubah nama'), findsOneWidget);
   });
 
+  testWidgets('hero profil menyesuaikan avatar di viewport sempit', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AccountProfilePage(
+          email: 'pengendara@example.com',
+          displayName: 'Pengendara',
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(ListView)).width, 320);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('panel privasi gelap tetap menampilkan aksi tautan', (
     tester,
   ) async {
