@@ -854,6 +854,24 @@ void main() {
     expect(find.text('Terhubung'), findsNWidgets(2));
   });
 
+  testWidgets('avatar menjelaskan kustomisasi foto yang belum tersedia', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AccountProfilePage(
+          email: 'akun@example.com',
+          displayName: 'Pengguna Rawatin',
+        ),
+      ),
+    );
+
+    await tester.tap(find.bySemanticsLabel('Informasi foto profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Foto profil'), findsOneWidget);
+    expect(find.textContaining('belum dapat diubah'), findsOneWidget);
+  });
+
   testWidgets('edit nama profil memakai callback penyimpanan yang ada', (
     tester,
   ) async {

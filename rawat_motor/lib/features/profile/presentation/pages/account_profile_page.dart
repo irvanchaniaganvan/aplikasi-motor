@@ -516,22 +516,64 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 60,
-                height: 60,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFE9DF),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _AccountPalette.orange, width: 1.5),
-                ),
-                child: Text(
-                  initials,
-                  style: AppType.cardTitle.copyWith(
-                    color: _AccountPalette.charcoal,
-                    fontSize: 23,
-                    fontWeight: FontWeight.w800,
-                  ),
+              SizedBox(
+                width: 64,
+                height: 64,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 60,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFE9DF),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: _AccountPalette.orange,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Text(
+                        initials,
+                        style: AppType.cardTitle.copyWith(
+                          color: _AccountPalette.charcoal,
+                          fontSize: 23,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Semantics(
+                        label: 'Informasi foto profil',
+                        button: true,
+                        child: Material(
+                          color: _AccountPalette.charcoal,
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: _AccountPalette.ivory,
+                              width: 2,
+                            ),
+                          ),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: _showAvatarInfo,
+                            child: const SizedBox(
+                              width: 28,
+                              height: 28,
+                              child: Icon(
+                                Icons.photo_camera_outlined,
+                                color: _AccountPalette.white,
+                                size: 15,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -539,29 +581,41 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: _AccountPalette.charcoal,
-                        fontSize: 21,
-                        height: 1.18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: _busy ? null : _editName,
-                      style: TextButton.styleFrom(
-                        foregroundColor: _AccountPalette.orange,
-                        minimumSize: const Size(48, 44),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 300),
+                          child: Text(
+                            name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _AccountPalette.charcoal,
+                              fontSize: 21,
+                              height: 1.18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                        alignment: Alignment.centerLeft,
-                      ),
-                      icon: const Icon(AppIcons.edit, size: 16),
-                      label: const Text('Ubah nama'),
+                        TextButton.icon(
+                          onPressed: _busy ? null : _editName,
+                          style: TextButton.styleFrom(
+                            foregroundColor: _AccountPalette.orange,
+                            backgroundColor: const Color(0xFFFFE9DF),
+                            minimumSize: const Size(44, 38),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                            ),
+                            shape: const StadiumBorder(),
+                            tapTargetSize: MaterialTapTargetSize.padded,
+                          ),
+                          icon: const Icon(AppIcons.edit, size: 15),
+                          label: const Text('Ubah nama'),
+                        ),
+                      ],
                     ),
                     SelectableText(
                       widget.email,
@@ -614,6 +668,22 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
           ),
         ),
       );
+
+  Future<void> _showAvatarInfo() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Foto profil'),
+      content: const Text(
+        'Avatar foto belum dapat diubah. Untuk saat ini, Rawatin menampilkan inisial dari nama akun kamu.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Mengerti'),
+        ),
+      ],
+    ),
+  );
 
   String? _lastMethodHint(bool connected) =>
       connected && widget.signInMethodCount <= 1
