@@ -848,10 +848,46 @@ void main() {
     expect(find.text('Belum terhubung'), findsOneWidget);
     expect(find.text('Hubungkan'), findsOneWidget);
 
-    await tester.tap(find.text('Hubungkan'));
+    await tester.drag(find.byType(ListView), const Offset(0, -420));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Hubungkan'));
     await tester.pumpAndSettle();
     expect(linkedGoogle, isTrue);
     expect(find.text('Terhubung'), findsNWidgets(2));
+  });
+
+  testWidgets('Profil & akun memakai hero gelap dan identitas akun aktif', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AccountProfilePage(
+          email: 'irvan@example.com',
+          displayName: 'Irvan Chaniagan',
+          emailVerified: true,
+        ),
+      ),
+    );
+
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).last);
+    expect(scaffold.backgroundColor, const Color(0xFF101114));
+    expect(find.text('Halo, Irvan Chaniagan'), findsOneWidget);
+    expect(find.text('irvan@example.com'), findsNWidgets(2));
+    expect(find.text('Email terverifikasi'), findsOneWidget);
+    expect(find.text('Ubah nama'), findsOneWidget);
+  });
+
+  testWidgets('panel privasi gelap tetap menampilkan aksi tautan', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: AccountProfilePage(email: 'akun@example.com')),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -1800));
+    await tester.pumpAndSettle();
+    expect(find.text('Kebijakan Privasi'), findsOneWidget);
+    expect(find.text('Ketentuan Layanan'), findsOneWidget);
+    expect(find.text('Tautan belum dikonfigurasi'), findsNWidgets(2));
   });
 
   testWidgets('avatar menjelaskan kustomisasi foto yang belum tersedia', (
