@@ -3,7 +3,8 @@
 This folder contains the initial cloud-data schema for account-based vehicle
 backup and a private Storage bucket for photos and service receipts. Flutter can
 use Supabase Auth when configured. Vehicle/maintenance metadata syncs at login;
-conflicting local/cloud vehicle IDs are left unchanged.
+conflicting local/cloud vehicle IDs are left unchanged. PitMate preferences are
+stored separately per Supabase account; chat history is not stored.
 
 ## What the initial schema stores
 
@@ -32,7 +33,11 @@ download. Trip route files and local account credentials are excluded.
    role read/insert privileges; RLS policies still scope rows to each user. It
    also creates the private `rawatin-private` bucket, attachment metadata table,
    and Storage/table policies. Re-running the script is intended to be safe.
-4. In **Project Settings → API**, note the project URL and the public
+4. Run `002_account_ai_preferences.sql` as a separate query. It creates the
+   `account_ai_preferences` table with per-user RLS; running the migration is
+   safe to repeat. It stores only the assistant name, response style, and
+   response length, not email or chat history.
+5. In **Project Settings → API**, note the project URL and the public
    `anon`/publishable key. These are client configuration values, not the
    database password or `service_role` key. Never put a `service_role` key in
    Flutter, source control, screenshots, or chat.
