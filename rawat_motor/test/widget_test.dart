@@ -854,6 +854,80 @@ void main() {
     expect(find.text('Terhubung'), findsNWidgets(2));
   });
 
+  testWidgets('edit nama profil memakai callback penyimpanan yang ada', (
+    tester,
+  ) async {
+    String? savedName;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AccountProfilePage(
+          email: 'akun@example.com',
+          displayName: 'Nama lama',
+          onSaveDisplayName: (name) async {
+            savedName = name;
+            return true;
+          },
+        ),
+      ),
+    );
+
+    await tester.ensureVisible(find.text('Ubah nama'));
+    await tester.tap(find.text('Ubah nama'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Nama baru');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(savedName, 'Nama baru');
+    expect(find.text('Nama baru'), findsOneWidget);
+  });
+
+  testWidgets(
+    'ubah password dan keluar tetap memakai callback dengan konfirmasi',
+    (tester) async {
+      String? changedPassword;
+      var signedOut = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AccountProfilePage(
+            email: 'akun@example.com',
+            onChangePassword: (password) async {
+              changedPassword = password;
+              return true;
+            },
+            onSignOut: () async {
+              signedOut = true;
+              return true;
+            },
+          ),
+        ),
+      );
+
+      await tester.ensureVisible(find.text('Ubah kata sandi'));
+      await tester.tap(find.text('Ubah kata sandi'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'password-uji');
+      await tester.tap(find.text('Simpan'));
+      await tester.pumpAndSettle();
+      expect(changedPassword, 'password-uji');
+
+      await tester.ensureVisible(find.text('Keluar'));
+      await tester.tap(find.text('Keluar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Keluar dari akun?'), findsOneWidget);
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+      expect(signedOut, isFalse);
+
+      await tester.ensureVisible(find.text('Keluar'));
+      await tester.tap(find.text('Keluar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
+      await tester.pumpAndSettle();
+      expect(signedOut, isTrue);
+    },
+  );
+
   testWidgets('cara masuk terakhir tidak bisa diputuskan', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
