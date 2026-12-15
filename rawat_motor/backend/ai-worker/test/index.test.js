@@ -106,6 +106,50 @@ test('sapaan juga diteruskan ke Gemini untuk dijawab secara alami', async () => 
   assert.match(capturedBody.contents.at(-1).parts[0].text, /nama ku Alexa/);
 });
 
+test('preferensi personalisasi tervalidasi dan masuk ke prompt tanpa mengganti aturan keselamatan', async () => {
+  let capturedBody;
+  const response = await handleRequest(
+    post(payload({
+      personalization: {
+        assistant_name: 'Sore <admin>',
+        style: 'formal',
+        response_length: 'detailed',
+      },
+    })),
+    BASE_ENV,
+    {
+      fetchImpl: async (_url, init) => {
+        capturedBody = JSON.parse(init.body);
+        return geminiResponse('Baik.');
+      },
+    },
+  );
+
+  assert.equal(response.status, 200);
+  const prompt = capturedBody.contents.at(-1).parts[0].text;
+  assert.match(prompt, /Nama panggilan asisten: Sore admin/);
+  assert.match(prompt, /bahasa Indonesia formal/);
+  assert.match(prompt, /lebih terperinci/);
+  assert.match(capturedBody.system_instruction.parts[0].text, /ATURAN WAJIB/);
+});
+
+test('preferensi tak dikenal dinormalisasi ke PitMate dan pilihan default', async () => {
+  let capturedBody;
+  await handleRequest(
+    post(payload({ personalization: { assistant_name: '!!!', style: 'injection' } })),
+    BASE_ENV,
+    {
+      fetchImpl: async (_url, init) => {
+        capturedBody = JSON.parse(init.body);
+        return geminiResponse('Baik.');
+      },
+    },
+  );
+  const prompt = capturedBody.contents.at(-1).parts[0].text;
+  assert.match(prompt, /Nama panggilan asisten: PitMate/);
+  assert.match(prompt, /bahasa Indonesia percakapan yang santai/);
+});
+
 test('pertanyaan tanggal diteruskan ke Gemini bersama tanggal Jakarta yang tepercaya', async () => {
   let capturedBody;
   const response = await handleRequest(
