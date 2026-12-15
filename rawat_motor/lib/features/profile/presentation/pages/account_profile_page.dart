@@ -18,7 +18,7 @@ abstract final class _AccountPalette {
   static const white = Color(0xFFFFFFFF);
   static const success = Color(0xFF16845B);
   static const danger = Color(0xFFB42318);
-  static const divider = Color(0xFFE6E2D9);
+  static const divider = Color(0xFFE5E3DC);
 }
 
 class AccountProfilePage extends StatefulWidget {
@@ -268,7 +268,12 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
               child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.screen),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen,
+                  AppSpacing.screen,
+                  AppSpacing.screen,
+                  40,
+                ),
                 children: [
                   _buildIdentityCard(name: name, initials: initials),
                   const SizedBox(height: AppSpacing.xl),
@@ -361,7 +366,7 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Hanya metode yang ditautkan ke akun ini yang menggunakan akun Rawatin yang sama. Data perawatan tetap mengikuti pengaturan akun dan perangkat.',
+                    'Data motor dan riwayat servis tersimpan di akun ini dan otomatis sinkron saat kamu masuk dari perangkat lain.',
                     style: TextStyle(
                       color: _AccountPalette.gray,
                       fontSize: 15.5,
@@ -699,13 +704,26 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
 
   Widget _sectionHeading(BuildContext context, String title) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Text(
-      title.toUpperCase(),
-      style: AppType.eyebrow.copyWith(
-        color: _AccountPalette.gray,
-        fontSize: 12,
-        letterSpacing: 1.1,
-      ),
+    child: Row(
+      children: [
+        Container(
+          width: 3,
+          height: 14,
+          decoration: BoxDecoration(
+            color: _AccountPalette.charcoal,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          title.toUpperCase(),
+          style: AppType.eyebrow.copyWith(
+            color: _AccountPalette.gray,
+            fontSize: 12,
+            letterSpacing: 1.1,
+          ),
+        ),
+      ],
     ),
   );
 
@@ -884,16 +902,19 @@ class _UnavailableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$name tidak didukung pada platform ini',
+      label: '$name tersedia di perangkat Android dan iOS',
       child: ListTile(
         minVerticalPadding: AppSpacing.md,
         leading: SizedBox(
           width: 32,
           height: 32,
-          child: Icon(Icons.block_rounded, color: _AccountPalette.lightGray),
+          child: Icon(
+            name == 'Google' ? Icons.g_mobiledata_rounded : Icons.apple_rounded,
+            color: _AccountPalette.lightGray,
+          ),
         ),
         title: Text(name, style: AppType.cardTitle),
-        subtitle: const Text('Tidak didukung pada platform ini'),
+        subtitle: const Text('Tersedia di perangkat Android & iOS'),
       ),
     );
   }
