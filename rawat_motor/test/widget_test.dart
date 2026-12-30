@@ -2059,10 +2059,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RawatinFloatingNavBar), findsOneWidget);
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold).last).extendBody,
+      isTrue,
+    );
     expect(find.text('Perawatan'), findsOneWidget);
     expect(find.text('Perjalanan'), findsOneWidget);
     await tester.tap(find.text('Perawatan').last);
     await tester.pumpAndSettle();
+
     expect(find.text('Jadwal perawatan'), findsOneWidget);
     expect(
       tester
@@ -2103,6 +2108,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold).last).extendBody,
+      isFalse,
+    );
     await tester.tap(find.text('Perawatan').first);
     await tester.pump(const Duration(milliseconds: 400));
 

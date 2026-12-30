@@ -378,6 +378,10 @@ class _OilReminderPageState extends State<OilReminderPage> {
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 800;
         return Scaffold(
+          // Biarkan konten halaman lewat di belakang navbar kapsul agar slot
+          // navigasi tidak tampak seperti panel putih terpisah.
+          extendBody: !wide,
+          backgroundColor: AppPalette.canvas,
           body: SafeArea(
             child: Row(
               children: [
